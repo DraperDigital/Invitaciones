@@ -318,6 +318,7 @@ export default function EnvelopeIntro({
         'malva-empolvado': '#8E5F71',
         'hacienda': '#C4704F',
         'rosas': '#7A2E3A',
+        'olivo': '#6B7A2E',
         'dulcelandia': '#F0679B',
         'tienda-dulces': '#EF5D93',
         'pueblo-papel': '#6F7F62',

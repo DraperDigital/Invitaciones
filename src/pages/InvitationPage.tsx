@@ -41,6 +41,7 @@ import LirioVainillaHero from '../components/themes/LirioVainillaHero';
 import DinosauriosHero from '../components/themes/DinosauriosHero';
 import DulceEsperaHero from '../components/themes/DulceEsperaHero';
 import HaciendaHero, { STORY_THEMES, storyAsset } from '../components/themes/HaciendaHero';
+import OlivoHero from '../components/themes/OlivoHero';
 import NavidadLayeredHero from '../components/themes/NavidadLayeredHero';
 import WeddingLayeredHero from '../components/themes/WeddingLayeredHero';
 import AnturioVinoHero from '../components/themes/AnturioVinoHero';
@@ -677,6 +678,13 @@ export default function InvitationPage() {
             borderColor: '#E3D9CB', cardBorder: '#E3D9CB',
             accentOverride: '#9C2B2B', fontPreset: 'elegante',
             heroRadius: '0px', cardRadius: '12px',
+        },
+        'olivo': {
+            sectionBg: '#F6F2E6', sectionBgAlt: '#EBE3D2', cardBg: '#F9F6EC',
+            textPrimary: '#2E2A1F', textSecondary: '#5D5743',
+            borderColor: '#B9AD8A', cardBorder: '#B9AD8A',
+            accentOverride: '#6B7A2E', fontPreset: 'moderna',
+            heroRadius: '0px', cardRadius: '18px',
         },
         'rosas': {
             sectionBg: '#F8F2EA', sectionBgAlt: '#F6EFE6', cardBg: '#FCF8F2',
@@ -3293,6 +3301,9 @@ export default function InvitationPage() {
         }
         if (cfg.theme === 'piloto' || cfg.theme === 'babyshower' || cfg.theme === 'bomberos' || cfg.theme === 'policias' || cfg.theme === 'hadas' || cfg.theme === 'hadita' || cfg.theme === 'dulcelandia' || cfg.theme === 'tienda-dulces' || cfg.theme === 'convivio' || cfg.theme === 'juguetes' || cfg.theme === 'capibaras' || cfg.theme === 'perritos' || cfg.theme === 'mariposas' || cfg.theme === 'globos3d') {
             return <KidsLayeredHero key="hero" theme={cfg.theme} event={event} cfg={cfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
+        }
+        if (cfg.theme === 'olivo') {
+            return <OlivoHero key="hero" event={event} cfg={cfg} countdown={countdown} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
         }
         if (STORY_THEMES.includes(cfg.theme)) {
             return (
