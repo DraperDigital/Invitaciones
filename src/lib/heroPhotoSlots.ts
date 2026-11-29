@@ -409,6 +409,15 @@ export const HERO_PHOTO_SLOTS: Record<string, HeroPhotoSlotDef> = {
         heroHelpText: 'Foto de la pareja con bordes de papel rasgado.',
         fields: ['hero_image_url', 'heroImage']
     },
+    'olivo': {
+        type: 'single',
+        photoCount: 1,
+        hasDecorativeImage: false,
+        isCircular: false,
+        heroLabel: 'Foto de portada',
+        heroHelpText: 'Una foto vertical de la pareja; también se usa de fondo en la cuenta regresiva. Las fotos de la galería forman la historia y el collage.',
+        fields: ['hero_image_url', 'heroImage']
+    },
     'rosas': {
         type: 'single',
         photoCount: 1,
