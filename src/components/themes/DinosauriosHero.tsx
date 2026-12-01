@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2, MapPin } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './Dinosaurios.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Dinosaurios — cumpleaños infantil en ilustración plana pastel.
@@ -41,6 +42,7 @@ const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
 }));
 
 export default function DinosauriosHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => {
         const t = setTimeout(() => setShown(true), 120);
@@ -51,9 +53,9 @@ export default function DinosauriosHero({ event, cfg, countdown, labels, heroIma
     const validDate = !!eventDate && !isNaN(eventDate.getTime());
     const name: string = cfg?.child_name || cfg?.childName
         || (event?.title || '').replace(/^(cumpleaños|cumple|mi cumpleaños)\s*(de\s*)?/i, '').trim()
-        || 'Festejado';
+        || t("festejado", "Festejado");
     const age = cfg?.age || cfg?.turning_age;
-    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : 'Cumple';
+    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : t("cumple", "Cumple");
     const place = event?.venue_name || event?.venue_address || '';
     const showCountdown = cfg?.showCountdown !== false && cfg?.show_countdown !== false && countdown
         && (countdown.days > 0 || countdown.hours > 0 || countdown.minutes > 0);
@@ -82,7 +84,7 @@ export default function DinosauriosHero({ event, cfg, countdown, labels, heroIma
                 <div className="dn-hero-main">
                     <div className="dn-top">
                         <img className="dn-trex" src={`${D}/trex.webp`} alt="" aria-hidden="true" />
-                        <p className="dn-roar">ROAR!</p>
+                        <p className="dn-roar"><T k="roar">ROAR!</T></p>
                     </div>
 
                     <h1 className="dn-name" aria-label={name}>{letters}</h1>
@@ -131,13 +133,13 @@ export default function DinosauriosHero({ event, cfg, countdown, labels, heroIma
                         <div className="dn-launch">
                             <img className="dn-volcano" src={`${D}/volcan.webp`} alt="" aria-hidden="true" />
                             <div className="dn-launch-text">
-                                <p className="dn-launch-title">¡Falta poco para la erupción!</p>
+                                <p className="dn-launch-title"><T k="falta_poco_para_la_erupcion">¡Falta poco para la erupción!</T></p>
                                 <div className="dn-count" aria-label="Cuenta regresiva">
                                     {[
-                                        { v: countdown.days, l: 'Días', c: '#E2A845' },
-                                        { v: countdown.hours, l: 'Horas', c: '#9DBFE0' },
-                                        { v: countdown.minutes, l: 'Min', c: '#6E9A72' },
-                                        { v: countdown.seconds, l: 'Seg', c: '#C9B48A' },
+                                        { v: countdown.days, l: t("dias", "Días"), c: '#E2A845' },
+                                        { v: countdown.hours, l: t("horas", "Horas"), c: '#9DBFE0' },
+                                        { v: countdown.minutes, l: t("min", "Min"), c: '#6E9A72' },
+                                        { v: countdown.seconds, l: t("seg", "Seg"), c: '#C9B48A' },
                                     ].map((it) => (
                                         <div key={it.l}><b style={{ color: it.c }}>{it.l === 'Días' ? it.v : pad(it.v)}</b><small>{it.l}</small></div>
                                     ))}
@@ -147,7 +149,7 @@ export default function DinosauriosHero({ event, cfg, countdown, labels, heroIma
                     )}
 
                     <button type="button" className="dn-btn" onClick={() => scrollToSection('rsvp')}>
-                        Confirmar asistencia
+                        <T k="confirmar_asistencia">Confirmar asistencia</T>
                     </button>
                 </div>
             </div>

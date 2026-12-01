@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { loadGoogleFonts } from '../lib/loadFonts';
 import { THEME_PRESET_PROFILES } from '../lib/themePresets';
+import { T } from '../lib/templateTexts';
 
 export interface EnvelopeIntroProps {
     event: {
@@ -995,7 +996,7 @@ export default function EnvelopeIntro({
             {/* Cabecera del Destinatario (solo si hay invitado con nombre) */}
             {guest?.name && (
                 <div className="env-to">
-                    <small>Para</small>
+                    <small><T k="para">Para</T></small>
                     <strong>{guest.name}</strong>
                 </div>
             )}
@@ -1064,7 +1065,7 @@ export default function EnvelopeIntro({
             </div>
 
             {/* Indicador de acción */}
-            <div className="env-hint">Toca el sello para abrir</div>
+            <div className="env-hint"><T k="toca_el_sello_para_abrir">Toca el sello para abrir</T></div>
         </div>
     );
 }

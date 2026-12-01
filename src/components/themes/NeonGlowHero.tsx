@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function NeonGlowHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero: _onEditHero }: Props) {
+    const t = useT();
     const primaryColor = cfg.primaryColor || cfg.primary_color || '#ff00ff';
     const eventDate = new Date(event.date_time);
 
@@ -29,8 +31,8 @@ export default function NeonGlowHero({ event, cfg, countdown, labels, heroImageU
             </div>
 
             <nav className="absolute top-6 sm:top-8 w-full px-4 sm:px-8 z-20 flex justify-center gap-6 sm:gap-8 text-[10px] sm:text-[11px] tracking-widest font-bold uppercase text-white/50">
-                <button onClick={() => scrollToSection('rsvp')} className="hover:text-white transition-colors" style={{textShadow: `0 0 10px ${primaryColor}80`}}>RSVP</button>
-                <button onClick={() => scrollToSection('location')} className="hover:text-white transition-colors" style={{textShadow: `0 0 10px ${primaryColor}80`}}>Ubicación</button>
+                <button onClick={() => scrollToSection('rsvp')} className="hover:text-white transition-colors" style={{textShadow: `0 0 10px ${primaryColor}80`}}><T k="rsvp">RSVP</T></button>
+                <button onClick={() => scrollToSection('location')} className="hover:text-white transition-colors" style={{textShadow: `0 0 10px ${primaryColor}80`}}><T k="ubicacion">Ubicación</T></button>
             </nav>
 
             <div className="relative z-10 text-center max-w-4xl mx-auto flex flex-col items-center px-4 w-full">
@@ -49,15 +51,15 @@ export default function NeonGlowHero({ event, cfg, countdown, labels, heroImageU
                 <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 mt-6 sm:mt-10 mb-8 sm:mb-14 px-5 sm:px-8 py-2.5 sm:py-3.5 rounded-full border border-white/20 bg-white/5 backdrop-blur-md max-w-full">
                     <p className="text-sm sm:text-lg font-medium tracking-wider sm:tracking-widest uppercase">{format(eventDate, "d 'de' MMMM", { locale: es })}</p>
                     <div className="w-1.5 h-1.5 rounded-full hidden xs:block" style={{ backgroundColor: primaryColor, boxShadow: `0 0 10px ${primaryColor}` }} />
-                    <p className="text-sm sm:text-lg font-medium tracking-wider sm:tracking-widest uppercase">{format(eventDate, 'HH:mm', { locale: es })} hrs</p>
+                    <p className="text-sm sm:text-lg font-medium tracking-wider sm:tracking-widest uppercase">{format(eventDate, 'HH:mm', { locale: es })} <T k="hrs">hrs</T></p>
                 </div>
 
                 {(countdown.days > 0 || countdown.hours > 0) && (
                     <div className="flex gap-4 sm:gap-10 text-center">
                         {[
-                            { label: 'Días', value: countdown.days },
-                            { label: 'Hrs', value: countdown.hours },
-                            { label: 'Min', value: countdown.minutes },
+                            { label: t("dias", "Días"), value: countdown.days },
+                            { label: t("hrs", "Hrs"), value: countdown.hours },
+                            { label: t("min", "Min"), value: countdown.minutes },
                         ].map((item) => (
                             <div key={item.label} className="min-w-[55px] sm:min-w-[80px]">
                                 <p className="text-3xl sm:text-6xl md:text-7xl font-black tabular-nums" style={{ textShadow: `0 0 15px ${primaryColor}99` }}>{item.value.toString().padStart(2, '0')}</p>

@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -24,8 +25,8 @@ export default function PolaroidVintageHero({ event, cfg, countdown, heroImageUr
             <div className="absolute inset-0 opacity-40 mix-blend-multiply pointer-events-none" style={{ backgroundImage: 'url("https://www.transparenttextures.com/patterns/dust.png")' }} />
 
             <nav className="absolute top-8 w-full flex justify-center gap-8 text-sm font-mono tracking-widest uppercase text-stone-600 z-20">
-                <button onClick={() => scrollToSection('rsvp')} className="hover:text-black transition-colors">RSVP</button>
-                <button onClick={() => scrollToSection('location')} className="hover:text-black transition-colors">Ubicación</button>
+                <button onClick={() => scrollToSection('rsvp')} className="hover:text-black transition-colors"><T k="rsvp">RSVP</T></button>
+                <button onClick={() => scrollToSection('location')} className="hover:text-black transition-colors"><T k="ubicacion">Ubicación</T></button>
             </nav>
 
             <div className="relative z-10 w-full max-w-lg mt-12 flex flex-col items-center">

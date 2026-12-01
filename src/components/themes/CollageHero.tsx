@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function CollageHero({ event, cfg, heroImageUrl, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
     
     // Default colors inspired by the Renderforest template
@@ -106,7 +108,7 @@ export default function CollageHero({ event, cfg, heroImageUrl, onEditHero }: Pr
                     {/* Center Content */}
                     <div className="w-full lg:w-1/3 text-center space-y-3 sm:space-y-5 animate-in zoom-in duration-1000 delay-300 relative z-40 theme-collage-center py-2">
                         <p className="text-xs sm:text-sm font-serif italic tracking-wide" style={{ color: subtitleColor }}>
-                            {cfg.welcome_message || "Estás invitado a celebrar el gran día de"}
+                            {cfg.welcome_message || t("estas_invitado_a_celebrar_el_gran_dia_de", "Estás invitado a celebrar el gran día de")}
                         </p>
                         
                         <h1 
@@ -152,7 +154,7 @@ export default function CollageHero({ event, cfg, heroImageUrl, onEditHero }: Pr
                                     backdropFilter: 'blur(8px)'
                                 }}
                             >
-                                RSVP
+                                <T k="rsvp">RSVP</T>
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
                             </button>
                         </div>
@@ -180,7 +182,7 @@ export default function CollageHero({ event, cfg, heroImageUrl, onEditHero }: Pr
                             className="absolute bottom-4 right-10 text-xs font-serif italic tracking-widest z-30 font-medium drop-shadow-xs"
                             style={{ color: subtitleColor }}
                         >
-                            {cfg.subtitle || "Y así comienza la aventura"}
+                            {cfg.subtitle || t("y_asi_comienza_la_aventura", "Y así comienza la aventura")}
                         </p>
                     </div>
                 </div>
@@ -192,7 +194,7 @@ export default function CollageHero({ event, cfg, heroImageUrl, onEditHero }: Pr
                     
                     {/* Date */}
                     <div className="space-y-1 sm:space-y-2 flex-1 w-full animate-in fade-in slide-in-from-bottom duration-700 delay-500">
-                        <p className="text-[11px] sm:text-xs font-sans font-bold uppercase tracking-[0.25em] text-white/70">Fecha</p>
+                        <p className="text-[11px] sm:text-xs font-sans font-bold uppercase tracking-[0.25em] text-white/70"><T k="fecha">Fecha</T></p>
                         <p className="text-base sm:text-lg font-serif font-medium">
                             {format(eventDate, "d 'de' MMMM, yyyy", { locale: es })}
                         </p>
@@ -205,13 +207,13 @@ export default function CollageHero({ event, cfg, heroImageUrl, onEditHero }: Pr
 
                     {/* Time */}
                     <div className="space-y-1 sm:space-y-2 flex-1 w-full animate-in fade-in slide-in-from-bottom duration-700 delay-600">
-                        <p className="text-[11px] sm:text-xs font-sans font-bold uppercase tracking-[0.25em] text-white/70">Hora</p>
+                        <p className="text-[11px] sm:text-xs font-sans font-bold uppercase tracking-[0.25em] text-white/70"><T k="hora">Hora</T></p>
                         <p className="text-base sm:text-lg font-serif font-medium">
-                            A partir de las {format(eventDate, 'HH:mm', { locale: es })} hrs
+                            <T k="a_partir_de_las">A partir de las</T> {format(eventDate, 'HH:mm', { locale: es })} <T k="hrs">hrs</T>
                         </p>
                         {cfg.misa_time && (
                             <p className="text-xs font-sans font-light tracking-wider text-white/80">
-                                Ceremonia a las {cfg.misa_time}
+                                <T k="ceremonia_a_las">Ceremonia a las</T> {cfg.misa_time}
                             </p>
                         )}
                     </div>
@@ -220,7 +222,7 @@ export default function CollageHero({ event, cfg, heroImageUrl, onEditHero }: Pr
 
                     {/* Location (Full venue & address, never cut off) */}
                     <div className="space-y-1 sm:space-y-2 flex-1 w-full animate-in fade-in slide-in-from-bottom duration-700 delay-700 px-2">
-                        <p className="text-[11px] sm:text-xs font-sans font-bold uppercase tracking-[0.25em] text-white/70">Ubicación</p>
+                        <p className="text-[11px] sm:text-xs font-sans font-bold uppercase tracking-[0.25em] text-white/70"><T k="ubicacion">Ubicación</T></p>
                         <p className="text-base sm:text-lg font-serif font-medium break-words leading-snug">
                             {event.venue_name}
                         </p>

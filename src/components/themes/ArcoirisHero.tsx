@@ -6,6 +6,7 @@ import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import { kidsHeroData } from './kidsHeroData';
 import './KidsPastel.css';
 import './Arcoiris.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Arcoíris Kawaii — cumpleaños con arcoíris acolchado, nubes con carita y globos, con parallax.
@@ -24,10 +25,11 @@ const R = '/images/themes/arcoiris';
 const COLORS = ['#f27aa8', '#f4a25c', '#e8b93a', '#5cc59a', '#5aa9e6', '#a07be0'];
 
 export default function ArcoirisHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => { const t = setTimeout(() => setShown(true), 120); return () => clearTimeout(t); }, []);
     const d = kidsHeroData(event, cfg, countdown);
-    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : '¡Bienvenidos!';
+    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : t("bienvenidos", "¡Bienvenidos!");
 
     let ci = 0;
     const letters = d.name.split('').map((ch, i) =>
@@ -44,15 +46,15 @@ export default function ArcoirisHero({ event, cfg, countdown, labels, heroImageU
                     <div className="ar-top">
                         <img className="ar-rainbow" src={`${R}/arcoiris.webp`} alt="" aria-hidden="true" />
                         <p className="ar-banner ar-banner--purple">{kicker}</p>
-                        <p className="ar-banner ar-banner--pink">a mi cumpleaños</p>
+                        <p className="ar-banner ar-banner--pink"><T k="a_mi_cumpleanos">a mi cumpleaños</T></p>
                     </div>
                     <h1 className="ar-name" aria-label={d.name}>{letters}</h1>
-                    {d.age && <p className="ar-age">¡Cumplo <b>{d.age}</b> {Number(d.age) === 1 ? 'año' : 'años'}!</p>}
+                    {d.age && <p className="ar-age"><T k="cumplo">¡Cumplo</T> <b>{d.age}</b> {Number(d.age) === 1 ? t("ano", "año") : t("anos", "años")}!</p>}
 
                     <div className="ar-chips">
-                        {d.eventDate && <div><CalendarDays aria-hidden="true" /><small>Día</small><span>{format(d.eventDate, "EEEE d 'de' MMMM", { locale: es })}</span></div>}
-                        {d.eventDate && <div><Clock aria-hidden="true" /><small>Hora</small><span>{format(d.eventDate, 'h:mm a')}</span></div>}
-                        {(d.placeName || d.placeAddress) && <div><MapPin aria-hidden="true" /><small>Lugar</small><span>{d.placeName || d.placeAddress}</span></div>}
+                        {d.eventDate && <div><CalendarDays aria-hidden="true" /><small><T k="dia">Día</T></small><span>{format(d.eventDate, "EEEE d 'de' MMMM", { locale: es })}</span></div>}
+                        {d.eventDate && <div><Clock aria-hidden="true" /><small><T k="hora">Hora</T></small><span>{format(d.eventDate, 'h:mm a')}</span></div>}
+                        {(d.placeName || d.placeAddress) && <div><MapPin aria-hidden="true" /><small><T k="lugar">Lugar</T></small><span>{d.placeName || d.placeAddress}</span></div>}
                     </div>
                 </div>
 
@@ -71,7 +73,7 @@ export default function ArcoirisHero({ event, cfg, countdown, labels, heroImageU
                             {d.countItems.map((it, k) => <div key={it.l} style={{ background: ['#ffd9e7', '#fff1c4', '#d6f3e6', '#dcebfb'][k] }}><b>{it.v}</b><small>{it.l}</small></div>)}
                         </div>
                     )}
-                    <button type="button" className="ar-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    <button type="button" className="ar-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
             </div>
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ChevronDown, Edit2, ShieldCheck } from 'lucide-react';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -22,12 +23,13 @@ export default function CinematicMotionHero({
     onEditHero,
     guest,
 }: Props) {
+    const t = useT();
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     const primaryColor = cfg.primary_color || '#CCA461';
 
-    const title = event.title || 'Baby Posada';
+    const title = event.title || t("baby_posada", "Baby Posada");
 
     // Parallax scroll hooks
     const { scrollYProgress } = useScroll({
@@ -137,7 +139,7 @@ export default function CinematicMotionHero({
                         <img src="/images/icons/farol.png" alt="Farol" className="w-4 h-4 object-contain" />
                     </span>
                     <span className="text-[11px] uppercase tracking-[0.2em] font-sans font-semibold text-[#8D6B4F]">
-                        {cfg.subtitle || 'Baby Shower & Revelación de Género'}
+                        {cfg.subtitle || t("baby_shower_revelacion_de_genero", "Baby Shower & Revelación de Género")}
                     </span>
                 </div>
 
@@ -146,19 +148,19 @@ export default function CinematicMotionHero({
                         onClick={() => scrollToSection('itinerary')}
                         className="hidden xs:inline-block px-2.5 py-1 text-[#4A443E] hover:text-[#8D6B4F] transition-colors cursor-pointer font-medium"
                     >
-                        Itinerario
+                        <T k="itinerario">Itinerario</T>
                     </button>
                     <button
                         onClick={() => scrollToSection('location')}
                         className="hidden xs:inline-block px-2.5 py-1 text-[#4A443E] hover:text-[#8D6B4F] transition-colors cursor-pointer font-medium"
                     >
-                        Ubicación
+                        <T k="ubicacion">Ubicación</T>
                     </button>
                     <button
                         onClick={() => scrollToSection('rsvp')}
                         className="px-4 py-1.5 rounded-full bg-[#CCA461] hover:bg-[#b89150] text-[#FDF8F0] font-bold transition-all cursor-pointer shadow-md shadow-[#CCA461]/25 active:scale-95 text-xs"
                     >
-                        Confirmar Asistencia
+                        <T k="confirmar_asistencia">Confirmar Asistencia</T>
                     </button>
                     {onEditHero && (
                         <button
@@ -185,7 +187,7 @@ export default function CinematicMotionHero({
                     className="inline-flex items-center px-7 py-2 rounded-full bg-[#FDF8F0]/95 border border-[#CCA461]/40 backdrop-blur-md mb-3 shadow-xs"
                 >
                     <span className="font-serif italic text-base sm:text-lg text-[#8D6B4F] tracking-wider">
-                        Save the date
+                        <T k="save_the_date">Save the date</T>
                     </span>
                 </motion.div>
 
@@ -208,7 +210,7 @@ export default function CinematicMotionHero({
                     transition={{ duration: 1, delay: 0.35 }}
                     className="text-xs sm:text-sm font-sans tracking-[0.25em] uppercase text-[#8D6B4F] font-semibold mb-6"
                 >
-                    Baby Shower • Posada Navideña • Revelación de Género
+                    <T k="baby_shower_posada_navidena_revelacion_de_">Baby Shower • Posada Navideña • Revelación de Género</T>
                 </motion.p>
 
                 {/* ── 4. Central Artwork Card Flanked by Posada Elements ── */}
@@ -269,19 +271,19 @@ export default function CinematicMotionHero({
                                 <div>
                                     <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold text-[#8D6B4F] mb-0.5">
                                         <ShieldCheck className="w-3.5 h-3.5 text-[#CCA461]" />
-                                        Pase Exclusivo para la Baby Posada
+                                        <T k="pase_exclusivo_para_la_baby_posada">Pase Exclusivo para la Baby Posada</T>
                                     </span>
                                     <h3 className="font-serif text-base sm:text-lg text-[#4A443E] font-semibold leading-tight">
                                         {guest.name}
                                     </h3>
                                     <p className="text-xs text-[#8D6B4F] mt-0.5">
-                                        Acceso reservado: <span className="text-[#4A443E] font-bold">{guest.max_plus_ones ? guest.max_plus_ones + 1 : 1} personas</span>
+                                        <T k="acceso_reservado">Acceso reservado:</T> <span className="text-[#4A443E] font-bold">{guest.max_plus_ones ? guest.max_plus_ones + 1 : 1} <T k="personas">personas</T></span>
                                     </p>
                                 </div>
                             </div>
                             <div className="text-right shrink-0">
                                 <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider bg-[#FDF8F0] border border-[#CCA461]/50 text-[#8D6B4F] font-bold">
-                                    INVITADO VIP
+                                    <T k="invitado_vip">INVITADO VIP</T>
                                 </span>
                             </div>
                         </div>
@@ -296,10 +298,10 @@ export default function CinematicMotionHero({
                     className="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-lg mb-6"
                 >
                     {[
-                        { label: 'DÍAS', value: countdown.days },
-                        { label: 'HORAS', value: countdown.hours },
-                        { label: 'MINUTOS', value: countdown.minutes },
-                        { label: 'SEGUNDOS', value: countdown.seconds },
+                        { label: t("dias", "DÍAS"), value: countdown.days },
+                        { label: t("horas", "HORAS"), value: countdown.hours },
+                        { label: t("minutos", "MINUTOS"), value: countdown.minutes },
+                        { label: t("segundos", "SEGUNDOS"), value: countdown.seconds },
                     ].map((item, idx) => (
                         <div
                             key={idx}
@@ -325,7 +327,7 @@ export default function CinematicMotionHero({
                 onClick={() => scrollToSection('guest_welcome')}
             >
                 <span className="text-[10px] sm:text-xs font-sans tracking-[0.25em] text-[#8D6B4F] font-bold uppercase group-hover:text-[#4A443E] transition-colors">
-                    Desliza para conocer los detalles de la posada
+                    <T k="desliza_para_conocer_los_detalles_de_la_po">Desliza para conocer los detalles de la posada</T>
                 </span>
                 <motion.div
                     animate={{ y: [0, 8, 0] }}

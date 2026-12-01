@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Heart, MapPin, Calendar, Clock, Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function RevealDuoHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
     const heroBg = cfg.heroBgColor || cfg.hero_bg_color || '#FAFAFA';
 
@@ -75,24 +77,24 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
                 {/* Team Badges Row */}
                 <div className="flex items-center justify-center gap-2 sm:gap-3 mb-6 flex-wrap">
                     <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-600 text-[10px] sm:text-xs font-black uppercase tracking-wider shadow-sm">
-                        💙 Team Niño
+                        <T k="team_nino">💙 Team Niño</T>
                     </span>
-                    <span className="text-stone-300 font-bold text-xs">VS</span>
+                    <span className="text-stone-300 font-bold text-xs"><T k="vs">VS</T></span>
                     <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-pink-600 text-[10px] sm:text-xs font-black uppercase tracking-wider shadow-sm">
-                        💖 Team Niña
+                        <T k="team_nina">💖 Team Niña</T>
                     </span>
                 </div>
 
                 {/* Subtitle */}
                 <p className="text-xs sm:text-sm uppercase font-bold tracking-[0.3em] text-stone-500 mb-3">
-                    {cfg.subtitle || labels.tagline || '¿Azul o Rosa? Acompáñanos a descubrirlo'}
+                    {cfg.subtitle || labels.tagline || t("azul_o_rosa_acompananos_a_descubrirlo", "¿Azul o Rosa? Acompáñanos a descubrirlo")}
                 </p>
 
                 {/* Dual Color Headline */}
                 <h1 className="text-4xl sm:text-7xl md:text-8xl font-display font-extrabold tracking-tight leading-[1.05] mb-6 break-normal uppercase">
-                    <span className="text-sky-600">¿Niño</span>{' '}
+                    <span className="text-sky-600"><T k="nino">¿Niño</T></span>{' '}
                     <span className="text-stone-400 font-light">o</span>{' '}
-                    <span className="text-pink-500">Niña?</span>
+                    <span className="text-pink-500"><T k="nina">Niña?</T></span>
                 </h1>
 
                 {/* Optional Hero Image with Dual-tone Blue & Pink border */}
@@ -128,7 +130,7 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
 
                 {/* Dedication Message */}
                 <p className="max-w-xl mx-auto text-sm sm:text-base text-stone-600 font-normal leading-relaxed mb-10 px-4">
-                    {cfg.welcomeMessage || '¿Será él o será ella? Lo que sea, llegará a un hogar lleno de amor. ¡Ven listo con tus mejores predicciones para vivir la gran revelación!'}
+                    {cfg.welcomeMessage || t("sera_el_o_sera_ella_lo_que_sea_llegara_a_u", "¿Será él o será ella? Lo que sea, llegará a un hogar lleno de amor. ¡Ven listo con tus mejores predicciones para vivir la gran revelación!")}
                 </p>
 
                 {/* Alternating Dual Countdown Cards */}
@@ -137,15 +139,15 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
                         <div className="flex items-center justify-center gap-2 mb-3">
                             <Clock className="h-3.5 w-3.5 text-stone-700" />
                             <span className="text-[11px] font-black uppercase tracking-widest text-stone-700">
-                                La revelación comienza en:
+                                <T k="la_revelacion_comienza_en">La revelación comienza en:</T>
                             </span>
                         </div>
                         <div className="grid grid-cols-4 gap-2 sm:gap-4">
                             {[
-                                { label: 'Días', value: countdown.days, bg: 'bg-sky-50 border-sky-200 text-sky-800' },
-                                { label: 'Horas', value: countdown.hours, bg: 'bg-pink-50 border-pink-200 text-pink-800' },
-                                { label: 'Min', value: countdown.minutes, bg: 'bg-sky-50 border-sky-200 text-sky-800' },
-                                { label: 'Seg', value: countdown.seconds, bg: 'bg-pink-50 border-pink-200 text-pink-800' },
+                                { label: t("dias", "Días"), value: countdown.days, bg: 'bg-sky-50 border-sky-200 text-sky-800' },
+                                { label: t("horas", "Horas"), value: countdown.hours, bg: 'bg-pink-50 border-pink-200 text-pink-800' },
+                                { label: t("min", "Min"), value: countdown.minutes, bg: 'bg-sky-50 border-sky-200 text-sky-800' },
+                                { label: t("seg", "Seg"), value: countdown.seconds, bg: 'bg-pink-50 border-pink-200 text-pink-800' },
                             ].map((item) => (
                                 <div 
                                     key={item.label}
@@ -166,10 +168,10 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
                 {/* Interactive Prediction Voting Poll: Blue vs Pink */}
                 <div className="w-full max-w-md bg-white border border-stone-200 rounded-3xl p-6 mb-12 shadow-xl shadow-stone-200/50">
                     <p className="text-xs font-black uppercase tracking-widest text-stone-800 mb-1 flex items-center justify-center gap-2">
-                        ¿Qué crees que será?
+                        <T k="que_crees_que_sera">¿Qué crees que será?</T>
                     </p>
                     <p className="text-[11px] text-stone-500 mb-4">
-                        ¡Elige tu bando antes del conteo regresivo!
+                        <T k="elige_tu_bando_antes_del_conteo_regresivo">¡Elige tu bando antes del conteo regresivo!</T>
                     </p>
 
                     <div className="grid grid-cols-2 gap-3 mb-4">
@@ -182,7 +184,7 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
                                     : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100 active:scale-95'
                             }`}
                         >
-                            <span>💙</span> Team Niño
+                            <span>💙</span> <T k="team_nino_2">Team Niño</T>
                         </button>
 
                         <button
@@ -194,7 +196,7 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
                                     : 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100 active:scale-95'
                             }`}
                         >
-                            <span>💖</span> Team Niña
+                            <span>💖</span> <T k="team_nina_2">Team Niña</T>
                         </button>
                     </div>
 
@@ -213,8 +215,8 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
                             />
                         </div>
                         <div className="flex justify-between items-center text-[10px] font-bold px-1">
-                            <span className="text-sky-600 font-extrabold">Team Niño: {boyPercent}%</span>
-                            <span className="text-pink-600 font-extrabold">Team Niña: {girlPercent}%</span>
+                            <span className="text-sky-600 font-extrabold"><T k="team_nino_3">Team Niño:</T> {boyPercent}%</span>
+                            <span className="text-pink-600 font-extrabold"><T k="team_nina_3">Team Niña:</T> {girlPercent}%</span>
                         </div>
                     </div>
                 </div>
@@ -227,7 +229,7 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
                     </div>
                     <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-stone-200 shadow-sm">
                         <Clock className="h-4 w-4 text-pink-500" />
-                        <span>{format(eventDate, 'HH:mm', { locale: es })} hrs</span>
+                        <span>{format(eventDate, 'HH:mm', { locale: es })} <T k="hrs">hrs</T></span>
                     </div>
                     {event.venue_name && (
                         <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-stone-200 shadow-sm">
@@ -238,7 +240,7 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
                 </div>
 
                 <div className="mb-8 px-4 py-2 rounded-full bg-gradient-to-r from-sky-50 via-purple-50 to-pink-50 border border-purple-100 text-[11px] font-semibold text-stone-700">
-                    💡 <strong>Dress code sugerido:</strong> {event.dress_code || 'Ven vestido de azul si crees que es niño o de rosa si crees que es niña.'}
+                    💡 <strong><T k="dress_code_sugerido">Dress code sugerido:</T></strong> {event.dress_code || t("ven_vestido_de_azul_si_crees_que_es_nino_o", "Ven vestido de azul si crees que es niño o de rosa si crees que es niña.")}
                 </div>
 
                 {/* Action CTA */}
@@ -247,7 +249,7 @@ export default function RevealDuoHero({ event, cfg, countdown, labels, heroImage
                     className="px-8 py-4 bg-gradient-to-r from-sky-600 via-purple-600 to-pink-500 text-white rounded-2xl text-xs uppercase font-black tracking-[0.2em] shadow-xl shadow-purple-500/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
                 >
                     <Heart className="h-4 w-4 text-white fill-white" />
-                    Confirmar Asistencia
+                    <T k="confirmar_asistencia">Confirmar Asistencia</T>
                 </button>
             </div>
         </section>

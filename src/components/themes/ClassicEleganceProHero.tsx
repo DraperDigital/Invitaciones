@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroBackgroundStyle } from '../../lib/heroImagePosition';
 import './ClassicPremium.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Clásica Atemporal Premium — negro y oro.
@@ -57,9 +58,10 @@ const Laurel = () => (
 );
 
 export default function ClassicEleganceProHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event?.date_time || Date.now());
     const valid = !isNaN(eventDate.getTime());
-    const title: string = event?.title || 'Eleanor & William';
+    const title: string = event?.title || t("eleanor_william", "Eleanor & William");
     const parts = title.split(/\s+(?:&|y|Y|e|E)\s+/);
     const nameA = (parts[0] || title).trim();
     const nameB = parts.length > 1 ? parts.slice(1).join(' & ').trim() : '';
@@ -108,7 +110,7 @@ export default function ClassicEleganceProHero({ event, cfg, countdown, heroImag
             </header>
 
             <div className="cp-content">
-                <p className="cp-kicker">{cfg.subtitle || 'Nuestra boda'}</p>
+                <p className="cp-kicker">{cfg.subtitle || t("nuestra_boda", "Nuestra boda")}</p>
                 <h1 className="cp-names">
                     <span className="cp-foil">{nameA}</span>
                     {nameB && <span className="cp-amp">&amp;</span>}
@@ -123,7 +125,7 @@ export default function ClassicEleganceProHero({ event, cfg, countdown, heroImag
 
                 {showCount && (
                     <div className="cp-count">
-                        {[{ l: 'Días', v: countdown.days }, { l: 'Horas', v: countdown.hours }, { l: 'Min', v: countdown.minutes }, { l: 'Seg', v: countdown.seconds }].map((it) => (
+                        {[{ l: t("dias", "Días"), v: countdown.days }, { l: t("horas", "Horas"), v: countdown.hours }, { l: t("min", "Min"), v: countdown.minutes }, { l: t("seg", "Seg"), v: countdown.seconds }].map((it) => (
                             <div key={it.l} className="cp-plate">
                                 <b>{String(Math.max(0, it.v || 0)).padStart(2, '0')}</b>
                                 <span>{it.l}</span>
@@ -133,11 +135,11 @@ export default function ClassicEleganceProHero({ event, cfg, countdown, heroImag
                 )}
 
                 <div className="cp-actions">
-                    <button type="button" className="cp-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    <button type="button" className="cp-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                     {hasMusic && (
                         <button type="button" className={`cp-music ${playing ? 'is-on' : ''}`} onClick={toggleMusic} aria-label={playing ? 'Pausar nuestra canción' : 'Escuchar nuestra canción'}>
                             <span className="cp-eq"><i /><i /><i /><i /></span>
-                            {playing ? 'Sonando' : 'Nuestra canción'}
+                            {playing ? t("sonando", "Sonando") : t("nuestra_cancion", "Nuestra canción")}
                         </button>
                     )}
                 </div>

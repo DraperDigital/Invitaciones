@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Clock, MapPin, Gamepad2, Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -14,8 +15,9 @@ interface Props {
 }
 
 export default function GamerPartyHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
-    const childName = cfg.child_name || cfg.childName || event.title?.replace(/^(cumpleaños|cumple|fiesta gamer|gamer party)\s*(de\s*)?/i, '') || 'SAMUEL';
+    const childName = cfg.child_name || cfg.childName || event.title?.replace(/^(cumpleaños|cumple|fiesta gamer|gamer party)\s*(de\s*)?/i, '') || t("samuel", "SAMUEL");
 
     return (
         <div className="relative overflow-hidden bg-[#0A0D14] text-white pt-8 md:pt-16 pb-12 font-sans">
@@ -47,14 +49,14 @@ export default function GamerPartyHero({ event, cfg, countdown, labels, heroImag
                         className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight uppercase select-none drop-shadow-[0_0_20px_rgba(16,185,129,0.5)]"
                         style={{ fontFamily: '"Press Start 2P", "VT323", monospace' }}
                     >
-                        <span className="text-white">Gamer </span>
+                        <span className="text-white"><T k="gamer">Gamer</T> </span>
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500">
-                            Party
+                            <T k="party">Party</T>
                         </span>
                     </h1>
 
                     <p className="text-xs sm:text-sm font-mono text-slate-400 tracking-wider">
-                        {labels?.tagline || 'LEVEL UP CELEBRATION'}
+                        {labels?.tagline || t("level_up_celebration", "LEVEL UP CELEBRATION")}
                     </p>
                 </div>
 
@@ -141,7 +143,7 @@ export default function GamerPartyHero({ event, cfg, countdown, labels, heroImag
                         <div className="relative w-64 sm:w-72 bg-[#111827] p-4 rounded-3xl border-2 border-emerald-400/40 shadow-[0_0_30px_rgba(16,185,129,0.2)]">
                             {/* Level Up Banner Tag */}
                             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-red-600 border border-red-400 text-white font-mono font-black text-[10px] sm:text-xs uppercase tracking-widest shadow-md">
-                                ¡Level Up!
+                                <T k="level_up">¡Level Up!</T>
                             </div>
 
                             <div 
@@ -179,7 +181,7 @@ export default function GamerPartyHero({ event, cfg, countdown, labels, heroImag
                             {/* Player Invite Text */}
                             <div className="pt-3 text-center">
                                 <p className="text-xs text-slate-300 font-medium leading-relaxed">
-                                    ¡Jugador conectado! Estás invitado a la fiesta gamer del año. Ven a subir de nivel.
+                                    <T k="jugador_conectado_estas_invitado_a_la_fies">¡Jugador conectado! Estás invitado a la fiesta gamer del año. Ven a subir de nivel.</T>
                                 </p>
                             </div>
                         </div>
@@ -191,14 +193,14 @@ export default function GamerPartyHero({ event, cfg, countdown, labels, heroImag
                                     className="text-[10px] font-bold uppercase tracking-widest text-amber-400 mb-3"
                                     style={{ fontFamily: '"Press Start 2P", monospace' }}
                                 >
-                                    EL JUEGO COMIENZA EN
+                                    <T k="el_juego_comienza_en">EL JUEGO COMIENZA EN</T>
                                 </p>
                                 <div className="grid grid-cols-4 gap-2">
                                     {[
-                                        { val: countdown.days, label: 'DÍAS' },
-                                        { val: countdown.hours, label: 'HRS' },
-                                        { val: countdown.minutes, label: 'MIN' },
-                                        { val: countdown.seconds, label: 'SEG' }
+                                        { val: countdown.days, label: t("dias", "DÍAS") },
+                                        { val: countdown.hours, label: t("hrs", "HRS") },
+                                        { val: countdown.minutes, label: t("min", "MIN") },
+                                        { val: countdown.seconds, label: t("seg", "SEG") }
                                     ].map((item) => (
                                         <div key={item.label} className="bg-[#0B0F19] rounded-xl py-2 px-1 border border-amber-400/40">
                                             <p 
@@ -220,7 +222,7 @@ export default function GamerPartyHero({ event, cfg, countdown, labels, heroImag
                                 onClick={() => scrollToSection('rsvp')}
                                 className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(239,68,68,0.4)] transform active:scale-95 transition-all flex items-center justify-center gap-2 border border-red-400"
                             >
-                                <span>Confirmar Asistencia</span>
+                                <span><T k="confirmar_asistencia">Confirmar Asistencia</T></span>
                                 <span>⚡</span>
                             </button>
                             <button
@@ -228,7 +230,7 @@ export default function GamerPartyHero({ event, cfg, countdown, labels, heroImag
                                 className="w-full py-2.5 px-6 rounded-full bg-[#10B981] hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all flex items-center justify-center gap-2"
                             >
                                 <MapPin className="w-3.5 h-3.5" />
-                                <span>Ver Ubicación</span>
+                                <span><T k="ver_ubicacion">Ver Ubicación</T></span>
                             </button>
                         </div>
                     </div>

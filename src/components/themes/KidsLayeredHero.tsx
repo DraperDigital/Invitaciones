@@ -6,6 +6,7 @@ import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import { kidsHeroData } from './kidsHeroData';
 import './KidsPastel.css';
 import './KidsLayered.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Portada infantil por capas (con parallax), compartida por:
@@ -236,12 +237,13 @@ interface Props {
 }
 
 export default function KidsLayeredHero({ theme, event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const conf = KIDS_LAYERED[theme];
     const [shown, setShown] = useState(false);
     useEffect(() => { const t = setTimeout(() => setShown(true), 120); return () => clearTimeout(t); }, []);
     if (!conf) return null;
     const d = kidsHeroData(event, cfg, countdown, conf.fallbackName);
-    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : conf.kicker;
+    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : t('frase_portada', conf.kicker);
 
     let ci = 0;
     const name = conf.letterColors
@@ -255,7 +257,7 @@ export default function KidsLayeredHero({ theme, event, cfg, countdown, labels, 
             {conf.layers.map((l) => l.words ? (
                 <div key={l.k} className={`kh-l kh-l--${l.k}`} aria-hidden="true">
                     <img src={l.src} alt="" />
-                    {l.words.map((w, i) => <span key={i} className={`kh-word kh-word--${i + 1}`}>{w}</span>)}
+                    {l.words.map((w, i) => <span key={i} className={`kh-word kh-word--${i + 1}`}>{t(`palabra_${i + 1}`, w)}</span>)}
                 </div>
             ) : (
                 <img key={l.k} className={`kh-l kh-l--${l.k}`} src={l.src} alt="" aria-hidden="true" />
@@ -267,11 +269,11 @@ export default function KidsLayeredHero({ theme, event, cfg, countdown, labels, 
                         {conf.topArt && <img className="kh-top" src={conf.topArt} alt="" aria-hidden="true" />}
                         <p className="kh-kicker">{kicker}</p>
                         <h1 className={`kh-name ${conf.letterColors ? 'is-letters' : ''}`} aria-label={d.name}>{name}</h1>
-                        {conf.ageLabel && !d.age && <p className="kh-age-label">{conf.ageLabel}</p>}
+                        {conf.ageLabel && !d.age && <p className="kh-age-label">{t('etiqueta_edad', conf.ageLabel)}</p>}
                         {d.age && (
                             <div className={`kh-age ${conf.ageArt ? 'has-art' : ''} ${conf.ageInset ? 'is-inset' : ''}`}>
                                 {conf.ageArt && <img src={conf.ageArt} alt="" aria-hidden="true" />}
-                                <p><span>Cumplo</span><b>{d.age}</b><span>{Number(d.age) === 1 ? 'año' : 'años'}</span></p>
+                                <p><span><T k="cumplo">Cumplo</T></span><b>{d.age}</b><span>{Number(d.age) === 1 ? t("ano", "año") : t("anos", "años")}</span></p>
                             </div>
                         )}
                         <div className="kh-chips">
@@ -292,13 +294,13 @@ export default function KidsLayeredHero({ theme, event, cfg, countdown, labels, 
                     )}
                     {d.showCountdown && (
                         <div className="kh-countbox">
-                            <p className="kh-count-title">{conf.countTitle}</p>
+                            <p className="kh-count-title">{t('titulo_cuenta_regresiva', conf.countTitle)}</p>
                             <div className="kh-count" aria-label="Cuenta regresiva">
                                 {d.countItems.map((it) => <div key={it.l}><b>{it.v}</b><small>{it.l}</small></div>)}
                             </div>
                         </div>
                     )}
-                    <button type="button" className="kh-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    <button type="button" className="kh-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
             </div>
         </section>

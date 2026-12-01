@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Clock, MapPin, Cake, Compass, Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -14,8 +15,9 @@ interface Props {
 }
 
 export default function PixelCraftHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
-    const childName = cfg.child_name || cfg.childName || event.title?.replace(/^(cumpleaños|cumple|mi fiesta|fiesta infantil)\s*(de\s*)?/i, '') || 'MATEO';
+    const childName = cfg.child_name || cfg.childName || event.title?.replace(/^(cumpleaños|cumple|mi fiesta|fiesta infantil)\s*(de\s*)?/i, '') || t("mateo", "MATEO");
     const age = cfg.age || cfg.turning_age || 7;
 
     return (
@@ -96,7 +98,7 @@ export default function PixelCraftHero({ event, cfg, countdown, labels, heroImag
                                 className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.25em] text-[#86EFAC]"
                                 style={{ fontFamily: '"Press Start 2P", monospace' }}
                             >
-                                {labels?.tagline ? `¡${labels.tagline.toUpperCase()}!` : '¡MI FIESTA DE CUMPLEAÑOS!'}
+                                {labels?.tagline ? `¡${labels.tagline.toUpperCase()}!` : t("mi_fiesta_de_cumpleanos", "¡MI FIESTA DE CUMPLEAÑOS!")}
                             </span>
                         </div>
 
@@ -119,7 +121,7 @@ export default function PixelCraftHero({ event, cfg, countdown, labels, heroImag
                                 className="text-xs sm:text-sm font-bold text-[#FACC15] uppercase tracking-wider"
                                 style={{ fontFamily: '"Press Start 2P", monospace' }}
                             >
-                                ¡NIVEL {age} DESBLOQUEADO!
+                                <T k="nivel">¡NIVEL</T> {age} <T k="desbloqueado">DESBLOQUEADO!</T>
                             </span>
                         </div>
                     </div>
@@ -259,7 +261,7 @@ export default function PixelCraftHero({ event, cfg, countdown, labels, heroImag
                                             stroke="#111827"
                                             strokeWidth="1"
                                         >
-                                            MINECRAFT
+                                            <T k="minecraft">MINECRAFT</T>
                                         </text>
                                     </g>
                                 </svg>
@@ -323,7 +325,7 @@ export default function PixelCraftHero({ event, cfg, countdown, labels, heroImag
                             {/* Badge: Misión Principal */}
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#15803D] border-2 border-[#4ADE80] text-white text-[10px] uppercase font-bold tracking-widest mb-3">
                                 <span>⚔️</span>
-                                <span style={{ fontFamily: '"Press Start 2P", monospace' }}>MISIÓN DE CUMPLE</span>
+                                <span style={{ fontFamily: '"Press Start 2P", monospace' }}><T k="mision_de_cumple">MISIÓN DE CUMPLE</T></span>
                             </div>
 
                             {/* Date Box */}
@@ -348,7 +350,7 @@ export default function PixelCraftHero({ event, cfg, countdown, labels, heroImag
                                 <span className="font-bold">{format(eventDate, 'h:mm a', { locale: es })}</span>
                                 <span>•</span>
                                 <MapPin className="w-3.5 h-3.5 text-[#4ADE80]" />
-                                <span className="truncate max-w-[140px]">{event.venue_name || 'Salón de Fiestas'}</span>
+                                <span className="truncate max-w-[140px]">{event.venue_name || t("salon_de_fiestas", "Salón de Fiestas")}</span>
                             </div>
 
                             {/* Optional Photo or Message */}
@@ -371,7 +373,7 @@ export default function PixelCraftHero({ event, cfg, countdown, labels, heroImag
                             )}
 
                             <p className="mt-3 text-xs text-amber-100/90 font-medium leading-relaxed font-mono">
-                                {cfg.message || '¡Prepara tu armadura y tu pico! Estás invitado a explorar, craftear y festejar en grande.'}
+                                {cfg.message || t("prepara_tu_armadura_y_tu_pico_estas_invita", "¡Prepara tu armadura y tu pico! Estás invitado a explorar, craftear y festejar en grande.")}
                             </p>
                         </div>
 
@@ -382,14 +384,14 @@ export default function PixelCraftHero({ event, cfg, countdown, labels, heroImag
                                     className="text-[10px] font-bold uppercase tracking-widest text-[#FACC15] mb-3"
                                     style={{ fontFamily: '"Press Start 2P", monospace' }}
                                 >
-                                    LA AVENTURA INICIA EN:
+                                    <T k="la_aventura_inicia_en">LA AVENTURA INICIA EN:</T>
                                 </p>
                                 <div className="grid grid-cols-4 gap-2">
                                     {[
-                                        { val: countdown.days, label: 'DÍAS' },
-                                        { val: countdown.hours, label: 'HRS' },
-                                        { val: countdown.minutes, label: 'MIN' },
-                                        { val: countdown.seconds, label: 'SEG' }
+                                        { val: countdown.days, label: t("dias", "DÍAS") },
+                                        { val: countdown.hours, label: t("hrs", "HRS") },
+                                        { val: countdown.minutes, label: t("min", "MIN") },
+                                        { val: countdown.seconds, label: t("seg", "SEG") }
                                     ].map((item) => (
                                         <div key={item.label} className="bg-[#170F08] py-2 px-1 border-2 border-[#523A28]">
                                             <p 
@@ -412,7 +414,7 @@ export default function PixelCraftHero({ event, cfg, countdown, labels, heroImag
                                 className="w-full py-3.5 px-6 bg-[#22C55E] hover:bg-[#16A34A] text-white font-bold text-xs sm:text-sm uppercase tracking-wider border-t-4 border-l-4 border-[#86EFAC] border-b-4 border-r-4 border-[#14532D] shadow-[4px_4px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2"
                                 style={{ fontFamily: '"Press Start 2P", monospace' }}
                             >
-                                <span>CONFIRMAR ASISTENCIA</span>
+                                <span><T k="confirmar_asistencia">CONFIRMAR ASISTENCIA</T></span>
                                 <span>⚔️</span>
                             </button>
 
@@ -422,7 +424,7 @@ export default function PixelCraftHero({ event, cfg, countdown, labels, heroImag
                                 style={{ fontFamily: '"Press Start 2P", monospace' }}
                             >
                                 <Compass className="w-4 h-4 text-[#FACC15]" />
-                                <span>VER COORDENADAS (MAPA)</span>
+                                <span><T k="ver_coordenadas_mapa">VER COORDENADAS (MAPA)</T></span>
                             </button>
                         </div>
                     </div>

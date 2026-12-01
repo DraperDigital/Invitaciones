@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar, Clock, MapPin, Heart, Gift, Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -14,8 +15,9 @@ interface Props {
 }
 
 export default function RainbowPopHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
-    const childName = cfg.child_name || cfg.childName || event.title?.replace(/^(cumpleaños|cumple|mi fiesta|fiesta infantil)\s*(de\s*)?/i, '') || 'Lucas';
+    const childName = cfg.child_name || cfg.childName || event.title?.replace(/^(cumpleaños|cumple|mi fiesta|fiesta infantil)\s*(de\s*)?/i, '') || t("lucas", "Lucas");
     const age = cfg.age || cfg.turning_age || 1;
 
     // Split letters of childName to give each an alternating playful pop color
@@ -144,7 +146,7 @@ export default function RainbowPopHero({ event, cfg, countdown, labels, heroImag
                                 className="inline-block px-4 py-1 rounded-full bg-sky-100 border border-sky-300 text-sky-700 font-bold text-xs sm:text-sm uppercase tracking-widest"
                                 style={{ fontFamily: '"Fredoka", "Quicksand", sans-serif' }}
                             >
-                                Cumplo {age} {age === 1 ? 'Año' : 'Años'}
+                                <T k="cumplo">Cumplo</T> {age} {age === 1 ? t("ano", "Año") : t("anos", "Años")}
                             </span>
                         </div>
 
@@ -153,14 +155,14 @@ export default function RainbowPopHero({ event, cfg, countdown, labels, heroImag
                             {/* Cute folded green tag on top-left (distinctive motif from reference) */}
                             <div className="absolute -top-3 left-6 px-3 py-0.5 rounded-md bg-[#84CC16] text-white text-[10px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1">
                                 <span>🎉</span>
-                                <span>¡INVITACIÓN!</span>
+                                <span><T k="invitacion">¡INVITACIÓN!</T></span>
                             </div>
 
                             <p 
                                 className="text-sm sm:text-base text-slate-700 font-medium leading-relaxed mt-1"
                                 style={{ fontFamily: '"Quicksand", sans-serif' }}
                             >
-                                {cfg.message || '¡Te espero para celebrar juntos mi cumpleaños! Habrá juegos, pastel, muchas risas y sorpresas increíbles.'}
+                                {cfg.message || t("te_espero_para_celebrar_juntos_mi_cumplean", "¡Te espero para celebrar juntos mi cumpleaños! Habrá juegos, pastel, muchas risas y sorpresas increíbles.")}
                             </p>
                         </div>
                     </div>
@@ -174,7 +176,7 @@ export default function RainbowPopHero({ event, cfg, countdown, labels, heroImag
                             {/* Cyan Top Pill Header */}
                             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-5 py-1 rounded-full bg-[#06B6D4] text-white text-xs font-extrabold uppercase tracking-wider shadow-md flex items-center gap-1.5">
                                 <Calendar className="w-3.5 h-3.5" />
-                                <span style={{ fontFamily: '"Fredoka", sans-serif' }}>¿CUÁNDO Y DÓNDE?</span>
+                                <span style={{ fontFamily: '"Fredoka", sans-serif' }}><T k="cuando_y_donde">¿CUÁNDO Y DÓNDE?</T></span>
                             </div>
 
                             {/* Date Layout: Big Day Box + Month & Day Name */}
@@ -213,7 +215,7 @@ export default function RainbowPopHero({ event, cfg, countdown, labels, heroImag
                             {/* Venue Details */}
                             <div className="pt-3 border-t border-slate-100 flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-slate-600">
                                 <MapPin className="w-4 h-4 text-[#06B6D4] flex-shrink-0" />
-                                <span className="truncate">{event.venue_name || 'Salón de Eventos Infantiles'}</span>
+                                <span className="truncate">{event.venue_name || t("salon_de_eventos_infantiles", "Salón de Eventos Infantiles")}</span>
                             </div>
                         </div>
 
@@ -224,14 +226,14 @@ export default function RainbowPopHero({ event, cfg, countdown, labels, heroImag
                                     className="text-xs font-extrabold uppercase tracking-wider text-[#EC4899] mb-3"
                                     style={{ fontFamily: '"Fredoka", sans-serif' }}
                                 >
-                                    ¡FALTAN SOLO!
+                                    <T k="faltan_solo">¡FALTAN SOLO!</T>
                                 </p>
                                 <div className="grid grid-cols-4 gap-2 sm:gap-3">
                                     {[
-                                        { val: countdown.days, label: 'DÍAS', color: '#EC4899', bg: '#FDF2F8' },
-                                        { val: countdown.hours, label: 'HORAS', color: '#3B82F6', bg: '#EFF6FF' },
-                                        { val: countdown.minutes, label: 'MIN', color: '#10B981', bg: '#ECFDF5' },
-                                        { val: countdown.seconds, label: 'SEG', color: '#F59E0B', bg: '#FFFBEB' }
+                                        { val: countdown.days, label: t("dias", "DÍAS"), color: '#EC4899', bg: '#FDF2F8' },
+                                        { val: countdown.hours, label: t("horas", "HORAS"), color: '#3B82F6', bg: '#EFF6FF' },
+                                        { val: countdown.minutes, label: t("min", "MIN"), color: '#10B981', bg: '#ECFDF5' },
+                                        { val: countdown.seconds, label: t("seg", "SEG"), color: '#F59E0B', bg: '#FFFBEB' }
                                     ].map((item) => (
                                         <div 
                                             key={item.label} 
@@ -258,7 +260,7 @@ export default function RainbowPopHero({ event, cfg, countdown, labels, heroImag
                                 className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#EC4899] via-[#F43F5E] to-[#E11D48] hover:opacity-95 text-white font-extrabold text-sm sm:text-base uppercase tracking-wider shadow-lg shadow-pink-500/30 transform active:scale-98 transition-all flex items-center justify-center gap-2 border-2 border-white"
                                 style={{ fontFamily: '"Fredoka", sans-serif' }}
                             >
-                                <span>CONFIRMAR ASISTENCIA</span>
+                                <span><T k="confirmar_asistencia">CONFIRMAR ASISTENCIA</T></span>
                                 <Heart className="w-4 h-4 fill-white" />
                             </button>
 
@@ -269,7 +271,7 @@ export default function RainbowPopHero({ event, cfg, countdown, labels, heroImag
                                     style={{ fontFamily: '"Fredoka", sans-serif' }}
                                 >
                                     <MapPin className="w-4 h-4" />
-                                    <span>UBICACIÓN</span>
+                                    <span><T k="ubicacion">UBICACIÓN</T></span>
                                 </button>
 
                                 <button
@@ -278,7 +280,7 @@ export default function RainbowPopHero({ event, cfg, countdown, labels, heroImag
                                     style={{ fontFamily: '"Fredoka", sans-serif' }}
                                 >
                                     <Gift className="w-4 h-4" />
-                                    <span>REGALOS</span>
+                                    <span><T k="regalos">REGALOS</T></span>
                                 </button>
                             </div>
                         </div>

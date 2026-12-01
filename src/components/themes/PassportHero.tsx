@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Plane, Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -55,42 +56,42 @@ export default function PassportHero({ event, cfg, countdown, heroImageUrl, scro
                     <div className="hidden md:block absolute left-0 top-4 bottom-4 w-px border-l-2 border-dashed border-stone-300" />
                     
                     <div className="flex justify-between items-center mb-5 sm:mb-8 pb-3 sm:pb-4 border-b-2 border-stone-200">
-                        <p className="text-[9px] sm:text-[10px] tracking-[0.2em] font-bold text-stone-400 uppercase">Boarding Pass</p>
+                        <p className="text-[9px] sm:text-[10px] tracking-[0.2em] font-bold text-stone-400 uppercase"><T k="boarding_pass">Boarding Pass</T></p>
                         <Plane className="h-5 w-5 sm:h-6 sm:w-6 text-stone-300 transform rotate-45" />
-                        <p className="text-[9px] sm:text-[10px] tracking-[0.2em] font-bold text-stone-400 uppercase">First Class</p>
+                        <p className="text-[9px] sm:text-[10px] tracking-[0.2em] font-bold text-stone-400 uppercase"><T k="first_class">First Class</T></p>
                     </div>
 
                     <div className="space-y-4 sm:space-y-8">
                         <div className="grid grid-cols-2 gap-3 sm:gap-8">
                             <div className="min-w-0">
-                                <p className="text-[9px] uppercase font-bold text-stone-400 mb-0.5 sm:mb-1">Destination</p>
+                                <p className="text-[9px] uppercase font-bold text-stone-400 mb-0.5 sm:mb-1"><T k="destination">Destination</T></p>
                                 <p className="text-sm sm:text-xl font-serif text-[#006B7D] truncate" title={event.venue_name}>{event.venue_name}</p>
                             </div>
                             <div className="min-w-0">
-                                <p className="text-[9px] uppercase font-bold text-stone-400 mb-0.5 sm:mb-1">Date</p>
+                                <p className="text-[9px] uppercase font-bold text-stone-400 mb-0.5 sm:mb-1"><T k="date">Date</T></p>
                                 <p className="text-sm sm:text-xl font-serif text-[#006B7D] whitespace-nowrap">{format(eventDate, "dd MMM yyyy", { locale: es })}</p>
                             </div>
                         </div>
 
                         <div>
-                            <p className="text-[9px] uppercase font-bold text-stone-400 mb-0.5 sm:mb-1">Passenger</p>
-                            <p className="text-lg sm:text-2xl font-serif text-[#006B7D]">You're Invited!</p>
+                            <p className="text-[9px] uppercase font-bold text-stone-400 mb-0.5 sm:mb-1"><T k="passenger">Passenger</T></p>
+                            <p className="text-lg sm:text-2xl font-serif text-[#006B7D]"><T k="you_re_invited">You're Invited!</T></p>
                         </div>
 
                         <div className="pt-4 sm:pt-8 border-t-2 border-stone-200 flex justify-between items-center gap-3">
                             <div className="flex gap-3 sm:gap-6">
                                 <div className="text-center">
                                     <p className="text-xl sm:text-2xl font-black text-stone-800">{countdown.days.toString().padStart(2, '0')}</p>
-                                    <p className="text-[8px] uppercase font-bold text-stone-400">Days</p>
+                                    <p className="text-[8px] uppercase font-bold text-stone-400"><T k="days">Days</T></p>
                                 </div>
                                 <div className="text-center">
                                     <p className="text-xl sm:text-2xl font-black text-stone-800">{countdown.hours.toString().padStart(2, '0')}</p>
-                                    <p className="text-[8px] uppercase font-bold text-stone-400">Hrs</p>
+                                    <p className="text-[8px] uppercase font-bold text-stone-400"><T k="hrs">Hrs</T></p>
                                 </div>
                             </div>
                             
                             <button onClick={() => scrollToSection('rsvp')} className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-white font-bold text-xs uppercase tracking-widest hover:shadow-lg transition-all" style={{ backgroundColor: primaryColor }}>
-                                RSVP
+                                <T k="rsvp">RSVP</T>
                             </button>
                         </div>
                     </div>

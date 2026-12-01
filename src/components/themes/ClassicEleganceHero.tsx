@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export default function ClassicEleganceHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time || Date.now());
     const primaryGold = cfg.accent_color || cfg.accentColor || '#C5A059';
     const heroBg = cfg.heroBgColor || cfg.hero_bg_color || '#FAF8F5';
@@ -77,11 +79,11 @@ export default function ClassicEleganceHero({ event, cfg, countdown, heroImageUr
                 )}
                 {/* Links */}
                 <nav className="flex flex-wrap justify-center gap-2.5 sm:gap-6 px-2 text-[9px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.3em] text-[#554D47] font-sans font-semibold">
-                    <button onClick={() => scrollToSection('guest_welcome')} className="hover:text-[#C5A059] transition-colors">SOBRE NOSOTROS</button>
-                    <button onClick={() => scrollToSection('location')} className="hover:text-[#C5A059] transition-colors">EVENTOS</button>
-                    <button onClick={() => scrollToSection('itinerary')} className="hover:text-[#C5A059] transition-colors">ITINERARIO</button>
-                    <button onClick={() => scrollToSection('registry')} className="hover:text-[#C5A059] transition-colors">REGALOS</button>
-                    <button onClick={() => scrollToSection('rsvp')} className="hover:text-[#C5A059] transition-colors">RSVP</button>
+                    <button onClick={() => scrollToSection('guest_welcome')} className="hover:text-[#C5A059] transition-colors"><T k="sobre_nosotros">SOBRE NOSOTROS</T></button>
+                    <button onClick={() => scrollToSection('location')} className="hover:text-[#C5A059] transition-colors"><T k="eventos">EVENTOS</T></button>
+                    <button onClick={() => scrollToSection('itinerary')} className="hover:text-[#C5A059] transition-colors"><T k="itinerario">ITINERARIO</T></button>
+                    <button onClick={() => scrollToSection('registry')} className="hover:text-[#C5A059] transition-colors"><T k="regalos">REGALOS</T></button>
+                    <button onClick={() => scrollToSection('rsvp')} className="hover:text-[#C5A059] transition-colors"><T k="rsvp">RSVP</T></button>
                 </nav>
             </header>
 
@@ -89,13 +91,13 @@ export default function ClassicEleganceHero({ event, cfg, countdown, heroImageUr
             <div className="py-12 sm:py-20 px-4 text-center relative z-10 max-w-4xl mx-auto">
                 <div className="space-y-3 mb-8">
                     <h1 className="text-2xl sm:text-5xl md:text-7xl font-serif tracking-normal sm:tracking-[0.15em] uppercase font-light leading-tight break-normal hyphens-none" style={{ color: heroText }}>
-                        {event?.title || 'ELEANOR & WILLIAM'}
+                        {event?.title || t("eleanor_william", "ELEANOR & WILLIAM")}
                     </h1>
                     <p className="text-xs sm:text-sm uppercase tracking-[0.5em] text-[#5A5047] font-sans font-medium">
-                        {cfg.subtitle || 'CELEBRA NUESTRO AMOR'}
+                        {cfg.subtitle || t("celebra_nuestro_amor", "CELEBRA NUESTRO AMOR")}
                     </p>
                     <div className="inline-block mt-2 px-6 py-1.5 rounded-full border border-[#C5A059]/40 bg-[#FAF8F5] text-xs sm:text-sm font-sans tracking-[0.2em] text-[#8C7A5E]">
-                        {format(eventDate, "dd 'DE' MMMM, yyyy", { locale: es }).toUpperCase()} &nbsp;|&nbsp; {event?.venue_name || 'CASA CAMPESTRE'}
+                        {format(eventDate, "dd 'DE' MMMM, yyyy", { locale: es }).toUpperCase()} &nbsp;|&nbsp; {event?.venue_name || t("casa_campestre", "CASA CAMPESTRE")}
                     </div>
                 </div>
 
@@ -132,15 +134,15 @@ export default function ClassicEleganceHero({ event, cfg, countdown, heroImageUr
                         </div>
 
                         <h3 className="text-xs sm:text-sm uppercase tracking-[0.4em] text-[#8C7A5E] font-sans font-bold mb-8">
-                            CUENTA REGRESIVA PARA NUESTRO DÍA ESPECIAL
+                            <T k="cuenta_regresiva_para_nuestro_dia_especial">CUENTA REGRESIVA PARA NUESTRO DÍA ESPECIAL</T>
                         </h3>
 
                         <div className="theme-classic-countdown grid grid-cols-4 gap-2 sm:gap-6 max-w-xl mx-auto divide-x divide-[#C5A059]/30">
                             {[
-                                { label: 'DÍAS', value: countdown.days },
-                                { label: 'HORAS', value: countdown.hours },
-                                { label: 'MIN', value: countdown.minutes },
-                                { label: 'SEG', value: countdown.seconds },
+                                { label: t("dias", "DÍAS"), value: countdown.days },
+                                { label: t("horas", "HORAS"), value: countdown.hours },
+                                { label: t("min", "MIN"), value: countdown.minutes },
+                                { label: t("seg", "SEG"), value: countdown.seconds },
                             ].map((item) => (
                                 <div key={item.label} className="px-2 text-center">
                                     <span className="text-3xl sm:text-5xl font-serif text-[#C5A059] font-light block mb-1">

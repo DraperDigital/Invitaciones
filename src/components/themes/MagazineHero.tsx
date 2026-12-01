@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -23,12 +24,12 @@ export default function MagazineHero({ event, cfg, countdown, heroImageUrl, scro
             {/* Magazine Header */}
             <header className="flex justify-between items-start z-20">
                 <div>
-                    <p className="text-[10px] tracking-[0.3em] font-bold uppercase mb-1">Vol. 1</p>
+                    <p className="text-[10px] tracking-[0.3em] font-bold uppercase mb-1"><T k="vol_1">Vol. 1</T></p>
                     <p className="text-xs uppercase tracking-widest opacity-60">{format(eventDate, "MMMM yyyy", { locale: es })}</p>
                 </div>
                 <nav className="flex gap-6 text-[10px] tracking-[0.2em] font-bold uppercase">
-                    <button onClick={() => scrollToSection('rsvp')} className="hover:text-accent transition-colors">RSVP</button>
-                    <button onClick={() => scrollToSection('location')} className="hover:text-accent transition-colors">Ubicaciones</button>
+                    <button onClick={() => scrollToSection('rsvp')} className="hover:text-accent transition-colors"><T k="rsvp">RSVP</T></button>
+                    <button onClick={() => scrollToSection('location')} className="hover:text-accent transition-colors"><T k="ubicaciones">Ubicaciones</T></button>
                 </nav>
             </header>
 
@@ -57,7 +58,7 @@ export default function MagazineHero({ event, cfg, countdown, heroImageUrl, scro
                     
                     {/* Oversized Typography */}
                     <div className="relative z-10 pointer-events-none w-full drop-shadow-[0_0_30px_rgba(0,0,0,0.8)]" style={{ color: heroText }}>
-                        <p className="text-[12px] sm:text-sm tracking-[0.5em] font-bold uppercase mb-4 sm:mb-8 text-stone-300 drop-shadow-md">Edición Especial</p>
+                        <p className="text-[12px] sm:text-sm tracking-[0.5em] font-bold uppercase mb-4 sm:mb-8 text-stone-300 drop-shadow-md"><T k="edicion_especial">Edición Especial</T></p>
                         <h1 className="text-[clamp(2.5rem,10vw,14rem)] leading-[0.9] font-serif tracking-tighter uppercase whitespace-pre-line w-full break-normal hyphens-none px-4" style={{ color: heroText }}>
                             {event.title.replace(' y ', '\n&\n')}
                         </h1>
@@ -68,16 +69,16 @@ export default function MagazineHero({ event, cfg, countdown, heroImageUrl, scro
             {/* Editorial Footer */}
             <footer className="z-20 grid grid-cols-3 gap-4 border-t border-white/20 pt-6 text-stone-300">
                 <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 opacity-70">Dónde</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 opacity-70"><T k="donde">Dónde</T></p>
                     <p className="text-xs font-serif italic truncate">{event.venue_name}</p>
                 </div>
                 <div className="text-center">
-                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 opacity-70">Cuándo</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 opacity-70"><T k="cuando">Cuándo</T></p>
                     <p className="text-xs font-serif italic">{format(eventDate, "d MMMM", { locale: es })}</p>
                 </div>
                 <div className="text-right">
-                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 opacity-70">Faltan</p>
-                    <p className="text-xs font-serif italic">{countdown.days} días</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest mb-1 opacity-70"><T k="faltan">Faltan</T></p>
+                    <p className="text-xs font-serif italic">{countdown.days} <T k="dias">días</T></p>
                 </div>
             </footer>
         </div>

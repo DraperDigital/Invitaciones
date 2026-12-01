@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './GoticoSuave.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Gótico Suave — portada collage "flat lay" en negro, marfil y carmesí sobre
@@ -32,6 +33,7 @@ function splitNames(title: string): [string, string] {
 }
 
 export default function GoticoSuaveHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => {
         const t = setTimeout(() => setShown(true), 150);
@@ -77,7 +79,7 @@ export default function GoticoSuaveHero({ event, cfg, countdown, labels, heroIma
                         <span className="gs-name-a">{nameA}</span>
                         {nameB && <span className="gs-name-b"><i>&amp;</i> {nameB}</span>}
                     </h1>
-                    <p className="gs-sub">{labels?.tagline || 'Nuestra boda'}</p>
+                    <p className="gs-sub">{labels?.tagline || t("nuestra_boda", "Nuestra boda")}</p>
                     {validDate && (
                         <p className="gs-date">{format(eventDate!, "d MMMM", { locale: es })}</p>
                     )}
@@ -85,13 +87,13 @@ export default function GoticoSuaveHero({ event, cfg, countdown, labels, heroIma
 
                     {showCountdown && (
                         <div className="gs-count" aria-label="Cuenta regresiva">
-                            <p className="gs-count-label">Solo faltan</p>
+                            <p className="gs-count-label"><T k="solo_faltan">Solo faltan</T></p>
                             <div className="gs-count-grid">
                                 {[
-                                    { v: countdown.days, l: 'Días' },
-                                    { v: countdown.hours, l: 'Horas' },
-                                    { v: countdown.minutes, l: 'Min' },
-                                    { v: countdown.seconds, l: 'Seg' },
+                                    { v: countdown.days, l: t("dias", "Días") },
+                                    { v: countdown.hours, l: t("horas", "Horas") },
+                                    { v: countdown.minutes, l: t("min", "Min") },
+                                    { v: countdown.seconds, l: t("seg", "Seg") },
                                 ].map((it) => (
                                     <div key={it.l}><b>{pad(it.v)}</b><small>{it.l}</small></div>
                                 ))}
@@ -100,7 +102,7 @@ export default function GoticoSuaveHero({ event, cfg, countdown, labels, heroIma
                     )}
 
                     <button type="button" className="gs-btn" onClick={() => scrollToSection('rsvp')}>
-                        Confirmar asistencia
+                        <T k="confirmar_asistencia">Confirmar asistencia</T>
                     </button>
                 </div>
 
@@ -113,7 +115,7 @@ export default function GoticoSuaveHero({ event, cfg, countdown, labels, heroIma
                     <span className="gs-seal" />
                 </div>
 
-                <p className="gs-scroll">Desliza<i /></p>
+                <p className="gs-scroll"><T k="desliza">Desliza</T><i /></p>
             </div>
         </section>
     );

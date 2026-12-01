@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import './Hacienda.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Plantilla "Hacienda Bugambilia" (boda, Pro).
@@ -52,6 +53,7 @@ function calendarLink(event: any, date: Date | null) {
 }
 
 export default function HaciendaHero({ event, cfg, countdown, scrollToSection, onEditHero, onOpenRsvp }: Props) {
+    const t = useT();
     const skin = storySkin(cfg?.theme);
     const HA = (f: string) => storyAsset(skin, f);
     const rootRef = useRef<HTMLElement>(null);
@@ -130,7 +132,7 @@ export default function HaciendaHero({ event, cfg, countdown, scrollToSection, o
                                 <video ref={v1} className="ha-full ha-video" src={vid1} muted playsInline preload="auto"
                                     onError={() => setNoV1(true)} onEnded={goPorton} />
                             )}
-                            <p className="ha-tap">Toca para abrir</p>
+                            <p className="ha-tap"><T k="toca_para_abrir">Toca para abrir</T></p>
                         </div>
                         <div className="ha-layer ha-porton">
                             <img className="ha-full ha-porton-c" src={HA('porton-cerrado')} alt="" />
@@ -141,7 +143,7 @@ export default function HaciendaHero({ event, cfg, countdown, scrollToSection, o
                             )}
                         </div>
                     </div>
-                    {stage !== 'sobre' && <button type="button" className="ha-skip" onClick={(e) => { e.stopPropagation(); skip(); }}>Saltar</button>}
+                    {stage !== 'sobre' && <button type="button" className="ha-skip" onClick={(e) => { e.stopPropagation(); skip(); }}><T k="saltar">Saltar</T></button>}
                 </div>
             )}
 
@@ -150,7 +152,7 @@ export default function HaciendaHero({ event, cfg, countdown, scrollToSection, o
                 <div className="ha-col">
                     <img className="ha-full" src={HA('porton-abierto')} alt="Portada" />
                     <div className="ha-cover-txt">
-                        <p className="ha-script ha-cover-pre">Nos casamos</p>
+                        <p className="ha-script ha-cover-pre"><T k="nos_casamos">Nos casamos</T></p>
                         <h1 className="ha-names">
                             <span>{nameA}</span>
                             {nameB && <><em>&amp;</em><span>{nameB}</span></>}
@@ -167,10 +169,10 @@ export default function HaciendaHero({ event, cfg, countdown, scrollToSection, o
                 <img className="ha-deco ha-bug-l" src={HA('bugambilia-izq')} alt="" />
                 <img className="ha-deco ha-bug-r" src={HA('bugambilia-der')} alt="" />
                 <div className="ha-card ha-pop">
-                    <p className="ha-script ha-title">Nuestro gran día</p>
-                    <p className="ha-body">{cfg?.welcome_message || 'Con la bendición de Dios y de nuestros padres, queremos compartir contigo el día más feliz de nuestras vidas.'}</p>
+                    <p className="ha-script ha-title"><T k="nuestro_gran_dia">Nuestro gran día</T></p>
+                    <p className="ha-body">{cfg?.welcome_message || t("con_la_bendicion_de_dios_y_de_nuestros_pad", "Con la bendición de Dios y de nuestros padres, queremos compartir contigo el día más feliz de nuestras vidas.")}</p>
                     <p className="ha-names ha-names--sm"><span>{nameA}</span>{nameB && <><em>&amp;</em><span>{nameB}</span></>}</p>
-                    <p className="ha-caps">junto con sus familias</p>
+                    <p className="ha-caps"><T k="junto_con_sus_familias">junto con sus familias</T></p>
                     {cfg?.welcome_quote && <p className="ha-quote">{cfg.welcome_quote}</p>}
                 </div>
             </div>
@@ -178,19 +180,19 @@ export default function HaciendaHero({ event, cfg, countdown, scrollToSection, o
             {/* ── 3 · Save the date ── */}
             <div className="ha-scene ha-save ha-paper">
                 <img className="ha-deco ha-picado" src={HA('papel-picado')} alt="" />
-                <p className="ha-script ha-title">Save the date</p>
+                <p className="ha-script ha-title"><T k="save_the_date">Save the date</T></p>
                 {dateLong && <p className="ha-save-date">{dateLong}</p>}
                 {showCount && (
                     <div className="ha-count ha-pop">
-                        {[{ v: countdown.days, l: 'días' }, { v: countdown.hours, l: 'horas' }, { v: countdown.minutes, l: 'min' }, { v: countdown.seconds, l: 'seg' }].map((it) => (
+                        {[{ v: countdown.days, l: t("dias", "días") }, { v: countdown.hours, l: 'horas' }, { v: countdown.minutes, l: 'min' }, { v: countdown.seconds, l: 'seg' }].map((it) => (
                             <div key={it.l} className="ha-count-box"><b>{pad(it.v)}</b><span>{it.l}</span></div>
                         ))}
                     </div>
                 )}
-                <p className="ha-body ha-save-sub">La cuenta regresiva para nuestro día favorito ya comenzó.</p>
+                <p className="ha-body ha-save-sub"><T k="la_cuenta_regresiva_para_nuestro_dia_favor">La cuenta regresiva para nuestro día favorito ya comenzó.</T></p>
                 <div className="ha-actions">
-                    {calUrl && <a className="ha-btn" href={calUrl} target="_blank" rel="noopener noreferrer">Agregar al calendario</a>}
-                    <button type="button" className="ha-btn ha-btn--solid" onClick={() => { if (onOpenRsvp) onOpenRsvp(); else scrollToSection('rsvp'); }}>Confirmar asistencia</button>
+                    {calUrl && <a className="ha-btn" href={calUrl} target="_blank" rel="noopener noreferrer"><T k="agregar_al_calendario">Agregar al calendario</T></a>}
+                    <button type="button" className="ha-btn ha-btn--solid" onClick={() => { if (onOpenRsvp) onOpenRsvp(); else scrollToSection('rsvp'); }}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
                 {address && <p className="ha-caps ha-save-addr">{venue}{venue && address ? ' · ' : ''}{address}</p>}
                 <img className="ha-cenefa" src={HA('cenefa')} alt="" />

@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar, Clock, MapPin, Edit2, Compass } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -14,8 +15,9 @@ interface Props {
 }
 
 export default function KidsFarmHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
-    const childName = cfg.child_name || cfg.childName || event.title?.replace(/^(cumpleaños|cumple|mi cumpleaños)\s*(de\s*)?/i, '') || 'El Festejado';
+    const childName = cfg.child_name || cfg.childName || event.title?.replace(/^(cumpleaños|cumple|mi cumpleaños)\s*(de\s*)?/i, '') || t("el_festejado", "El Festejado");
     const age = cfg.age || cfg.turning_age || 5;
 
     // Safari / Zoo wooden timber & rope divider
@@ -102,7 +104,7 @@ export default function KidsFarmHero({ event, cfg, countdown, labels, heroImageU
                                 textShadow: '2px 2px 0 #FFF, -2px -2px 0 #FFF, 2px -2px 0 #FFF, -2px 2px 0 #FFF, 0 4px 10px rgba(21,128,61,0.2)'
                             }}
                         >
-                            {labels?.tagline || '¡Aventura en el Zoológico!'}
+                            {labels?.tagline || t("aventura_en_el_zoologico", "¡Aventura en el Zoológico!")}
                         </span>
                         <span className="text-xl sm:text-2xl select-none">🦒</span>
                     </div>
@@ -128,7 +130,7 @@ export default function KidsFarmHero({ event, cfg, countdown, labels, heroImageU
                     <div className="flex justify-center items-center gap-2">
                         <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#FEF08A] text-[#78350F] font-black text-xs sm:text-sm rounded-full shadow-md uppercase tracking-wider border-2 border-white">
                             <Compass className="w-3.5 h-3.5 text-[#B45309]" />
-                            <span>¡Expedición de {age} Años!</span>
+                            <span><T k="expedicion_de">¡Expedición de</T> {age} <T k="anos">Años!</T></span>
                             <span>🐾</span>
                         </span>
                     </div>
@@ -190,7 +192,7 @@ export default function KidsFarmHero({ event, cfg, countdown, labels, heroImageU
                                     <line x1="175" y1="54" x2="175" y2="58" stroke="#78350F" strokeWidth="3" />
                                     {/* Carved Sign Text */}
                                     <text x="120" y="85" textAnchor="middle" fill="#78350F" fontSize="16" fontWeight="900" fontFamily="'Fredoka', sans-serif" letterSpacing="1.5">
-                                        ★ ZOO AVENTURA ★
+                                        <T k="zoo_aventura">★ ZOO AVENTURA ★</T>
                                     </text>
                                     {/* Climbing Green Vines on pillars */}
                                     <path d="M28 140 Q40 120 30 100 Q20 80 32 60" stroke="#16A34A" strokeWidth="4" fill="none" />
@@ -205,27 +207,27 @@ export default function KidsFarmHero({ event, cfg, countdown, labels, heroImageU
                                     {/* Lion */}
                                     <div className="text-center group cursor-pointer transform hover:scale-125 transition-transform duration-300">
                                         <span className="text-3xl sm:text-4xl drop-shadow-md block">🦁</span>
-                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-amber-900 bg-amber-100/90 px-1.5 py-0.5 rounded-full shadow-xs">León</span>
+                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-amber-900 bg-amber-100/90 px-1.5 py-0.5 rounded-full shadow-xs"><T k="leon">León</T></span>
                                     </div>
                                     {/* Giraffe */}
                                     <div className="text-center group cursor-pointer transform hover:scale-125 transition-transform duration-300">
                                         <span className="text-3xl sm:text-4xl drop-shadow-md block">🦒</span>
-                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-amber-900 bg-amber-100/90 px-1.5 py-0.5 rounded-full shadow-xs">Jirafa</span>
+                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-amber-900 bg-amber-100/90 px-1.5 py-0.5 rounded-full shadow-xs"><T k="jirafa">Jirafa</T></span>
                                     </div>
                                     {/* Elephant */}
                                     <div className="text-center group cursor-pointer transform hover:scale-125 transition-transform duration-300">
                                         <span className="text-3xl sm:text-4xl drop-shadow-md block">🐘</span>
-                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-slate-800 bg-slate-100/90 px-1.5 py-0.5 rounded-full shadow-xs">Elefante</span>
+                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-slate-800 bg-slate-100/90 px-1.5 py-0.5 rounded-full shadow-xs"><T k="elefante">Elefante</T></span>
                                     </div>
                                     {/* Zebra */}
                                     <div className="text-center group cursor-pointer transform hover:scale-125 transition-transform duration-300">
                                         <span className="text-3xl sm:text-4xl drop-shadow-md block">🦓</span>
-                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-slate-800 bg-slate-100/90 px-1.5 py-0.5 rounded-full shadow-xs">Cebra</span>
+                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-slate-800 bg-slate-100/90 px-1.5 py-0.5 rounded-full shadow-xs"><T k="cebra">Cebra</T></span>
                                     </div>
                                     {/* Monkey */}
                                     <div className="text-center group cursor-pointer transform hover:scale-125 transition-transform duration-300">
                                         <span className="text-3xl sm:text-4xl drop-shadow-md block">🐒</span>
-                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-amber-900 bg-amber-100/90 px-1.5 py-0.5 rounded-full shadow-xs">Monito</span>
+                                        <span className="text-[9px] sm:text-[10px] font-black uppercase text-amber-900 bg-amber-100/90 px-1.5 py-0.5 rounded-full shadow-xs"><T k="monito">Monito</T></span>
                                     </div>
                                 </div>
 
@@ -292,21 +294,21 @@ export default function KidsFarmHero({ event, cfg, countdown, labels, heroImageU
                             <div className="w-full max-w-xs bg-white/90 backdrop-blur-md rounded-2xl p-3 border-2 border-emerald-300 shadow-lg">
                                 <p className="text-[10px] font-black uppercase tracking-widest text-center text-[#15803D] mb-2 flex items-center justify-center gap-1">
                                     <span>🐾</span>
-                                    <span>Faltan pocos rugidos para la fiesta:</span>
+                                    <span><T k="faltan_pocos_rugidos_para_la_fiesta">Faltan pocos rugidos para la fiesta:</T></span>
                                     <span>🐾</span>
                                 </p>
                                 <div className="grid grid-cols-3 gap-2 text-center">
                                     <div className="bg-[#FEF3C7] rounded-xl p-2 border border-amber-300/60 shadow-xs">
                                         <p className="text-2xl font-black text-[#B45309]">{countdown.days}</p>
-                                        <p className="text-[9px] font-bold uppercase text-amber-800">Días</p>
+                                        <p className="text-[9px] font-bold uppercase text-amber-800"><T k="dias">Días</T></p>
                                     </div>
                                     <div className="bg-[#DCFCE7] rounded-xl p-2 border border-emerald-300/60 shadow-xs">
                                         <p className="text-2xl font-black text-[#15803D]">{countdown.hours}</p>
-                                        <p className="text-[9px] font-bold uppercase text-emerald-800">Horas</p>
+                                        <p className="text-[9px] font-bold uppercase text-emerald-800"><T k="horas">Horas</T></p>
                                     </div>
                                     <div className="bg-[#FFEDD5] rounded-xl p-2 border border-orange-300/60 shadow-xs">
                                         <p className="text-2xl font-black text-[#EA580C]">{countdown.minutes}</p>
-                                        <p className="text-[9px] font-bold uppercase text-orange-800">Minutos</p>
+                                        <p className="text-[9px] font-bold uppercase text-orange-800"><T k="minutos">Minutos</T></p>
                                     </div>
                                 </div>
                             </div>
@@ -318,7 +320,7 @@ export default function KidsFarmHero({ event, cfg, countdown, labels, heroImageU
                                 onClick={() => scrollToSection('rsvp')}
                                 className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#EA580C] to-[#D97706] hover:from-[#C2410C] hover:to-[#B45309] text-white font-black text-sm uppercase tracking-wider shadow-lg hover:shadow-xl transform active:scale-95 transition-all flex items-center justify-center gap-2 border-2 border-white"
                             >
-                                <span>Confirmar Asistencia</span>
+                                <span><T k="confirmar_asistencia">Confirmar Asistencia</T></span>
                                 <span>🦁</span>
                             </button>
                             <button
@@ -326,7 +328,7 @@ export default function KidsFarmHero({ event, cfg, countdown, labels, heroImageU
                                 className="w-full py-2.5 px-6 rounded-full bg-white hover:bg-emerald-50 text-[#15803D] border-2 border-[#15803D] font-black text-xs uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2"
                             >
                                 <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>Ver Ubicación del Zoológico</span>
+                                <span><T k="ver_ubicacion_del_zoologico">Ver Ubicación del Zoológico</T></span>
                             </button>
                         </div>
                     </div>

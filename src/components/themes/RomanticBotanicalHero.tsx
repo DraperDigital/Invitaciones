@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getHeroBackgroundStyle } from '../../lib/heroImagePosition';
+import { useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -17,8 +18,9 @@ const GOLD   = '#FAC345';
 const GREEN  = '#527853';
 
 export default function RomanticBotanicalHero({ event, cfg, countdown, labels, heroImageUrl, onEditHero: _onEditHero }: Props) {
+    const t = useT();
     const eventDate  = new Date(event.date_time);
-    const tagline    = cfg.subtitle || labels?.tagline || 'Nuestra Boda';
+    const tagline    = cfg.subtitle || labels?.tagline || t("nuestra_boda", "Nuestra Boda");
 
     return (
         <section
@@ -65,10 +67,10 @@ export default function RomanticBotanicalHero({ event, cfg, countdown, labels, h
                         style={{ borderTop: `1px solid ${GOLD}80`, borderBottom: `1px solid ${GOLD}80` }}
                     >
                         {[
-                            { label: 'Días',  value: countdown.days },
-                            { label: 'Hrs',   value: countdown.hours },
-                            { label: 'Min',   value: countdown.minutes },
-                            { label: 'Seg',   value: countdown.seconds },
+                            { label: t("dias", "Días"),  value: countdown.days },
+                            { label: t("hrs", "Hrs"),   value: countdown.hours },
+                            { label: t("min", "Min"),   value: countdown.minutes },
+                            { label: t("seg", "Seg"),   value: countdown.seconds },
                         ].map(item => (
                             <div key={item.label} className="text-center">
                                 <span className="block text-2xl sm:text-3xl font-serif text-white">

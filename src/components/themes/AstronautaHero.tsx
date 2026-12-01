@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './Astronauta.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Astronauta — cumpleaños infantil espacial en acuarela.
@@ -34,6 +35,7 @@ const STARS: [number, number, number, number][] = [
 ];
 
 export default function AstronautaHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => {
         const t = setTimeout(() => setShown(true), 120);
@@ -44,9 +46,9 @@ export default function AstronautaHero({ event, cfg, countdown, labels, heroImag
     const validDate = !!eventDate && !isNaN(eventDate.getTime());
     const name: string = cfg?.child_name || cfg?.childName
         || (event?.title || '').replace(/^(cumpleaños|cumple|mi cumpleaños)\s*(de\s*)?/i, '').trim()
-        || 'Festejado';
+        || t("festejado", "Festejado");
     const age = cfg?.age || cfg?.turning_age;
-    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : 'Te invito a mi cumpleaños';
+    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : t("te_invito_a_mi_cumpleanos", "Te invito a mi cumpleaños");
     const place = [event?.venue_name, event?.venue_address].filter(Boolean).join(' · ');
     const showCountdown = cfg?.showCountdown !== false && cfg?.show_countdown !== false && countdown
         && (countdown.days > 0 || countdown.hours > 0 || countdown.minutes > 0);
@@ -66,7 +68,7 @@ export default function AstronautaHero({ event, cfg, countdown, labels, heroImag
                     <div className="as-arch-inner">
                         <p className="as-kicker">{kicker}</p>
                         <h1 className="as-name">{name}</h1>
-                        {age && <p className="as-age">{age} {Number(age) === 1 ? 'año' : 'años'}</p>}
+                        {age && <p className="as-age">{age} {Number(age) === 1 ? t("ano", "año") : t("anos", "años")}</p>}
                     </div>
                 </div>
 
@@ -91,7 +93,7 @@ export default function AstronautaHero({ event, cfg, countdown, labels, heroImag
                                 <p className="as-time">{format(eventDate!, "EEEE · h:mm a", { locale: es })}</p>
                                 {place && <p className="as-place">{place}</p>}
                                 <button type="button" className="as-btn" onClick={() => scrollToSection('rsvp')}>
-                                    Confirmar asistencia
+                                    <T k="confirmar_asistencia">Confirmar asistencia</T>
                                 </button>
                             </div>
                         </div>
@@ -103,14 +105,14 @@ export default function AstronautaHero({ event, cfg, countdown, labels, heroImag
                 <div className="as-launch">
                     <img className="as-rocket" src={`${A}/cohete.webp`} alt="" aria-hidden="true" />
                     <div className="as-launch-text">
-                        <p className="as-kicker as-kicker--orange">Cuenta regresiva</p>
-                        <h2 className="as-launch-title">¡Despegamos en…!</h2>
+                        <p className="as-kicker as-kicker--orange"><T k="cuenta_regresiva">Cuenta regresiva</T></p>
+                        <h2 className="as-launch-title"><T k="despegamos_en">¡Despegamos en…!</T></h2>
                         <div className="as-count" aria-label="Cuenta regresiva">
                             {[
-                                { v: countdown.days, l: 'Días' },
-                                { v: countdown.hours, l: 'Horas' },
-                                { v: countdown.minutes, l: 'Min' },
-                                { v: countdown.seconds, l: 'Seg' },
+                                { v: countdown.days, l: t("dias", "Días") },
+                                { v: countdown.hours, l: t("horas", "Horas") },
+                                { v: countdown.minutes, l: t("min", "Min") },
+                                { v: countdown.seconds, l: t("seg", "Seg") },
                             ].map((it) => (
                                 <div key={it.l}><b>{it.l === 'Días' ? it.v : pad(it.v)}</b><small>{it.l}</small></div>
                             ))}

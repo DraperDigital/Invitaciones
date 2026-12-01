@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Volume2, VolumeX, Edit2 } from 'lucide-react';
 import './DulceEspera.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Experiencia privada "Dulce Espera · Baby Posada de Matías".
@@ -131,6 +132,7 @@ function Twinkles({ n = 5, cls = '' }: { n?: number; cls?: string }) {
 }
 
 export default function DulceEsperaHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const rootRef = useRef<HTMLElement>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
     const [opened, setOpened] = useState(false);
@@ -138,7 +140,7 @@ export default function DulceEsperaHero({ event, cfg, countdown, heroImageUrl, s
     const { canvasRef, burst } = useStardust();
     useInView(rootRef as React.RefObject<HTMLElement>);
 
-    const baby = cfg?.baby_name || 'Matías';
+    const baby = cfg?.baby_name || t("matias", "Matías");
     const date = event?.date_time ? new Date(event.date_time) : null;
     const valid = !!date && !isNaN(date.getTime());
     const dateLong = valid ? format(date!, "d 'de' MMMM 'de' yyyy", { locale: es }) : '';
@@ -204,11 +206,11 @@ export default function DulceEsperaHero({ event, cfg, countdown, heroImageUrl, s
                 <div className="de-env" role="button" tabIndex={0} onClick={openEnvelope} onKeyDown={(e) => e.key === 'Enter' && openEnvelope()}>
                     <div className="de-card">
                         <div className="de-card-in">
-                            <p className="de-eyebrow">Dulce espera</p>
-                            <p className="de-card-title">Baby<br />Posada</p>
+                            <p className="de-eyebrow"><T k="dulce_espera">Dulce espera</T></p>
+                            <p className="de-card-title"><T k="baby">Baby</T><br /><T k="posada">Posada</T></p>
                             <i className="de-rule" />
                             {dateLong && <p className="de-card-date">{dateLong}</p>}
-                            <p className="de-card-foot">Para ti y tu familia</p>
+                            <p className="de-card-foot"><T k="para_ti_y_tu_familia">Para ti y tu familia</T></p>
                             <img className="de-card-star" src={A('estrella')} alt="" />
                         </div>
                     </div>
@@ -218,7 +220,7 @@ export default function DulceEsperaHero({ event, cfg, countdown, heroImageUrl, s
                         <div className="de-env-front" />
                     </div>
                 </div>
-                <p className="de-hint">{opened ? 'Desliza hacia abajo' : 'Toca el sobre para abrirlo'}</p>
+                <p className="de-hint">{opened ? t("desliza_hacia_abajo", "Desliza hacia abajo") : t("toca_el_sobre_para_abrirlo", "Toca el sobre para abrirlo")}</p>
             </div>
 
             {/* 2 · La frase */}
@@ -227,7 +229,7 @@ export default function DulceEsperaHero({ event, cfg, countdown, heroImageUrl, s
                     <img className="de-deco de-bow-gold de-pop" src={A('mono-oro')} alt="" />
                     <img className="de-deco de-flor de-flor--tr de-pop" src={A('nochebuena-der')} alt="" />
                     <img className="de-deco de-booties de-pop" src={A('zapatitos')} alt="Zapatitos" onClick={poke} />
-                    <p className="de-quote"><Letters text={'Esta Navidad,\nnuestro mejor regalo\nestá por llegar…'} /></p>
+                    <p className="de-quote"><Letters text={t("esta_navidad_nuestro_mejor_regalo_esta_por", "Esta Navidad,\nnuestro mejor regalo\nestá por llegar…")} /></p>
                     <svg className="de-flourish" viewBox="0 0 120 30" aria-hidden="true"><path d="M8 15c18-14 34-14 52 0s34 14 52 0M8 15c18 14 34 14 52 0s34-14 52 0" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M60 5l2 4-2 4-2-4zM60 21l2 4-2 4-2-4z" fill="currentColor" /></svg>
                     <div className="de-peekbox de-peekbox--bottom"><img src={A('motita-asoma')} alt="Motita" onClick={poke} /></div>
                 </div>
@@ -239,14 +241,14 @@ export default function DulceEsperaHero({ event, cfg, countdown, heroImageUrl, s
                 <img className="de-deco de-hstars" src={A('estrellas-colgantes')} alt="" />
                 <div className="de-frame de-frame--gold de-paper de-paper--blue de-arch">
                     <img className="de-deco de-bow-blue" src={A('mono-azul')} alt="" />
-                    <p className="de-eyebrow de-eyebrow--big">Nuestra gran noticia</p>
+                    <p className="de-eyebrow de-eyebrow--big"><T k="nuestra_gran_noticia">Nuestra gran noticia</T></p>
                     <div className="de-star-wrap">
                         <span className="de-star-glow" />
                         <img className="de-star" src={A('estrella')} alt="" />
                         <Twinkles n={7} cls="de-tw-star" />
                     </div>
                     <h1 className="de-name">¡{baby}!</h1>
-                    <p className="de-sub">Una nueva ilusión llenará<br />nuestros días de amor.</p>
+                    <p className="de-sub"><T k="una_nueva_ilusion_llenara">Una nueva ilusión llenará</T><br /><T k="nuestros_dias_de_amor">nuestros días de amor.</T></p>
                     <img className="de-angel-pray de-l" src={A('angel-orando')} alt="Angelito" onClick={poke} />
                 </div>
             </div>
@@ -255,9 +257,9 @@ export default function DulceEsperaHero({ event, cfg, countdown, heroImageUrl, s
             <div className="de-scene de-s4 de-cream">
                 <div className="de-frame de-paper de-paper--cream de-tilt">
                     <img className="de-deco de-line" src={A('tendedero')} alt="Ropita de bebé" />
-                    <h2 className="de-script">Celebremos<br />juntos</h2>
+                    <h2 className="de-script"><T k="celebremos">Celebremos</T><br /><T k="juntos">juntos</T></h2>
                     <div className="de-divider"><i /><span>✦</span><i /></div>
-                    <p className="de-body">La magia de la Navidad<br />y la alegría de nuestra familia<br />se unen en la dulce espera<br />de una nueva vida.</p>
+                    <p className="de-body"><T k="la_magia_de_la_navidad">La magia de la Navidad</T><br /><T k="y_la_alegria_de_nuestra_familia">y la alegría de nuestra familia</T><br /><T k="se_unen_en_la_dulce_espera">se unen en la dulce espera</T><br /><T k="de_una_nueva_vida">de una nueva vida.</T></p>
                     <div className="de-pair">
                         <img className="de-lamb de-l" src={A('borrego')} alt="Borreguito" onClick={poke} />
                         <img className="de-pair-dog de-l" src={A('motita-juega')} alt="Motita" onClick={poke} />
@@ -271,8 +273,8 @@ export default function DulceEsperaHero({ event, cfg, countdown, heroImageUrl, s
                 <div className="de-frame de-frame--nat de-paper de-paper--blue">
                     <img className="de-deco de-flor de-flor--bl de-pop" src={A('nochebuena-izq')} alt="" />
                     <img className="de-deco de-flor de-flor--br de-pop" src={A('nochebuena-der')} alt="" />
-                <p className="de-eyebrow">Dulce espera</p>
-                <p className="de-card-title de-card-title--lg">Baby Posada</p>
+                <p className="de-eyebrow"><T k="dulce_espera">Dulce espera</T></p>
+                <p className="de-card-title de-card-title--lg"><T k="baby_posada">Baby Posada</T></p>
                 <div className="de-nat">
                     <span className="de-nat-glow" aria-hidden="true" />
                     <span className="de-nat-beam" aria-hidden="true" />
@@ -302,30 +304,30 @@ export default function DulceEsperaHero({ event, cfg, countdown, heroImageUrl, s
                     <div className="de-peekbox de-peekbox--top"><img src={A('motita-asoma')} alt="Motita" onClick={poke} /></div>
                     <div className="de-detail">
                         <div className="de-ico de-ico--candle"><img src={A('ico-vela')} alt="" /><span className="de-flame de-flame--sm" /></div>
-                        <p className="de-label">Fecha</p>
+                        <p className="de-label"><T k="fecha">Fecha</T></p>
                         <p className="de-value">{dateLong}</p>
                     </div>
                     <i className="de-hr" />
                     <div className="de-detail">
                         <div className="de-ico de-ico--lantern"><img src={A('ico-farol')} alt="" /></div>
-                        <p className="de-label">Hora</p>
+                        <p className="de-label"><T k="hora">Hora</T></p>
                         <p className="de-value">{hora}</p>
                     </div>
                     <i className="de-hr" />
                     <div className="de-detail">
                         <div className="de-ico de-ico--pinata"><img src={A('ico-pinata')} alt="" /></div>
-                        <p className="de-label">Lugar</p>
+                        <p className="de-label"><T k="lugar">Lugar</T></p>
                         <p className="de-value">{venue}</p>
                         {address && <p className="de-value de-value--sm">{address}</p>}
                     </div>
                     {showCount && (
                         <div className="de-count" aria-label="Cuenta regresiva">
-                            {[{ v: countdown.days, l: 'días' }, { v: countdown.hours, l: 'horas' }, { v: countdown.minutes, l: 'min' }, { v: countdown.seconds, l: 'seg' }].map((it) => (
+                            {[{ v: countdown.days, l: t("dias", "días") }, { v: countdown.hours, l: 'horas' }, { v: countdown.minutes, l: 'min' }, { v: countdown.seconds, l: 'seg' }].map((it) => (
                                 <span key={it.l}><b>{pad(it.v)}</b><small>{it.l}</small></span>
                             ))}
                         </div>
                     )}
-                    <button type="button" className="de-btn de-badge" onClick={() => scrollToSection('rsvp')}><span>Confirmar</span><em>asistencia</em></button>
+                    <button type="button" className="de-btn de-badge" onClick={() => scrollToSection('rsvp')}><span><T k="confirmar">Confirmar</T></span><em><T k="asistencia">asistencia</T></em></button>
                     {heroImageUrl && (
                         <div className={`de-photo ${onEditHero ? 'is-editable' : ''}`} onClick={onEditHero}>
                             <img src={heroImageUrl} alt="" />

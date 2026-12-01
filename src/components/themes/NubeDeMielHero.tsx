@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './NubeDeMiel.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Nube de Miel — portada editorial tierna para baby shower / bautizo:
@@ -28,6 +29,7 @@ interface Props {
 const pad = (n: number) => String(Math.max(0, n || 0)).padStart(2, '0');
 
 export default function NubeDeMielHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => {
         const t = setTimeout(() => setShown(true), 120);
@@ -47,8 +49,8 @@ export default function NubeDeMielHero({ event, cfg, countdown, labels, heroImag
     return (
         <section id="hero" className={`nm-hero ${shown ? 'is-shown' : ''}`}>
             <div className="nm-hero-top">
-                <p className="nm-chapter">01 — El principio de nuestra historia</p>
-                <p className="nm-italic-gold">{labels?.tagline || 'Hay un sueño en camino…'}</p>
+                <p className="nm-chapter"><T k="01_el_principio_de_nuestra_historia">01 — El principio de nuestra historia</T></p>
+                <p className="nm-italic-gold">{labels?.tagline || t("hay_un_sueno_en_camino", "Hay un sueño en camino…")}</p>
                 <h1 className="nm-name">
                     {first}
                     {rest && <em>{rest}</em>}
@@ -63,7 +65,7 @@ export default function NubeDeMielHero({ event, cfg, countdown, labels, heroImag
                 <img className="nm-lamb" src="/images/themes/nube/borreguito.webp" alt="" aria-hidden="true" />
 
                 <button type="button" className="nm-btn-light" onClick={() => scrollToSection('rsvp')}>
-                    Confirmar asistencia <span aria-hidden="true">→</span>
+                    <T k="confirmar_asistencia">Confirmar asistencia</T> <span aria-hidden="true">→</span>
                 </button>
             </div>
 
@@ -90,14 +92,14 @@ export default function NubeDeMielHero({ event, cfg, countdown, labels, heroImag
                 {showCountdown && (
                     <div className="nm-count-wrap">
                         <img className="nm-teddy" src="/images/themes/nube/osito-globos.webp" alt="" aria-hidden="true" />
-                        <p className="nm-chapter nm-chapter-dark">Save the date</p>
-                        <h2 className="nm-title">La magia está <em>por llegar.</em></h2>
+                        <p className="nm-chapter nm-chapter-dark"><T k="save_the_date">Save the date</T></p>
+                        <h2 className="nm-title"><T k="la_magia_esta">La magia está</T> <em><T k="por_llegar">por llegar.</T></em></h2>
                         <div className="nm-count" aria-label="Cuenta regresiva">
                             {[
-                                { v: countdown.days, l: 'Días' },
-                                { v: countdown.hours, l: 'Horas' },
-                                { v: countdown.minutes, l: 'Minutos' },
-                                { v: countdown.seconds, l: 'Segundos' },
+                                { v: countdown.days, l: t("dias", "Días") },
+                                { v: countdown.hours, l: t("horas", "Horas") },
+                                { v: countdown.minutes, l: t("minutos", "Minutos") },
+                                { v: countdown.seconds, l: t("segundos", "Segundos") },
                             ].map((it) => (
                                 <div key={it.l}><b>{pad(it.v)}</b><small>{it.l}</small></div>
                             ))}

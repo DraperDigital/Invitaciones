@@ -6,6 +6,7 @@ import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import { kidsHeroData } from './kidsHeroData';
 import './KidsPastel.css';
 import './Castillo.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Castillo — cumpleaños de princesa en acuarela, con parallax.
@@ -24,10 +25,11 @@ interface Props {
 const C = '/images/themes/castillo';
 
 export default function CastilloHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => { const t = setTimeout(() => setShown(true), 120); return () => clearTimeout(t); }, []);
     const d = kidsHeroData(event, cfg, countdown);
-    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : '¡Estás invitado/a a mi cumpleaños!';
+    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : t("estas_invitado_a_a_mi_cumpleanos", "¡Estás invitado/a a mi cumpleaños!");
 
     return (
         <section id="hero" className={`cs-hero ${shown ? 'is-shown' : ''}`}>
@@ -43,16 +45,16 @@ export default function CastilloHero({ event, cfg, countdown, labels, heroImageU
                         <h1 className="cs-name">{d.name}</h1>
                         {d.age && (
                             <>
-                                <p className="cs-ribbon cs-ribbon--lilac">Cumplo mis</p>
-                                <p className="cs-age"><b>{d.age}</b><span>{Number(d.age) === 1 ? 'año' : 'años'}</span></p>
+                                <p className="cs-ribbon cs-ribbon--lilac"><T k="cumplo_mis">Cumplo mis</T></p>
+                                <p className="cs-age"><b>{d.age}</b><span>{Number(d.age) === 1 ? t("ano", "año") : t("anos", "años")}</span></p>
                             </>
                         )}
                         <ul className="cs-list">
                             {d.eventDate && <li><CalendarDays aria-hidden="true" /> <span>{format(d.eventDate, "EEEE d 'de' MMMM", { locale: es })}</span></li>}
                             {(d.placeName || d.placeAddress) && <li><Home aria-hidden="true" /> <span>{d.placeName || d.placeAddress}</span></li>}
-                            {d.eventDate && <li><Clock aria-hidden="true" /> <span>Hora: {format(d.eventDate, 'h:mm a')}</span></li>}
+                            {d.eventDate && <li><Clock aria-hidden="true" /> <span><T k="hora">Hora:</T> {format(d.eventDate, 'h:mm a')}</span></li>}
                         </ul>
-                        <p className="cs-ribbon cs-ribbon--pink">¡No faltes!</p>
+                        <p className="cs-ribbon cs-ribbon--pink"><T k="no_faltes">¡No faltes!</T></p>
                     </div>
                 </div>
 
@@ -66,13 +68,13 @@ export default function CastilloHero({ event, cfg, countdown, labels, heroImageU
                     )}
                     {d.showCountdown && (
                         <div className="cs-countbox">
-                            <p className="cs-count-title">Faltan para la gran fiesta</p>
+                            <p className="cs-count-title"><T k="faltan_para_la_gran_fiesta">Faltan para la gran fiesta</T></p>
                             <div className="cs-count" aria-label="Cuenta regresiva">
                                 {d.countItems.map((it) => <div key={it.l}><b>{it.v}</b><small>{it.l}</small></div>)}
                             </div>
                         </div>
                     )}
-                    <button type="button" className="cs-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    <button type="button" className="cs-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
             </div>
 

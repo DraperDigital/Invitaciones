@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 
 interface Props {
@@ -23,6 +24,7 @@ const TornEdge = ({ className = '', flip = false }: { className?: string, flip?:
 );
 
 export default function FloralSymmetryHero({ event, cfg, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
     
     // Theme colors: botanical eucalyptus green & romantic dusty rose
@@ -64,7 +66,7 @@ export default function FloralSymmetryHero({ event, cfg, heroImageUrl, scrollToS
                 {/* Central Text Content */}
                 <div className="text-center space-y-6 z-10 animate-in zoom-in duration-1000 delay-300">
                     <p className="text-xs sm:text-sm font-sans uppercase tracking-[0.2em]" style={{ color: accentColor }}>
-                        {cfg.save_the_date_text || "Reserva la fecha"}
+                        {cfg.save_the_date_text || t("reserva_la_fecha", "Reserva la fecha")}
                     </p>
                     
                     <p className="text-sm font-serif text-stone-500 tracking-widest">
@@ -85,7 +87,7 @@ export default function FloralSymmetryHero({ event, cfg, heroImageUrl, scrollToS
                             className="px-8 py-3 rounded-full text-xs font-sans uppercase tracking-[0.2em] font-bold transition-all hover:scale-105 text-white shadow-lg"
                             style={{ backgroundColor: accentColor }}
                         >
-                            RSVP
+                            <T k="rsvp">RSVP</T>
                         </button>
                     </div>
                 </div>
@@ -110,10 +112,10 @@ export default function FloralSymmetryHero({ event, cfg, heroImageUrl, scrollToS
 
                 <div className="py-24 px-6 text-center text-white space-y-6">
                     <p className="text-xs sm:text-sm font-sans uppercase tracking-[0.3em] opacity-90" style={{ color: '#ffffff' }}>
-                        {cfg.banner_subtitle || "Junto con nuestras familias"}
+                        {cfg.banner_subtitle || t("junto_con_nuestras_familias", "Junto con nuestras familias")}
                     </p>
                     <h2 className="text-3xl sm:text-5xl font-serif font-light uppercase tracking-widest leading-tight" style={{ color: '#ffffff' }}>
-                        {cfg.banner_title || "Te invitamos a nuestra boda"}
+                        {cfg.banner_title || t("te_invitamos_a_nuestra_boda", "Te invitamos a nuestra boda")}
                     </h2>
                 </div>
 
@@ -162,16 +164,16 @@ export default function FloralSymmetryHero({ event, cfg, heroImageUrl, scrollToS
                     {/* Titles */}
                     <div className="space-y-4">
                         <h2 className="text-3xl sm:text-5xl font-serif uppercase tracking-widest" style={{ color: titleColor }}>
-                            {cfg.story_title || "Nos encantaría que nos acompañes"}
+                            {cfg.story_title || t("nos_encantaria_que_nos_acompanes", "Nos encantaría que nos acompañes")}
                         </h2>
                         <p className="text-xs sm:text-sm font-sans uppercase tracking-[0.2em]" style={{ color: accentColor }}>
-                            {cfg.story_subtitle || "En nuestro día tan especial"}
+                            {cfg.story_subtitle || t("en_nuestro_dia_tan_especial", "En nuestro día tan especial")}
                         </p>
                     </div>
 
                     {/* Body Text */}
                     <p className="text-sm sm:text-base font-serif italic text-stone-500 leading-relaxed max-w-2xl mx-auto">
-                        {cfg.welcome_message || "Como ocupas un lugar muy especial en nuestros corazones, tu presencia significaría el mundo para nosotros. Únete a nosotros para compartir nuestra historia de amor, vivir momentos inolvidables y crear recuerdos que atesoraremos por siempre."}
+                        {cfg.welcome_message || t("como_ocupas_un_lugar_muy_especial_en_nuest", "Como ocupas un lugar muy especial en nuestros corazones, tu presencia significaría el mundo para nosotros. Únete a nosotros para compartir nuestra historia de amor, vivir momentos inolvidables y crear recuerdos que atesoraremos por siempre.")}
                     </p>
                 </div>
             </div>

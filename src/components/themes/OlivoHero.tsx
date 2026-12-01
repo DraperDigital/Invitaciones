@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import './Olivo.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Plantilla "Olivo Editorial" (boda, Pro). Basada en fotos de la pareja:
@@ -23,6 +24,7 @@ const pad = (n: number) => String(Math.max(0, n || 0)).padStart(2, '0');
 const toUrl = (img: any) => (typeof img === 'string' ? img : img?.url) || '';
 
 export default function OlivoHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const root = useRef<HTMLElement>(null);
     const [open, setOpen] = useState<number | null>(0);
 
@@ -60,13 +62,13 @@ export default function OlivoHero({ event, cfg, countdown, heroImageUrl, scrollT
                 {heroImageUrl && <img className="ol-cover-img" src={heroImageUrl} alt={title} />}
                 <div className="ol-cover-shade" />
                 <div className="ol-cover-txt">
-                    <p className="ol-mono ol-cover-pre">Nos casamos</p>
+                    <p className="ol-mono ol-cover-pre"><T k="nos_casamos">Nos casamos</T></p>
                     <h1 className="ol-cover-names">
                         <span className="ol-serif">{nameA}</span>
                         {nameB && <span className="ol-script ol-cover-b">&amp; {nameB}</span>}
                     </h1>
                     {dateLong && <p className="ol-mono ol-cover-date">{dateLong}</p>}
-                    <button type="button" className="ol-pill" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    <button type="button" className="ol-pill" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
             </div>
 
@@ -80,8 +82,8 @@ export default function OlivoHero({ event, cfg, countdown, heroImageUrl, scrollT
                 <div className="ol-story ol-reveal">
                     {storyImg && <div className="ol-ticket ol-story-img"><img src={storyImg} alt="La pareja" /></div>}
                     <div className="ol-story-txt">
-                        <h2 className="ol-h2"><span className="ol-script">Nuestra</span> <span className="ol-serif">historia</span></h2>
-                        <p className="ol-mono ol-body">{cfg?.welcome_message || 'Después de tantos momentos juntos, queremos celebrar el más importante de todos contigo.'}</p>
+                        <h2 className="ol-h2"><span className="ol-script"><T k="nuestra">Nuestra</T></span> <span className="ol-serif"><T k="historia">historia</T></span></h2>
+                        <p className="ol-mono ol-body">{cfg?.welcome_message || t("despues_de_tantos_momentos_juntos_queremos", "Después de tantos momentos juntos, queremos celebrar el más importante de todos contigo.")}</p>
                         <p className="ol-mono ol-sign">— {nameA}{nameB ? ` & ${nameB}` : ''}</p>
                     </div>
                 </div>
@@ -91,7 +93,7 @@ export default function OlivoHero({ event, cfg, countdown, heroImageUrl, scrollT
             {showCount && (
                 <div className="ol-band" style={heroImageUrl ? { ['--ol-band-img' as any]: `url("${heroImageUrl}")` } : undefined}>
                     <div className="ol-count ol-reveal">
-                        {[{ v: countdown.days, l: 'Días' }, { v: countdown.hours, l: 'Horas' }, { v: countdown.minutes, l: 'Minutos' }].map((it) => (
+                        {[{ v: countdown.days, l: t("dias", "Días") }, { v: countdown.hours, l: t("horas", "Horas") }, { v: countdown.minutes, l: t("minutos", "Minutos") }].map((it) => (
                             <div key={it.l} className="ol-tag"><b className="ol-mono">{pad(it.v)}</b><span className="ol-mono">{it.l}</span></div>
                         ))}
                     </div>
@@ -101,7 +103,7 @@ export default function OlivoHero({ event, cfg, countdown, heroImageUrl, scrollT
             {/* Collage */}
             {collage.length > 0 && (
                 <div className="ol-sec ol-paper">
-                    <h2 className="ol-h2 ol-center"><span className="ol-script">Nuestros</span> <span className="ol-serif">momentos</span></h2>
+                    <h2 className="ol-h2 ol-center"><span className="ol-script"><T k="nuestros">Nuestros</T></span> <span className="ol-serif"><T k="momentos">momentos</T></span></h2>
                     <div className={`ol-collage ol-collage--${Math.min(collage.length, 6)} ol-reveal`}>
                         {collage.map((src, i) => <div key={i} className="ol-ph"><img src={src} alt="" loading="lazy" /></div>)}
                     </div>
@@ -110,14 +112,14 @@ export default function OlivoHero({ event, cfg, countdown, heroImageUrl, scrollT
 
             {/* Frase */}
             <div className="ol-quote">
-                <p className="ol-serif ol-quote-txt ol-reveal">“{cfg?.welcome_quote || 'Elegirte cada día ha sido la decisión más fácil de nuestra vida.'}”</p>
+                <p className="ol-serif ol-quote-txt ol-reveal">“{cfg?.welcome_quote || t("elegirte_cada_dia_ha_sido_la_decision_mas_", "Elegirte cada día ha sido la decisión más fácil de nuestra vida.")}”</p>
                 <p className="ol-script ol-quote-sign">{nameA}{nameB ? ` & ${nameB}` : ''}</p>
             </div>
 
             {/* Preguntas frecuentes */}
             {faq.length > 0 && (
                 <div className="ol-sec ol-cream">
-                    <h2 className="ol-h2 ol-center"><span className="ol-serif">Preguntas</span> <span className="ol-script">frecuentes</span></h2>
+                    <h2 className="ol-h2 ol-center"><span className="ol-serif"><T k="preguntas">Preguntas</T></span> <span className="ol-script"><T k="frecuentes">frecuentes</T></span></h2>
                     <div className="ol-faq">
                         {faq.map((f, i) => (
                             <div key={i} className={`ol-faq-item ${open === i ? 'is-open' : ''}`}>

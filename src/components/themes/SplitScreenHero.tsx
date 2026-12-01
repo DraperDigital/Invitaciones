@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export default function SplitScreenHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const primaryColor = cfg.button_color || cfg.buttonColor || cfg.primaryColor || cfg.primary_color || '#1B2E1D';
     const heroText = cfg.hero_text_color || cfg.heroTextColor || '#FFFFFF';
     
@@ -46,12 +48,12 @@ export default function SplitScreenHero({ event, cfg, countdown, labels, heroIma
             {/* Right Content Side */}
             <div className="w-full md:w-1/2 min-h-[58vh] sm:min-h-[52vh] md:h-screen flex flex-col justify-center p-6 sm:p-12 lg:p-20 relative theme-splitscreen-content" style={{ backgroundColor: primaryColor }}>
                 <nav className="absolute top-5 sm:top-8 left-6 sm:left-8 right-6 sm:right-8 flex justify-end gap-6 text-[10px] tracking-[0.2em] font-bold uppercase text-white/70">
-                    <button onClick={() => scrollToSection('rsvp')} className="hover:text-white transition-colors">RSVP</button>
-                    <button onClick={() => scrollToSection('location')} className="hover:text-white transition-colors">Ubicaciones</button>
+                    <button onClick={() => scrollToSection('rsvp')} className="hover:text-white transition-colors"><T k="rsvp">RSVP</T></button>
+                    <button onClick={() => scrollToSection('location')} className="hover:text-white transition-colors"><T k="ubicaciones">Ubicaciones</T></button>
                 </nav>
 
                 <div className="max-w-lg w-full mx-auto text-left animate-in fade-in slide-in-from-right-8 duration-1000 mt-6 sm:mt-0">
-                    <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.35em] font-bold text-white/60 mb-3 sm:mb-6">{event.event_type === 'wedding' ? 'Nos Casamos' : labels.welcome}</p>
+                    <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.35em] font-bold text-white/60 mb-3 sm:mb-6">{event.event_type === 'wedding' ? t("nos_casamos", "Nos Casamos") : labels.welcome}</p>
                     <h1 className="text-2xl sm:text-4xl lg:text-6xl font-serif leading-tight mb-4 sm:mb-8 break-normal" style={{ color: heroText }}>
                         {event.title}
                     </h1>
@@ -65,9 +67,9 @@ export default function SplitScreenHero({ event, cfg, countdown, labels, heroIma
                     {(countdown.days > 0 || countdown.hours > 0) && (
                         <div className="flex items-center gap-6 sm:gap-8">
                             {[
-                                { label: 'Días', value: countdown.days },
-                                { label: 'Hrs', value: countdown.hours },
-                                { label: 'Min', value: countdown.minutes },
+                                { label: t("dias", "Días"), value: countdown.days },
+                                { label: t("hrs", "Hrs"), value: countdown.hours },
+                                { label: t("min", "Min"), value: countdown.minutes },
                             ].map((item) => (
                                 <div key={item.label}>
                                     <p className="text-3xl sm:text-5xl font-serif text-white">{item.value.toString().padStart(2, '0')}</p>

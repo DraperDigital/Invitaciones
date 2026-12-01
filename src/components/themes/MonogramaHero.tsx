@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { ICONS, pickIcon } from './lineIcons';
 import './Monograma.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Plantilla "Monograma & Vinilo" (boda, Pro). Apertura de papel con relieve y lacre,
@@ -59,6 +60,7 @@ function Monogram({ a, b, big }: { a: string; b: string; big?: boolean }) {
 }
 
 export default function MonogramaHero({ event, cfg, countdown, heroImageUrl, onEditHero }: Props) {
+    const t = useT();
     const root = useRef<HTMLElement>(null);
     const [opened, setOpened] = useState(false);
     const [leaving, setLeaving] = useState(false);
@@ -148,7 +150,7 @@ export default function MonogramaHero({ event, cfg, countdown, heroImageUrl, onE
                 <div className="mo-cover-shade" />
                 <div className="mo-cover-txt">
                     <Monogram a={iniA} b={iniB} big />
-                    <p className="mo-script mo-cover-pre">Estás invitado a la boda de</p>
+                    <p className="mo-script mo-cover-pre"><T k="estas_invitado_a_la_boda_de">Estás invitado a la boda de</T></p>
                     <h1 className="mo-cover-names"><span>{nameA}</span>{nameB && <><em>&amp;</em><span>{nameB}</span></>}</h1>
                     {dateNum && <p className="mo-caps mo-cover-date">{dateNum}</p>}
                 </div>
@@ -162,16 +164,16 @@ export default function MonogramaHero({ event, cfg, countdown, heroImageUrl, onE
                     <div className="mo-vinyl-disc">{vinylImg && <img src={vinylImg} alt="" />}</div>
                     <div className="mo-vinyl-arm" />
                 </div>
-                {hasMusic && <p className="mo-caps mo-tap">{playing ? 'Sonando' : 'Toca para escuchar'}</p>}
-                <p className="mo-body mo-reveal">{cfg?.welcome_message || 'Gracias por ser parte de los capítulos más queridos de nuestra historia. Queremos que estés con nosotros el día que comienza el siguiente.'}</p>
-                <p className="mo-caps mo-with">Con amor,</p>
+                {hasMusic && <p className="mo-caps mo-tap">{playing ? t("sonando", "Sonando") : t("toca_para_escuchar", "Toca para escuchar")}</p>}
+                <p className="mo-body mo-reveal">{cfg?.welcome_message || t("gracias_por_ser_parte_de_los_capitulos_mas", "Gracias por ser parte de los capítulos más queridos de nuestra historia. Queremos que estés con nosotros el día que comienza el siguiente.")}</p>
+                <p className="mo-caps mo-with"><T k="con_amor">Con amor,</T></p>
                 <p className="mo-script mo-sign">{nameA}{nameB ? ` & ${nameB}` : ''}</p>
 
                 {showCount && (
                     <div className="mo-count-wrap mo-reveal">
-                        <p className="mo-caps">Cuenta regresiva</p>
+                        <p className="mo-caps"><T k="cuenta_regresiva">Cuenta regresiva</T></p>
                         <div className="mo-count">
-                            {[{ v: countdown.days, l: 'días', raw: true }, { v: countdown.hours, l: 'horas' }, { v: countdown.minutes, l: 'minutos' }, { v: countdown.seconds, l: 'segundos' }].map((it, i) => (
+                            {[{ v: countdown.days, l: t("dias", "días"), raw: true }, { v: countdown.hours, l: 'horas' }, { v: countdown.minutes, l: 'minutos' }, { v: countdown.seconds, l: 'segundos' }].map((it, i) => (
                                 <div key={it.l} className="mo-count-cell">
                                     {i > 0 && <i>:</i>}
                                     <div><b>{it.raw ? Math.max(0, it.v || 0) : pad(it.v)}</b><span>{it.l}</span></div>
@@ -186,7 +188,7 @@ export default function MonogramaHero({ event, cfg, countdown, heroImageUrl, onE
             {/* Nuestra historia */}
             {(story.length > 0 || cfg?.story_text) && (
                 <div className="mo-sec mo-sec--story">
-                    <h2 className="mo-h2 mo-reveal">Nuestra historia</h2>
+                    <h2 className="mo-h2 mo-reveal"><T k="nuestra_historia">Nuestra historia</T></h2>
                     {story.length > 0 && (
                         <div className="mo-polas">
                             {story.map((src, i) => (
@@ -194,7 +196,7 @@ export default function MonogramaHero({ event, cfg, countdown, heroImageUrl, onE
                             ))}
                         </div>
                     )}
-                    <p className="mo-body mo-reveal">{cfg?.story_text || 'Lo que empezó como una coincidencia se volvió nuestra forma favorita de vivir: risas, viajes y un millón de momentos pequeños que hoy nos traen hasta aquí.'}</p>
+                    <p className="mo-body mo-reveal">{cfg?.story_text || t("lo_que_empezo_como_una_coincidencia_se_vol", "Lo que empezó como una coincidencia se volvió nuestra forma favorita de vivir: risas, viajes y un millón de momentos pequeños que hoy nos traen hasta aquí.")}</p>
                     <Sprig className="mo-sprig mo-sprig--r" />
                 </div>
             )}
@@ -204,7 +206,7 @@ export default function MonogramaHero({ event, cfg, countdown, heroImageUrl, onE
             {/* Itinerario */}
             {itinerary.length > 0 && (
                 <div className="mo-sec">
-                    <h2 className="mo-h2 mo-reveal">Itinerario</h2>
+                    <h2 className="mo-h2 mo-reveal"><T k="itinerario">Itinerario</T></h2>
                     <div className="mo-time">
                         {itinerary.map((it, i) => (
                             <div key={i} className={`mo-time-item mo-reveal ${i % 2 ? 'is-r' : ''}`}>
@@ -223,7 +225,7 @@ export default function MonogramaHero({ event, cfg, countdown, heroImageUrl, onE
             {/* Vestimenta */}
             {(cfg?.dress_code_notes || event?.dress_code) && (
                 <div className="mo-sec mo-sec--dress">
-                    <h2 className="mo-h2 mo-reveal">Código de vestimenta</h2>
+                    <h2 className="mo-h2 mo-reveal"><T k="codigo_de_vestimenta">Código de vestimenta</T></h2>
                     {event?.dress_code && <p className="mo-caps mo-dress-kind">{event.dress_code}</p>}
                     {cfg?.dress_code_notes && <p className="mo-body mo-reveal">{cfg.dress_code_notes}</p>}
                     <div className="mo-swatches mo-reveal">{palette.map((c) => <span key={c} style={{ background: c }} />)}</div>
@@ -235,14 +237,14 @@ export default function MonogramaHero({ event, cfg, countdown, heroImageUrl, onE
             {/* Hospedaje */}
             {hotels.length > 0 && (
                 <div className="mo-sec">
-                    <h2 className="mo-h2 mo-reveal">Hospedaje</h2>
-                    <p className="mo-body mo-reveal">{cfg?.hotels_text || 'Para que disfrutes sin prisa, reservamos tarifas especiales cerca del lugar.'}</p>
+                    <h2 className="mo-h2 mo-reveal"><T k="hospedaje">Hospedaje</T></h2>
+                    <p className="mo-body mo-reveal">{cfg?.hotels_text || t("para_que_disfrutes_sin_prisa_reservamos_ta", "Para que disfrutes sin prisa, reservamos tarifas especiales cerca del lugar.")}</p>
                     {hotels.map((h, i) => (
                         <div key={i} className="mo-hotel mo-reveal">
                             <p className="mo-script mo-hotel-name">{h.name}</p>
                             {h.address && <p className="mo-body mo-soft">{h.address}</p>}
                             {h.description && <p className="mo-body mo-soft">{h.description}</p>}
-                            {h.code && <p className="mo-caps">Código: {h.code}</p>}
+                            {h.code && <p className="mo-caps"><T k="codigo">Código:</T> {h.code}</p>}
                         </div>
                     ))}
                 </div>

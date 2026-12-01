@@ -5,6 +5,7 @@ import { es } from 'date-fns/locale';
 import { Edit2, MapPin, CalendarHeart, Gift, MailCheck } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './WeddingLayered.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Portadas de boda por capas (con parallax): Pase de Abordar y Sobre Azul Marino.
@@ -46,15 +47,16 @@ function useHeroData(event: any, cfg: any, countdown: any) {
 }
 
 function Countdown({ countdown, title }: { countdown: any; title: string }) {
+    const t = useT();
     return (
         <div className="wh-count" aria-label="Cuenta regresiva">
             <p className="wh-count-title">{title}</p>
             <div className="wh-count-grid">
                 {[
-                    { v: countdown.days, l: 'Días' },
-                    { v: countdown.hours, l: 'Horas' },
-                    { v: countdown.minutes, l: 'Min' },
-                    { v: countdown.seconds, l: 'Seg' },
+                    { v: countdown.days, l: t("dias", "Días") },
+                    { v: countdown.hours, l: t("horas", "Horas") },
+                    { v: countdown.minutes, l: t("min", "Min") },
+                    { v: countdown.seconds, l: t("seg", "Seg") },
                 ].map((it) => <div key={it.l}><b>{pad(it.v)}</b><small>{it.l}</small></div>)}
             </div>
         </div>
@@ -72,6 +74,7 @@ function Photo({ cls, heroImageUrl, cfg, onEditHero }: { cls: string; heroImageU
 }
 
 function PaseHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const d = useHeroData(event, cfg, countdown);
     return (
         <>
@@ -81,18 +84,18 @@ function PaseHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection
             <img className="wh-l wp-plane" src={P('boleto', 'avion')} alt="" aria-hidden="true" />
             <div className="wh-inner">
                 <div className="wp-ticket">
-                    <span className="wp-side">▾ Salida</span>
-                    <p className="wp-kicker">{labels?.tagline || 'Pase de abordar · Boda'}</p>
+                    <span className="wp-side"><T k="salida">▾ Salida</T></span>
+                    <p className="wp-kicker">{labels?.tagline || t("pase_de_abordar_boda", "Pase de abordar · Boda")}</p>
                     <img className="wp-globe" src={P('boleto', 'globo')} alt="" aria-hidden="true" />
                     <h1 className="wp-names">
                         <span>{d.nameA}</span>
                         {d.nameB && <><em>y</em><span>{d.nameB}</span></>}
                     </h1>
                     <div className="wp-grid">
-                        <div><small>Fecha y hora</small><b>{d.date ? format(d.date, 'dd.MM.yyyy · HH:mm') : '—'}</b></div>
-                        <div><small>Clase</small><b>Primera</b></div>
-                        <div><small>Destino</small><b>{d.city || '—'}</b></div>
-                        <div><small>Lugar</small><b>{d.venue || '—'}</b></div>
+                        <div><small><T k="fecha_y_hora">Fecha y hora</T></small><b>{d.date ? format(d.date, 'dd.MM.yyyy · HH:mm') : '—'}</b></div>
+                        <div><small><T k="clase">Clase</T></small><b><T k="primera">Primera</T></b></div>
+                        <div><small><T k="destino">Destino</T></small><b>{d.city || '—'}</b></div>
+                        <div><small><T k="lugar">Lugar</T></small><b>{d.venue || '—'}</b></div>
                     </div>
                     <div className="wp-foot">
                         <div className="wp-stamp" aria-hidden="true">
@@ -100,12 +103,12 @@ function PaseHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection
                         </div>
                         <p className="wp-sign">{d.initials.split('').join(' & ')}</p>
                     </div>
-                    <p className="wp-boarding">Abordando hacia el amor</p>
+                    <p className="wp-boarding"><T k="abordando_hacia_el_amor">Abordando hacia el amor</T></p>
                 </div>
                 <div className="wh-side">
                     <Photo cls="wh-photo wp-photo" heroImageUrl={heroImageUrl} cfg={cfg} onEditHero={onEditHero} />
-                    {d.showCountdown && <Countdown countdown={countdown} title="Despegamos en" />}
-                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    {d.showCountdown && <Countdown countdown={countdown} title={t("despegamos_en", "Despegamos en")} />}
+                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
             </div>
             <img className="wh-l wp-clouds" src={P('boleto', 'nubes')} alt="" aria-hidden="true" />
@@ -114,6 +117,7 @@ function PaseHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection
 }
 
 function SobreHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const d = useHeroData(event, cfg, countdown);
     return (
         <>
@@ -126,7 +130,7 @@ function SobreHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSectio
             <img className="wh-l ws-f ws-f--5" src={P('sobre', 'p-11')} alt="" aria-hidden="true" />
             <div className="wh-inner">
                 <div className="ws-card">
-                    <p className="ws-kicker">{labels?.tagline || 'La boda de'}</p>
+                    <p className="ws-kicker">{labels?.tagline || t("la_boda_de", "La boda de")}</p>
                     <h1 className="ws-names">
                         <span>{d.nameA}</span>
                         {d.nameB && <><em>&amp;</em><span>{d.nameB}</span></>}
@@ -135,7 +139,7 @@ function SobreHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSectio
                     <div className="ws-envelope" aria-hidden="true">
                         <img src={P('sobre', 'sobre')} alt="" />
                         <span className="ws-initials">{d.initials.split('').join('')}</span>
-                        <p className="ws-env-text">El comienzo de<br />nuestro <i>para siempre</i></p>
+                        <p className="ws-env-text"><T k="el_comienzo_de">El comienzo de</T><br /><T k="nuestro">nuestro</T> <i><T k="para_siempre">para siempre</T></i></p>
                     </div>
                     {d.date && (
                         <div className="ws-date">
@@ -152,8 +156,8 @@ function SobreHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSectio
                         <Photo cls="wh-photo ws-photo" heroImageUrl={heroImageUrl} cfg={cfg} onEditHero={onEditHero} />
                         <img className="ws-hoop-art" src={P('sobre', 'aro')} alt="" aria-hidden="true" />
                     </div>
-                    {d.showCountdown && <Countdown countdown={countdown} title="Faltan" />}
-                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    {d.showCountdown && <Countdown countdown={countdown} title={t("faltan", "Faltan")} />}
+                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
             </div>
             <img className="wh-l ws-garland" src={P('sobre', 'guirnalda')} alt="" aria-hidden="true" />
@@ -162,6 +166,7 @@ function SobreHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSectio
 }
 
 function VinoHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const d = useHeroData(event, cfg, countdown);
     return (
         <>
@@ -176,7 +181,7 @@ function VinoHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection
                     <Photo cls="wh-photo wv-photo" heroImageUrl={heroImageUrl} cfg={cfg} onEditHero={onEditHero} />
                     <img className="wh-l wv-roses" src={P('vino', 'esquina')} alt="" aria-hidden="true" />
                     <div className="wv-cover-text">
-                        <p className="wv-kicker">{labels?.tagline || 'Nos casamos'}</p>
+                        <p className="wv-kicker">{labels?.tagline || t("nos_casamos", "Nos casamos")}</p>
                         <h1 className="wv-names">
                             <span>{d.nameA}</span>
                             {d.nameB && <><em>y</em><span>{d.nameB}</span></>}
@@ -185,11 +190,11 @@ function VinoHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection
                     </div>
                 </div>
                 <div className="wv-paper">
-                    <p className="wv-small">Con amor te invitamos a compartir con nosotros</p>
-                    <h2 className="wv-title">Un día.<br />Nuestra eternidad.</h2>
+                    <p className="wv-small"><T k="con_amor_te_invitamos_a_compartir_con_noso">Con amor te invitamos a compartir con nosotros</T></p>
+                    <h2 className="wv-title"><T k="un_dia">Un día.</T><br /><T k="nuestra_eternidad">Nuestra eternidad.</T></h2>
                     {d.venue && <p className="wv-venue">{d.venue}{d.city ? ` · ${d.city}` : ''}</p>}
-                    {d.showCountdown && <Countdown countdown={countdown} title="Faltan" />}
-                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    {d.showCountdown && <Countdown countdown={countdown} title={t("faltan", "Faltan")} />}
+                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                     <img className="wh-l wv-garland" src={P('vino', 'guirnalda')} alt="" aria-hidden="true" />
                 </div>
             </div>
@@ -198,12 +203,13 @@ function VinoHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection
 }
 
 function AzulHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const d = useHeroData(event, cfg, countdown);
     const links = [
-        { id: 'location', l: 'Ubicación', I: MapPin },
-        { id: 'rsvp', l: 'Confirmar', I: MailCheck },
-        { id: 'itinerary', l: 'Itinerario', I: CalendarHeart },
-        { id: 'gifts', l: 'Regalos', I: Gift },
+        { id: 'location', l: t("ubicacion", "Ubicación"), I: MapPin },
+        { id: 'rsvp', l: t("confirmar", "Confirmar"), I: MailCheck },
+        { id: 'itinerary', l: t("itinerario", "Itinerario"), I: CalendarHeart },
+        { id: 'gifts', l: t("regalos", "Regalos"), I: Gift },
     ];
     const go = (id: string) => scrollToSection(document.getElementById(id) ? id : 'rsvp');
     return (
@@ -220,12 +226,12 @@ function AzulHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection
                             <span>{d.initials.split('').join(' | ')}</span>
                         </div>
                     </div>
-                    <p className="wa-kicker">{labels?.tagline || 'Junto con sus familias'}</p>
+                    <p className="wa-kicker">{labels?.tagline || t("junto_con_sus_familias", "Junto con sus familias")}</p>
                     <h1 className="wa-names">
                         <span>{d.nameA}</span>
                         {d.nameB && <><em>y</em><span>{d.nameB}</span></>}
                     </h1>
-                    <p className="wa-invite">Te invitan a celebrar su boda</p>
+                    <p className="wa-invite"><T k="te_invitan_a_celebrar_su_boda">Te invitan a celebrar su boda</T></p>
                     <img className="wa-sprig" src={P('azul', 'ramita')} alt="" aria-hidden="true" />
                     {d.date && (
                         <div className="wa-date">
@@ -241,12 +247,12 @@ function AzulHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection
                             <button key={id} type="button" onClick={() => go(id)}><i><I className="h-5 w-5" /></i><span>{l}</span></button>
                         ))}
                     </div>
-                    <p className="wa-wait">¡Te esperamos para celebrar!</p>
+                    <p className="wa-wait"><T k="te_esperamos_para_celebrar">¡Te esperamos para celebrar!</T></p>
                     <img className="wh-l wa-wash" src={P('azul', 'mancha')} alt="" aria-hidden="true" />
                 </div>
                 <div className="wh-side">
                     <img className="wa-bouquet" src={P('azul', 'ramo')} alt="" aria-hidden="true" />
-                    {d.showCountdown && <Countdown countdown={countdown} title="Faltan" />}
+                    {d.showCountdown && <Countdown countdown={countdown} title={t("faltan", "Faltan")} />}
                 </div>
             </div>
         </>
@@ -254,8 +260,9 @@ function AzulHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection
 }
 
 function EditorialHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const d = useHeroData(event, cfg, countdown);
-    const phrase = cfg?.hero_phrase || 'Éramos una promesa y hoy la cumplimos';
+    const phrase = cfg?.hero_phrase || t("eramos_una_promesa_y_hoy_la_cumplimos", "Éramos una promesa y hoy la cumplimos");
     return (
         <>
             <div className="wh-l we-bg">
@@ -273,14 +280,14 @@ function EditorialHero({ event, cfg, countdown, heroImageUrl, scrollToSection, o
                 {d.showCountdown && (
                     <div className="we-count" aria-label="Cuenta regresiva">
                         {[
-                            { v: countdown.days, l: 'Días' },
-                            { v: countdown.hours, l: 'Horas' },
-                            { v: countdown.minutes, l: 'Min' },
-                            { v: countdown.seconds, l: 'Seg' },
+                            { v: countdown.days, l: t("dias", "Días") },
+                            { v: countdown.hours, l: t("horas", "Horas") },
+                            { v: countdown.minutes, l: t("min", "Min") },
+                            { v: countdown.seconds, l: t("seg", "Seg") },
                         ].map((it) => <div key={it.l}><b>{pad(it.v)}</b><small>{it.l}</small></div>)}
                     </div>
                 )}
-                <button type="button" className="we-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                <button type="button" className="we-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
             </div>
         </>
     );
@@ -303,6 +310,7 @@ function MonthCalendar({ date }: { date: Date }) {
 }
 
 function NocheHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const d = useHeroData(event, cfg, countdown);
     return (
         <>
@@ -316,19 +324,19 @@ function NocheHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSectio
                         <span>{d.nameA}</span>
                         {d.nameB && <span>{d.nameB}</span>}
                     </h1>
-                    <p className="wn-kicker">{labels?.tagline || 'Nuestra boda'}</p>
+                    <p className="wn-kicker">{labels?.tagline || t("nuestra_boda", "Nuestra boda")}</p>
                     {d.date && <p className="wn-date">{format(d.date, 'dd.MM.yyyy')}</p>}
                     <Photo cls="wh-photo wn-photo" heroImageUrl={heroImageUrl} cfg={cfg} onEditHero={onEditHero} />
                 </div>
                 <div className="wn-card">
                     <img className="wh-l wn-rose wn-rose--tl" src={P('noche', 'esquina')} alt="" aria-hidden="true" />
                     <img className="wh-l wn-rose wn-rose--br" src={P('noche', 'esquina')} alt="" aria-hidden="true" />
-                    <h2 className="wn-title">Queridos invitados</h2>
-                    <p className="wn-text">Nos encantará celebrar contigo el día más importante de nuestras vidas.</p>
+                    <h2 className="wn-title"><T k="queridos_invitados">Queridos invitados</T></h2>
+                    <p className="wn-text"><T k="nos_encantara_celebrar_contigo_el_dia_mas_">Nos encantará celebrar contigo el día más importante de nuestras vidas.</T></p>
                     {d.date && <MonthCalendar date={d.date} />}
                     {d.venue && <p className="wn-venue">{d.venue}{d.city ? ` · ${d.city}` : ''}</p>}
-                    {d.showCountdown && <Countdown countdown={countdown} title="Faltan" />}
-                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    {d.showCountdown && <Countdown countdown={countdown} title={t("faltan", "Faltan")} />}
+                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
             </div>
             <img className="wh-l wn-garland" src={P('noche', 'guirnalda')} alt="" aria-hidden="true" />
@@ -337,8 +345,9 @@ function NocheHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSectio
 }
 
 function SalviaHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const d = useHeroData(event, cfg, countdown);
-    const quote = cfg?.hero_phrase || 'Tres cosas permanecen: la fe, la esperanza y el amor; pero la más grande es el amor.';
+    const quote = cfg?.hero_phrase || t("tres_cosas_permanecen_la_fe_la_esperanza_y", "Tres cosas permanecen: la fe, la esperanza y el amor; pero la más grande es el amor.");
     return (
         <>
             <img className="wh-l wg-corner wg-corner--l" src={P('salvia', 'esquina')} alt="" aria-hidden="true" />
@@ -349,7 +358,7 @@ function SalviaHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEd
                 <div className="wg-col">
                     <p className="wg-quote">“{quote}”</p>
                     <p className="wg-mono"><span>{d.nameA[0] || ''}</span><i />{d.nameB && <span>{d.nameB[0]}</span>}</p>
-                    <p className="wg-kicker">Nuestra boda</p>
+                    <p className="wg-kicker"><T k="nuestra_boda">Nuestra boda</T></p>
                     <img className="wg-sprig" src={P('salvia', 'ramita')} alt="" aria-hidden="true" />
                     <Photo cls="wh-photo wg-photo" heroImageUrl={heroImageUrl} cfg={cfg} onEditHero={onEditHero} />
                 </div>
@@ -358,7 +367,7 @@ function SalviaHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEd
                         <span>{d.nameA}</span>
                         {d.nameB && <><em>&amp;</em><span>{d.nameB}</span></>}
                     </h1>
-                    <p className="wg-invite">Tenemos el honor de invitarte a nuestra boda</p>
+                    <p className="wg-invite"><T k="tenemos_el_honor_de_invitarte_a_nuestra_bo">Tenemos el honor de invitarte a nuestra boda</T></p>
                     {d.date && (
                         <div className="wg-date">
                             <small>{format(d.date, 'MMMM', { locale: es })}</small>
@@ -366,8 +375,8 @@ function SalviaHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEd
                         </div>
                     )}
                     {d.venue && <p className="wg-venue">{d.venue}{d.city ? ` · ${d.city}` : ''}</p>}
-                    {d.showCountdown && <Countdown countdown={countdown} title="Faltan" />}
-                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    {d.showCountdown && <Countdown countdown={countdown} title={t("faltan", "Faltan")} />}
+                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
             </div>
         </>
@@ -375,6 +384,7 @@ function SalviaHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEd
 }
 
 function MalvaHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const d = useHeroData(event, cfg, countdown);
     return (
         <>
@@ -382,7 +392,7 @@ function MalvaHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSectio
             <img className="wh-l wm-hang wm-hang--r" src={P('malva', 'colgante')} alt="" aria-hidden="true" />
             <div className="wh-inner">
                 <div className="wm-card">
-                    <p className="wm-kicker">{labels?.tagline || 'Nuestra boda'}</p>
+                    <p className="wm-kicker">{labels?.tagline || t("nuestra_boda", "Nuestra boda")}</p>
                     <div className="wm-top">
                         <Photo cls="wh-photo wm-photo" heroImageUrl={heroImageUrl} cfg={cfg} onEditHero={onEditHero} />
                         <img className="wm-wave" src={P('malva', 'ola')} alt="" aria-hidden="true" />
@@ -393,13 +403,13 @@ function MalvaHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSectio
                         {d.nameB && <><em>y</em><span>{d.nameB}</span></>}
                     </h1>
                     {d.date && <p className="wm-date">{format(d.date, 'dd · MM · yyyy')}</p>}
-                    <p className="wm-wait">¡Te esperamos con mucha ilusión!</p>
+                    <p className="wm-wait"><T k="te_esperamos_con_mucha_ilusion">¡Te esperamos con mucha ilusión!</T></p>
                     {d.showCountdown && (
                         <div className="wm-count" aria-label="Cuenta regresiva">
-                            <p>Para la boda faltan</p>
+                            <p><T k="para_la_boda_faltan">Para la boda faltan</T></p>
                             <div>
                                 {[
-                                    { v: countdown.days, l: 'días' },
+                                    { v: countdown.days, l: t("dias_2", "días") },
                                     { v: countdown.hours, l: 'horas' },
                                     { v: countdown.minutes, l: 'min' },
                                     { v: countdown.seconds, l: 'seg' },
@@ -407,7 +417,7 @@ function MalvaHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSectio
                             </div>
                         </div>
                     )}
-                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    <button type="button" className="wh-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                     <img className="wm-sprig" src={P('malva', 'ramita')} alt="" aria-hidden="true" />
                 </div>
                 <div className="wh-side wm-side">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import './ConciergeVideo.css';
+import { T } from '../../lib/templateTexts';
 
 /**
  * Sobre en video (exclusivo del plan Concierge).
@@ -83,7 +84,7 @@ export default function VideoEnvelopeIntro({ cfg, onOpen }: Props) {
                 {!playing && (
                     <p className="cv-env-hint">
                         <i aria-hidden="true" />
-                        Toca para abrir
+                        <T k="toca_para_abrir">Toca para abrir</T>
                     </p>
                 )}
             </div>

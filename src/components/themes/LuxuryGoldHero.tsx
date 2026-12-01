@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getHeroBackgroundStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function LuxuryGoldHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero: _onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
 
     return (
@@ -32,8 +34,8 @@ export default function LuxuryGoldHero({ event, cfg, countdown, labels, heroImag
             <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'url("https://www.transparenttextures.com/patterns/stardust.png")' }} />
 
             <nav className="relative sm:absolute top-0 sm:top-12 w-full pt-4 sm:pt-0 flex justify-center gap-8 sm:gap-12 text-[10px] tracking-[0.3em] sm:tracking-[0.4em] font-light uppercase z-20">
-                <button onClick={() => scrollToSection('rsvp')} className="hover:text-white transition-colors cursor-pointer">RSVP</button>
-                <button onClick={() => scrollToSection('location')} className="hover:text-white transition-colors cursor-pointer">Ubicación</button>
+                <button onClick={() => scrollToSection('rsvp')} className="hover:text-white transition-colors cursor-pointer"><T k="rsvp">RSVP</T></button>
+                <button onClick={() => scrollToSection('location')} className="hover:text-white transition-colors cursor-pointer"><T k="ubicacion">Ubicación</T></button>
             </nav>
 
             {/* Espaciador flexible en móvil para despejar el rostro de los anfitriones */}
@@ -44,7 +46,7 @@ export default function LuxuryGoldHero({ event, cfg, countdown, labels, heroImag
                 <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-24 sm:w-32 h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
                 
                 <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.35em] sm:tracking-[0.5em] font-light mb-2 sm:mb-6 opacity-80">
-                    {cfg?.subtitle || labels?.welcome || labels?.tagline || 'GALA & CELEBRACIÓN'}
+                    {cfg?.subtitle || labels?.welcome || labels?.tagline || t("gala_celebracion", "GALA & CELEBRACIÓN")}
                 </p>
                 
                 <h1 className="text-xl sm:text-4xl md:text-6xl font-serif font-light tracking-normal sm:tracking-wide leading-tight mb-4 sm:mb-6 break-normal hyphens-none" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>
@@ -60,9 +62,9 @@ export default function LuxuryGoldHero({ event, cfg, countdown, labels, heroImag
                 {((countdown?.days ?? 0) > 0 || (countdown?.hours ?? 0) > 0 || (countdown?.minutes ?? 0) > 0) && (
                     <div className="flex justify-center gap-6 sm:gap-16">
                         {[
-                            { label: 'Días', value: countdown?.days ?? 0 },
-                            { label: 'Hrs', value: countdown?.hours ?? 0 },
-                            { label: 'Min', value: countdown?.minutes ?? 0 },
+                            { label: t("dias", "Días"), value: countdown?.days ?? 0 },
+                            { label: t("hrs", "Hrs"), value: countdown?.hours ?? 0 },
+                            { label: t("min", "Min"), value: countdown?.minutes ?? 0 },
                         ].map((item) => (
                             <div key={item.label}>
                                 <p className="text-xl sm:text-3xl font-serif font-light">{item.value.toString().padStart(2, '0')}</p>
