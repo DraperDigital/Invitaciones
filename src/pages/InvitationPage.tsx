@@ -43,6 +43,7 @@ import DulceEsperaHero from '../components/themes/DulceEsperaHero';
 import HaciendaHero, { STORY_THEMES, storyAsset } from '../components/themes/HaciendaHero';
 import OlivoHero from '../components/themes/OlivoHero';
 import MemoriasHero from '../components/themes/MemoriasHero';
+import MonogramaHero from '../components/themes/MonogramaHero';
 import NavidadLayeredHero from '../components/themes/NavidadLayeredHero';
 import WeddingLayeredHero from '../components/themes/WeddingLayeredHero';
 import AnturioVinoHero from '../components/themes/AnturioVinoHero';
@@ -679,6 +680,13 @@ export default function InvitationPage() {
             borderColor: '#E3D9CB', cardBorder: '#E3D9CB',
             accentOverride: '#9C2B2B', fontPreset: 'elegante',
             heroRadius: '0px', cardRadius: '12px',
+        },
+        'monograma': {
+            sectionBg: '#F6F4EF', sectionBgAlt: '#ECE4D6', cardBg: '#FBFAF6',
+            textPrimary: '#1C1C1C', textSecondary: '#6A6459',
+            borderColor: '#D9D2C4', cardBorder: '#D9D2C4',
+            accentOverride: '#1C1C1C', fontPreset: 'elegante',
+            heroRadius: '0px', cardRadius: '2px',
         },
         'memorias': {
             sectionBg: '#F6F4EF', sectionBgAlt: '#F1EEE7', cardBg: '#FBFAF6',
@@ -3309,6 +3317,9 @@ export default function InvitationPage() {
         }
         if (cfg.theme === 'piloto' || cfg.theme === 'babyshower' || cfg.theme === 'bomberos' || cfg.theme === 'policias' || cfg.theme === 'hadas' || cfg.theme === 'hadita' || cfg.theme === 'dulcelandia' || cfg.theme === 'tienda-dulces' || cfg.theme === 'convivio' || cfg.theme === 'juguetes' || cfg.theme === 'capibaras' || cfg.theme === 'perritos' || cfg.theme === 'mariposas' || cfg.theme === 'globos3d') {
             return <KidsLayeredHero key="hero" theme={cfg.theme} event={event} cfg={cfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
+        }
+        if (cfg.theme === 'monograma') {
+            return <MonogramaHero key="hero" event={event} cfg={cfg} countdown={countdown} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
         }
         if (cfg.theme === 'memorias') {
             return <MemoriasHero key="hero" event={event} cfg={cfg} countdown={countdown} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
