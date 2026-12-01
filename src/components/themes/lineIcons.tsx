@@ -1,4 +1,5 @@
 /* Íconos de línea compartidos (Memorias, Monograma) */
+import type { JSX } from 'react';
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 export const ICONS: Record<string, JSX.Element> = {
     iglesia: <svg viewBox="0 0 64 64" {...S}><path d="M32 6v10M28 10h8" /><path d="M20 30l12-12 12 12" /><path d="M22 28v26h20V28" /><path d="M29 54V44a3 3 0 0 1 6 0v10" /><path d="M10 54V40l12-8M54 54V40l-12-8" /><path d="M14 46h4M46 46h4M6 54h52" /><circle cx="32" cy="34" r="3" /></svg>,
