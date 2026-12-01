@@ -54,7 +54,22 @@ export default function ChristmasOverlay() {
   const location = useLocation();
   const [enabled, setEnabled] = useState<boolean>(readEnabled);
   const [musicOn, setMusicOn] = useState(false);
+  const [effectsReady, setEffectsReady] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Defer 50 animated snow DOM nodes until after initial paint so FCP/LCP/Speed Index stay fast
+  useEffect(() => {
+    const activate = () => setEffectsReady(true);
+    if ('requestIdleCallback' in window) {
+      const id = (window as Window & {
+        requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback: (id: number) => void;
+      }).requestIdleCallback(activate, { timeout: 1500 });
+      return () => (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
+    }
+    const timer = setTimeout(activate, 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Escuchar si la invitación actual en pantalla pertenece a la edición Navidad
   const [isChristmasEventActive, setIsChristmasEventActive] = useState<boolean>(() => {
@@ -142,14 +157,13 @@ export default function ChristmasOverlay() {
           animation-name: invittoSnowFall;
           animation-timing-function: linear;
           animation-iteration-count: infinite;
-          will-change: transform;
         }
         @media (prefers-reduced-motion: reduce) {
           .invitto-xmas-flake { animation: none; display: none; }
         }
       `}</style>
 
-      {enabled && (
+      {enabled && effectsReady && (
         <>
           {/* Nieve */}
           <div

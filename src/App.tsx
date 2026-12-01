@@ -6,9 +6,10 @@ import ErrorBoundary from './components/ui/ErrorBoundary';
 import Toaster from './components/ui/Toaster';
 import { getPlatformContext } from './utils/context';
 
-const DashboardLayout     = React.lazy(() => import('./components/layout/DashboardLayout'));
-
-import CookieBanner from './components/CookieBanner';
+const DashboardLayout        = React.lazy(() => import('./components/layout/DashboardLayout'));
+const CookieBanner           = React.lazy(() => import('./components/CookieBanner'));
+const FloatingWhatsAppButton = React.lazy(() => import('./components/FloatingWhatsAppButton'));
+const ChristmasOverlay       = React.lazy(() => import('./components/seasonal/ChristmasOverlay'));
 
 // Auto-recover from deployment version changes (Vite dynamic import preload errors)
 if (typeof window !== 'undefined') {
@@ -248,8 +249,6 @@ function AppRoutes() {
 }
 
 import ScrollToTop from './components/ScrollToTop';
-import FloatingWhatsAppButton from './components/FloatingWhatsAppButton';
-import ChristmasOverlay from './components/seasonal/ChristmasOverlay';
 
 function RoutedApp() {
   const location = useLocation();
@@ -261,12 +260,12 @@ function RoutedApp() {
       <ErrorBoundary key={location.pathname} resetKey={location.pathname}>
         <AppRoutes />
       </ErrorBoundary>
-      {/* Botón flotante de WhatsApp — solo en páginas públicas */}
-      <FloatingWhatsAppButton />
-      {/* Cookie Consent Banner */}
-      <CookieBanner />
-      {/* Modo navideño estacional apagable */}
-      <ChristmasOverlay />
+      {/* Widgets flotantes no críticos: cargados de forma diferida para mantener el bundle inicial liviano */}
+      <Suspense fallback={null}>
+        <FloatingWhatsAppButton />
+        <CookieBanner />
+        <ChristmasOverlay />
+      </Suspense>
     </>
   );
 }

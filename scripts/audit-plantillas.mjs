@@ -11,9 +11,10 @@
 import ts from 'typescript';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isAdminOnly, insideT, isGuestText } from './lib-plantillas.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (f) => path.relative(ROOT, f);
 const CFG_NAMES = new Set(['cfg', 'config', 'themeConfig', 'tc', 'theme_config']);
 
@@ -49,7 +50,7 @@ function editorKeys() {
 }
 
 export function auditFile(file, from, to) {
-  const src = fs.readFileSync(file, 'utf8');
+  const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const a = from ? src.indexOf(from) : 0; const b = to ? src.indexOf(to) : src.length;
   const inRange = (n) => n.getStart(sf) >= a && n.getEnd() <= b;

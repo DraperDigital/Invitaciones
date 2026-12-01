@@ -565,7 +565,7 @@ export default function HomePage() {
                             <div className="space-y-4 md:space-y-5 text-center lg:text-left">
                                 <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-[#fdf2f8] border border-[#fbcfe8] rounded-full text-xs font-bold text-[#C2287B]">
                                     <span className="h-2 w-2 rounded-full bg-[#C2287B] animate-pulse" />
-                                    <span>RSVP inteligente en tiempo real · Sin perseguir invitados</span>
+                                    <span>Confirmación automática en tiempo real · Sin perseguir invitados</span>
                                 </div>
 
                                 <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-display font-extrabold text-[#222B38] tracking-tight leading-[1.15]">
@@ -662,7 +662,7 @@ export default function HomePage() {
                                     <div className="flex items-center justify-between mb-3">
                                         <div className="flex items-center gap-2">
                                             <span className="h-2.5 w-2.5 rounded-full bg-[#4E7B55] animate-pulse" />
-                                            <span className="text-[11px] font-bold text-slate-800">RSVP en Vivo</span>
+                                            <span className="text-[11px] font-bold text-slate-800">Confirmaciones en Vivo</span>
                                         </div>
                                         <span className="px-2 py-0.5 bg-[#fdf2f8] text-[#C52A7C] text-[10px] font-bold rounded-full">84%</span>
                                     </div>
@@ -708,7 +708,7 @@ export default function HomePage() {
                                 {/* --- Badges sutiles en Móvil (en los bordes del marco sin tapar foto ni textos) --- */}
                                 <div className="lg:hidden absolute -top-3 right-2 z-30 px-3 py-1 bg-white/95 backdrop-blur-md rounded-full shadow-md border border-slate-200/80 flex items-center gap-1.5 text-[10px] font-bold text-slate-800">
                                     <span className="h-2 w-2 rounded-full bg-[#4E7B55] animate-pulse" />
-                                    <span>RSVP 84%</span>
+                                    <span>Confirmados 84%</span>
                                     <span className="text-slate-400 font-normal">· 142 van</span>
                                 </div>
 
@@ -1662,7 +1662,7 @@ export default function HomePage() {
                         </p>
 
                         <p className="text-xs md:text-sm text-slate-300 font-normal max-w-xl mx-auto leading-relaxed">
-                            Crea tu borrador gratis y publica cuando estés listo. RSVP inteligente, pases con código QR y confirmaciones por WhatsApp en un solo enlace.
+                            Crea tu borrador gratis y publica cuando estés listo. Confirmación automática en tiempo real, pases con código QR y control de asistentes en un solo enlace.
                         </p>
 
                         <div className="pt-2 space-y-3">
@@ -1724,7 +1724,7 @@ export default function HomePage() {
                                 />
                             </Link>
                             <p className="text-xs text-slate-400 font-normal leading-relaxed max-w-sm">
-                                <strong className="text-white font-bold">invitto.com.mx</strong> es la plataforma oficial de invitaciones digitales con RSVP inteligente en México. Sin comisiones sorpresa, cobro transparente en Pesos (MXN) y soporte local.
+                                <strong className="text-white font-bold">invitto.com.mx</strong> es la plataforma oficial de invitaciones digitales con confirmación automática en México. Sin comisiones sorpresa, cobro transparente en Pesos (MXN) y soporte local.
                             </p>
                             <p className="text-[11px] text-slate-400 font-medium">
                                 León, Guanajuato · Hecho en México

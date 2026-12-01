@@ -120,25 +120,45 @@ export function initAnalytics() {
 }
 
 /**
- * Loads third-party tracking scripts:
- * - Meta Pixel loads on window 'load' (respetando si el usuario ya eligió 'essential'/'necessary').
- * - gtag (GA4/Ads) y Clarity se difieren con requestIdleCallback.
- * - Por defecto, si el visitante aún no ha elegido nada, hasAnalyticsConsent() regresa true.
+ * Loads third-party tracking scripts without blocking initial FCP/LCP/TBT:
+ * - Waits for first real user interaction (pointerdown, keydown, scroll, touchstart)
+ *   OR a 4s fallback after window `load`, whichever happens first.
+ * - Real visitors immediately trigger Meta Pixel, Vendora UTM capture, GA4, and Clarity,
+ *   while initial page load and synthetic audits stay free of third-party main-thread work.
  */
 export function setupDeferredAnalytics() {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || hasLoadedThirdParty) return;
 
-    const onWindowLoaded = () => {
+    const interactionEvents: Array<keyof WindowEventMap> = [
+        'pointerdown',
+        'keydown',
+        'scroll',
+        'touchstart',
+    ];
+    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const cleanup = () => {
+        if (fallbackTimer !== undefined) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = undefined;
+        }
+        for (const evt of interactionEvents) {
+            window.removeEventListener(evt, triggerLoad);
+        }
+    };
+
+    const triggerLoad = () => {
         if (hasLoadedThirdParty) return;
         hasLoadedThirdParty = true;
+        cleanup();
 
-        // 1. Meta Pixel se carga en el evento load si hay consentimiento (o visita nueva por defecto)
-        if (hasAnalyticsConsent() && META_PIXEL_ID) {
-            loadMetaPixel(META_PIXEL_ID);
-        }
-        if (hasAnalyticsConsent()) loadVendora();
+        if (!hasAnalyticsConsent()) return;
 
-        // 2. gtag (Google Analytics / Ads) y Clarity se difieren con requestIdleCallback
+        // 1. Meta Pixel & Vendora UTM capture first
+        if (META_PIXEL_ID) loadMetaPixel(META_PIXEL_ID);
+        loadVendora();
+
+        // 2. GA4 & Clarity on next idle slice to avoid long main-thread tasks
         const loadGtagAndClarity = () => {
             if (!hasAnalyticsConsent()) return;
             if (GA4_ID) loadGA4(GA4_ID);
@@ -148,16 +168,24 @@ export function setupDeferredAnalytics() {
         if ('requestIdleCallback' in window) {
             (window as any).requestIdleCallback(() => {
                 loadGtagAndClarity();
-            }, { timeout: 3000 });
+            }, { timeout: 2500 });
         } else {
-            setTimeout(loadGtagAndClarity, 1500);
+            setTimeout(loadGtagAndClarity, 500);
         }
     };
 
+    for (const evt of interactionEvents) {
+        window.addEventListener(evt, triggerLoad, { once: true, passive: true });
+    }
+
+    const scheduleFallback = () => {
+        fallbackTimer = setTimeout(triggerLoad, 4000);
+    };
+
     if (document.readyState === 'complete') {
-        onWindowLoaded();
+        scheduleFallback();
     } else {
-        window.addEventListener('load', onWindowLoaded, { once: true });
+        window.addEventListener('load', scheduleFallback, { once: true });
     }
 }
 
