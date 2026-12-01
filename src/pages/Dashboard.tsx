@@ -10,6 +10,7 @@ import { es } from 'date-fns/locale';
 import { MOCK_EVENTS } from '../lib/mockData';
 import { getPlatformContext } from '../utils/context';
 import { getEventPlanBadge } from '../utils/planBadges';
+import { DEFAULT_EVENT_COVER, formatEventTypeLabel, getEventCardCover } from '../utils/eventCover';
 
 export default function Dashboard() {
     const { user } = useAuth();
@@ -145,17 +146,17 @@ export default function Dashboard() {
                         return (
                             <div key={event.id} className="group relative flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 justify-between">
                                 <div className="h-44 w-full bg-slate-100 relative overflow-hidden">
-                                    {(event.theme_config as any)?.hero_image_url ? (
-                                        <img 
-                                            src={(event.theme_config as any).hero_image_url} 
-                                            alt={event.title} 
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                        />
-                                    ) : (
-                                        <div className="absolute inset-0 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
-                                            <Calendar className="h-12 w-12 text-slate-300" />
-                                        </div>
-                                    )}
+                                    <img
+                                        src={getEventCardCover(event.theme_config)}
+                                        onError={(e) => {
+                                            const img = e.currentTarget;
+                                            if (!img.src.endsWith(DEFAULT_EVENT_COVER)) {
+                                                img.src = DEFAULT_EVENT_COVER;
+                                            }
+                                        }}
+                                        alt={event.title}
+                                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                                    />
                                     <div className="absolute top-4 left-4">
                                         <span className={`px-2.5 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider backdrop-blur-md shadow-sm flex items-center gap-1.5 ${plan.classes}`}>
                                             <span>{plan.icon}</span>
@@ -175,7 +176,7 @@ export default function Dashboard() {
                                 <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${
                                     isCorporate ? 'text-[#2563EB]' : 'text-[#DF3B94]'
                                 }`}>
-                                    {event.event_type}
+                                    {formatEventTypeLabel(event.event_type)}
                                 </span>
                                 <h3 className="text-xl font-display font-extrabold text-[#222B38] leading-tight">
                                     <Link to={`/dashboard/events/${event.id}`} className="hover:underline">

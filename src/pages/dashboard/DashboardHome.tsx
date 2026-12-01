@@ -4,6 +4,7 @@ import { Layout, Users, Zap, ArrowUpRight, Plus, Palette, PartyPopper, ArrowRigh
 import { Link } from 'react-router-dom';
 import { getPlatformContext } from '../../utils/context';
 import { getEventPlanBadge } from '../../utils/planBadges';
+import { DEFAULT_EVENT_COVER, formatEventTypeLabel, getEventCardCover } from '../../utils/eventCover';
 
 const DashboardHome: React.FC = () => {
     const { isCorporate } = getPlatformContext();
@@ -235,8 +236,14 @@ const DashboardHome: React.FC = () => {
                                 <div key={event.id} className="group bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
                                     <div className="aspect-video bg-slate-100 relative overflow-hidden">
                                         <img
-                                            src={event.theme_config?.hero_image_url || event.theme_config?.heroImage || 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&q=75'}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            src={getEventCardCover(event.theme_config)}
+                                            onError={(e) => {
+                                                const img = e.currentTarget;
+                                                if (!img.src.endsWith(DEFAULT_EVENT_COVER)) {
+                                                    img.src = DEFAULT_EVENT_COVER;
+                                                }
+                                            }}
+                                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                                             alt={event.title}
                                         />
                                         <div className="absolute top-4 left-4">
@@ -247,7 +254,7 @@ const DashboardHome: React.FC = () => {
                                         </div>
                                         <div className="absolute top-4 right-4">
                                             <span className="px-3 py-1 bg-white/90 backdrop-blur-md rounded-full text-[10px] uppercase font-bold tracking-wider text-[#222B38] shadow-sm">
-                                                {event.event_type}
+                                                {formatEventTypeLabel(event.event_type)}
                                             </span>
                                         </div>
                                     </div>

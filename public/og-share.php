@@ -172,6 +172,12 @@ function extractBestEventImage(array $cfg, string $siteOrigin, string $fallbackI
         }
     }
 
+    // Special illustrated themes with name-free custom covers
+    $theme = isset($cfg['theme']) && is_string($cfg['theme']) ? strtolower(trim($cfg['theme'])) : '';
+    if ($theme === 'dulce-espera') {
+        return ['url' => rtrim($siteOrigin, '/') . '/images/templates/dulce-espera.jpg', 'is_default' => false];
+    }
+
     return ['url' => $fallbackImage, 'is_default' => true];
 }
 
