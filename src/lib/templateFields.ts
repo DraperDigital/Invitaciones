@@ -27,6 +27,10 @@ export const TEMPLATE_FIELDS: Record<string, TemplateField[]> = {
         { key: 'playlist_url', label: 'Liga de la playlist', type: 'url', placeholder: 'https://open.spotify.com/playlist/…', help: 'Si la dejas vacía, la sección de playlist no aparece.' },
         { key: 'playlist_text', label: 'Texto de la playlist', type: 'textarea' },
     ],
+    medianoche: [
+        { key: 'mn_blue', label: 'Color azul de la invitación', type: 'color', help: 'Cambia el azul de toda la invitación (fondos, tinte de las fotos y botones).' },
+        { key: 'story_text', label: 'Nuestra historia', type: 'textarea' },
+    ],
     relicario: [
         { key: 'rl_accent', label: 'Color de acento (corazón y detalles)', type: 'color' },
         { key: 'dress_palette', label: 'Paleta de colores de la vestimenta', type: 'colors' },
