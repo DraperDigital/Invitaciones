@@ -695,22 +695,9 @@ export const THEME_PRESET_PROFILES: Record<string, ThemeProfile> = {
         cardBgColor: '#FBFAF6',
         sectionBgColor: '#F6F4EF',
         textPrimary: '#1C1C1C',
-        textSecondary: '#5B5B58',
+        textSecondary: '#6A6459',
         heroTextColor: '#FFFFFF',
         heroBgColor: '#2A2A2A',
-        typographyPreset: 'moderna'
-    },    'olivo': {
-        label: 'Olivo Editorial',
-        desc: 'Monograma & Vinilo: apertura con relieve y lacre, portada en blanco y negro con monograma, vinilo que gira con la música, historia en instantáneas, línea de tiempo y parallax',
-        icon: '🫒',
-        primaryColor: '#6B7A2E',
-        accentColor: '#6B7A2E',
-        cardBgColor: '#F9F6EC',
-        sectionBgColor: '#F6F2E6',
-        textPrimary: '#2E2A1F',
-        textSecondary: '#5D5743',
-        heroTextColor: '#F6F2E6',
-        heroBgColor: '#2C3018',
         typographyPreset: 'moderna'
     },
     'memorias': {
@@ -726,7 +713,8 @@ export const THEME_PRESET_PROFILES: Record<string, ThemeProfile> = {
         heroTextColor: '#FFFFFF',
         heroBgColor: '#2A2A2A',
         typographyPreset: 'moderna'
-    },    'olivo': {
+    },
+    'olivo': {
         label: 'Olivo Editorial',
         desc: 'Olivo editorial: portada con foto, cinta con datos, historia en marco de etiqueta, collage, frase en franja olivo y preguntas frecuentes',
         icon: '🫒',
