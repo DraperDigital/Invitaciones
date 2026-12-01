@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Star, Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export default function WhimsicalKidsHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const primaryColor = cfg.button_color || cfg.buttonColor || cfg.primaryColor || cfg.primary_color || '#FFB5A7';
     const heroBg = cfg.heroBgColor || cfg.hero_bg_color || '#FDFBF7';
     const heroText = cfg.hero_text_color || cfg.heroTextColor || '#292524';
@@ -30,7 +32,7 @@ export default function WhimsicalKidsHero({ event, cfg, countdown, labels, heroI
                 <Star className="h-8 w-8 text-yellow-400 fill-yellow-400 animate-bounce" />
                 <div className="flex gap-4">
                     <button onClick={() => scrollToSection('rsvp')} className="px-4 py-2 rounded-full text-white font-bold text-sm shadow-md hover:shadow-lg transition-all" style={{ backgroundColor: primaryColor }}>
-                        ¡Confirma!
+                        <T k="confirma">¡Confirma!</T>
                     </button>
                 </div>
             </nav>
@@ -67,16 +69,16 @@ export default function WhimsicalKidsHero({ event, cfg, countdown, labels, heroI
 
                     <div className="inline-block bg-stone-100 rounded-full px-6 py-3 mb-8">
                         <p className="text-xl font-bold text-stone-600">
-                            {format(eventDate, "d 'de' MMMM", { locale: es })} a las {format(eventDate, 'HH:mm', { locale: es })}
+                            {format(eventDate, "d 'de' MMMM", { locale: es })} <T k="a_las">a las</T> {format(eventDate, 'HH:mm', { locale: es })}
                         </p>
                     </div>
 
                     {(countdown.days > 0 || countdown.hours > 0) && (
                         <div className="flex justify-center gap-4 sm:gap-6">
                             {[
-                                { label: 'Días', value: countdown.days, color: '#FFB5A7' },
-                                { label: 'Hrs', value: countdown.hours, color: '#A0C4FF' },
-                                { label: 'Min', value: countdown.minutes, color: '#FDFFB6' },
+                                { label: t("dias", "Días"), value: countdown.days, color: '#FFB5A7' },
+                                { label: t("hrs", "Hrs"), value: countdown.hours, color: '#A0C4FF' },
+                                { label: t("min", "Min"), value: countdown.minutes, color: '#FDFFB6' },
                             ].map((item) => (
                                 <div key={item.label} className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex flex-col items-center justify-center shadow-inner" style={{ backgroundColor: item.color }}>
                                     <p className="text-3xl sm:text-4xl font-black text-stone-800">{item.value}</p>

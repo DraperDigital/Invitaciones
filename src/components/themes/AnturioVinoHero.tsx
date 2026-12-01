@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './AnturioVino.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Anturio Vino — portada estilo collage "flat lay" en vino, papel y oro:
@@ -67,6 +68,7 @@ export function AnturioVinoDefs() {
 }
 
 export default function AnturioVinoHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => {
         const t = setTimeout(() => setShown(true), 150);
@@ -89,8 +91,8 @@ export default function AnturioVinoHero({ event, cfg, countdown, labels, heroIma
 
             {/* Cartas manuscritas de fondo (decorativas) */}
             <div className="av-letters" aria-hidden="true">
-                <p className="av-letter av-l1">Querida mía, desde el primer día supe que esta historia sería distinta; los domingos en la plaza, las cartas que nunca enviamos y aquella tarde de lluvia…</p>
-                <p className="av-letter av-l2">Guardo cada palabra tuya como quien guarda una flor entre las páginas de un libro. Prometo seguir escribiéndote aunque vivamos en la misma casa…</p>
+                <p className="av-letter av-l1"><T k="querida_mia_desde_el_primer_dia_supe_que_e">Querida mía, desde el primer día supe que esta historia sería distinta; los domingos en la plaza, las cartas que nunca enviamos y aquella tarde de lluvia…</T></p>
+                <p className="av-letter av-l2"><T k="guardo_cada_palabra_tuya_como_quien_guarda">Guardo cada palabra tuya como quien guarda una flor entre las páginas de un libro. Prometo seguir escribiéndote aunque vivamos en la misma casa…</T></p>
             </div>
 
             <div className="av-hero-inner">
@@ -116,7 +118,7 @@ export default function AnturioVinoHero({ event, cfg, countdown, labels, heroIma
 
                 {/* Tarjeta de papel */}
                 <div className="av-card">
-                    <p className="av-kicker">{labels?.tagline || 'Nos casamos'}</p>
+                    <p className="av-kicker">{labels?.tagline || t("nos_casamos", "Nos casamos")}</p>
                     <h1 className="av-names">
                         {nameA}
                         {nameB && <> <span className="av-amp">&amp;</span> {nameB}</>}
@@ -132,13 +134,13 @@ export default function AnturioVinoHero({ event, cfg, countdown, labels, heroIma
 
                     {showCountdown && (
                         <div className="av-count" aria-label="Cuenta regresiva">
-                            <p className="av-count-label">Solo faltan</p>
+                            <p className="av-count-label"><T k="solo_faltan">Solo faltan</T></p>
                             <div className="av-count-grid">
                                 {[
-                                    { v: countdown.days, l: 'Días' },
-                                    { v: countdown.hours, l: 'Horas' },
-                                    { v: countdown.minutes, l: 'Min' },
-                                    { v: countdown.seconds, l: 'Seg' },
+                                    { v: countdown.days, l: t("dias", "Días") },
+                                    { v: countdown.hours, l: t("horas", "Horas") },
+                                    { v: countdown.minutes, l: t("min", "Min") },
+                                    { v: countdown.seconds, l: t("seg", "Seg") },
                                 ].map((it) => (
                                     <div key={it.l}><b>{pad(it.v)}</b><small>{it.l}</small></div>
                                 ))}
@@ -147,14 +149,14 @@ export default function AnturioVinoHero({ event, cfg, countdown, labels, heroIma
                     )}
 
                     <button type="button" className="av-btn" onClick={() => scrollToSection('rsvp')}>
-                        Confirmar asistencia
+                        <T k="confirmar_asistencia">Confirmar asistencia</T>
                     </button>
                 </div>
 
                 <svg className="av-flower av-flower-1" viewBox="0 0 120 160" aria-hidden="true"><use href="#av-anthurium" /></svg>
                 <svg className="av-flower av-flower-2" viewBox="0 0 120 160" aria-hidden="true"><use href="#av-anthurium" /></svg>
 
-                <p className="av-scroll">Desliza<i /></p>
+                <p className="av-scroll"><T k="desliza">Desliza</T><i /></p>
             </div>
         </section>
     );

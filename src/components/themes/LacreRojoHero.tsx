@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './LacreRojo.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Lacre Rojo — portada editorial en blanco y negro con un solo acento:
@@ -82,6 +83,7 @@ export function LacreSeal({ className }: { className?: string }) {
 }
 
 export default function LacreRojoHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => {
         const t = setTimeout(() => setShown(true), 120);
@@ -98,7 +100,7 @@ export default function LacreRojoHero({ event, cfg, countdown, labels, heroImage
 
     return (
         <section id="hero" className={`lr-hero ${shown ? 'is-shown' : ''}`}>
-            <p className="lr-kicker">{labels?.tagline || 'Nuestra boda'}</p>
+            <p className="lr-kicker">{labels?.tagline || t("nuestra_boda", "Nuestra boda")}</p>
 
             <div className="lr-photo-wrap">
                 {heroImageUrl && (
@@ -128,13 +130,13 @@ export default function LacreRojoHero({ event, cfg, countdown, labels, heroImage
 
             {showCountdown && (
                 <div className="lr-count" aria-label="Cuenta regresiva">
-                    <p className="lr-brush">Solo faltan</p>
+                    <p className="lr-brush"><T k="solo_faltan">Solo faltan</T></p>
                     <div className="lr-count-grid">
                         {[
-                            { v: countdown.days, l: 'Días' },
-                            { v: countdown.hours, l: 'Horas' },
-                            { v: countdown.minutes, l: 'Minutos' },
-                            { v: countdown.seconds, l: 'Segundos' },
+                            { v: countdown.days, l: t("dias", "Días") },
+                            { v: countdown.hours, l: t("horas", "Horas") },
+                            { v: countdown.minutes, l: t("minutos", "Minutos") },
+                            { v: countdown.seconds, l: t("segundos", "Segundos") },
                         ].map((it, i) => (
                             <div key={it.l} className="lr-count-cell">
                                 <b>{pad(it.v)}</b>
@@ -147,7 +149,7 @@ export default function LacreRojoHero({ event, cfg, countdown, labels, heroImage
             )}
 
             <button type="button" className="lr-btn" onClick={() => scrollToSection('rsvp')}>
-                Confirmar asistencia
+                <T k="confirmar_asistencia">Confirmar asistencia</T>
             </button>
         </section>
     );

@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { HelpCircle, MapPin, Calendar, Clock, Edit2, Heart } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function RevealBwHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
     const heroBg = cfg.heroBgColor || cfg.hero_bg_color || '#FFFFFF';
     const heroText = cfg.hero_text_color || cfg.heroTextColor || '#0A0A0A';
@@ -71,12 +73,12 @@ export default function RevealBwHero({ event, cfg, countdown, labels, heroImageU
                 {/* Top Secret Badge */}
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black text-white text-[10px] sm:text-xs font-black uppercase tracking-[0.3em] mb-6 shadow-md">
                     <HelpCircle className="h-3.5 w-3.5 text-stone-300" />
-                    <span>Top Secret · Revelación de Género</span>
+                    <span><T k="top_secret_revelacion_de_genero">Top Secret · Revelación de Género</T></span>
                 </div>
 
                 {/* Subtitle / Question */}
                 <p className="text-xs sm:text-sm uppercase font-bold tracking-[0.4em] text-stone-500 mb-3">
-                    {cfg.subtitle || labels.tagline || '¿Niño o Niña? El gran misterio'}
+                    {cfg.subtitle || labels.tagline || t("nino_o_nina_el_gran_misterio", "¿Niño o Niña? El gran misterio")}
                 </p>
 
                 {/* Main Headline */}
@@ -113,14 +115,14 @@ export default function RevealBwHero({ event, cfg, countdown, labels, heroImageU
                             </div>
                         </div>
                         <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-white border border-black px-3 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest text-black shadow-sm">
-                            El Secreto
+                            <T k="el_secreto">El Secreto</T>
                         </span>
                     </div>
                 )}
 
                 {/* Intriguing Dedication Message */}
                 <p className="max-w-xl mx-auto text-sm sm:text-base text-stone-600 font-normal leading-relaxed mb-10 px-4">
-                    {cfg.welcomeMessage || 'Estamos a punto de descubrir el secreto más esperado de nuestras vidas. Acompáñanos a abrir el sobre y celebrar este momento inolvidable.'}
+                    {cfg.welcomeMessage || t("estamos_a_punto_de_descubrir_el_secreto_ma", "Estamos a punto de descubrir el secreto más esperado de nuestras vidas. Acompáñanos a abrir el sobre y celebrar este momento inolvidable.")}
                 </p>
 
                 {/* Countdown Timer in Black & White Noir style */}
@@ -129,15 +131,15 @@ export default function RevealBwHero({ event, cfg, countdown, labels, heroImageU
                         <div className="flex items-center justify-center gap-2 mb-3">
                             <Clock className="h-3.5 w-3.5 text-stone-900" />
                             <span className="text-[11px] font-black uppercase tracking-widest text-stone-900">
-                                La revelación comienza en:
+                                <T k="la_revelacion_comienza_en">La revelación comienza en:</T>
                             </span>
                         </div>
                         <div className="grid grid-cols-4 gap-2 sm:gap-4">
                             {[
-                                { label: 'Días', value: countdown.days },
-                                { label: 'Horas', value: countdown.hours },
-                                { label: 'Min', value: countdown.minutes },
-                                { label: 'Seg', value: countdown.seconds },
+                                { label: t("dias", "Días"), value: countdown.days },
+                                { label: t("horas", "Horas"), value: countdown.hours },
+                                { label: t("min", "Min"), value: countdown.minutes },
+                                { label: t("seg", "Seg"), value: countdown.seconds },
                             ].map((item) => (
                                 <div 
                                     key={item.label}
@@ -158,10 +160,10 @@ export default function RevealBwHero({ event, cfg, countdown, labels, heroImageU
                 {/* Interactive Intuition Poll / Votación para invitados */}
                 <div className="w-full max-w-md bg-stone-50 border-2 border-black rounded-3xl p-6 mb-12 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
                     <p className="text-xs font-black uppercase tracking-widest text-black mb-1 flex items-center justify-center gap-2">
-                        ¿Cuál es tu predicción?
+                        <T k="cual_es_tu_prediccion">¿Cuál es tu predicción?</T>
                     </p>
                     <p className="text-[11px] text-stone-500 mb-4">
-                        Vota por tu intuición antes de la revelación:
+                        <T k="vota_por_tu_intuicion_antes_de_la_revelaci">Vota por tu intuición antes de la revelación:</T>
                     </p>
 
                     <div className="grid grid-cols-2 gap-3 mb-4">
@@ -174,7 +176,7 @@ export default function RevealBwHero({ event, cfg, countdown, labels, heroImageU
                                     : 'bg-white text-black border-black hover:bg-stone-100 active:scale-95'
                             }`}
                         >
-                            <span>🤍</span> Team Niño
+                            <span>🤍</span> <T k="team_nino">Team Niño</T>
                         </button>
 
                         <button
@@ -186,7 +188,7 @@ export default function RevealBwHero({ event, cfg, countdown, labels, heroImageU
                                     : 'bg-white text-black border-black hover:bg-stone-100 active:scale-95'
                             }`}
                         >
-                            <span>🖤</span> Team Niña
+                            <span>🖤</span> <T k="team_nina">Team Niña</T>
                         </button>
                     </div>
 
@@ -205,8 +207,8 @@ export default function RevealBwHero({ event, cfg, countdown, labels, heroImageU
                             />
                         </div>
                         <div className="flex justify-between items-center text-[10px] font-bold text-stone-600 px-1">
-                            <span>Team Niño: {boyPercent}%</span>
-                            <span>Team Niña: {girlPercent}%</span>
+                            <span><T k="team_nino_2">Team Niño:</T> {boyPercent}%</span>
+                            <span><T k="team_nina_2">Team Niña:</T> {girlPercent}%</span>
                         </div>
                     </div>
                 </div>
@@ -219,7 +221,7 @@ export default function RevealBwHero({ event, cfg, countdown, labels, heroImageU
                     </div>
                     <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 border border-stone-200">
                         <Clock className="h-4 w-4 text-black" />
-                        <span>{format(eventDate, 'HH:mm', { locale: es })} hrs</span>
+                        <span>{format(eventDate, 'HH:mm', { locale: es })} <T k="hrs">hrs</T></span>
                     </div>
                     {event.venue_name && (
                         <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 border border-stone-200">
@@ -235,7 +237,7 @@ export default function RevealBwHero({ event, cfg, countdown, labels, heroImageU
                     className="px-8 py-4 bg-black hover:bg-stone-800 text-white rounded-2xl text-xs uppercase font-black tracking-[0.2em] shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
                 >
                     <Heart className="h-4 w-4 text-white fill-white" />
-                    Confirmar mi Asistencia
+                    <T k="confirmar_mi_asistencia">Confirmar mi Asistencia</T>
                 </button>
             </div>
         </section>

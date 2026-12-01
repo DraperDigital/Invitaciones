@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './BodegonNocturno.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Bodegón Nocturno — portada de lujo: columna de papel de algodón sobre una
@@ -34,6 +35,7 @@ function monogram(title: string) {
 }
 
 export default function BodegonNocturnoHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => {
         const t = setTimeout(() => setShown(true), 120);
@@ -52,7 +54,7 @@ export default function BodegonNocturnoHero({ event, cfg, countdown, labels, her
 
             <h1 className="bn-names">{title}</h1>
 
-            <p className="bn-kicker">{labels?.tagline || 'Nuestra boda'}</p>
+            <p className="bn-kicker">{labels?.tagline || t("nuestra_boda", "Nuestra boda")}</p>
             {validDate && (
                 <p className="bn-date">{format(eventDate!, "MMMM d 'de' yyyy", { locale: es })}</p>
             )}
@@ -72,13 +74,13 @@ export default function BodegonNocturnoHero({ event, cfg, countdown, labels, her
 
             {showCountdown && (
                 <div className="bn-count" aria-label="Cuenta regresiva">
-                    <p className="bn-script bn-count-title">Solo faltan</p>
+                    <p className="bn-script bn-count-title"><T k="solo_faltan">Solo faltan</T></p>
                     <div className="bn-count-grid">
                         {[
-                            { v: countdown.days, l: 'Días' },
-                            { v: countdown.hours, l: 'Horas' },
-                            { v: countdown.minutes, l: 'Minutos' },
-                            { v: countdown.seconds, l: 'Segundos' },
+                            { v: countdown.days, l: t("dias", "Días") },
+                            { v: countdown.hours, l: t("horas", "Horas") },
+                            { v: countdown.minutes, l: t("minutos", "Minutos") },
+                            { v: countdown.seconds, l: t("segundos", "Segundos") },
                         ].map((it, i) => (
                             <div key={it.l} className="bn-count-cell">
                                 <b>{pad(it.v)}</b>
@@ -91,7 +93,7 @@ export default function BodegonNocturnoHero({ event, cfg, countdown, labels, her
             )}
 
             <button type="button" className="bn-link" onClick={() => scrollToSection('rsvp')}>
-                Confirmar asistencia
+                <T k="confirmar_asistencia">Confirmar asistencia</T>
             </button>
         </section>
     );

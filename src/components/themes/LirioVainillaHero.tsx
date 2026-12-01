@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './LirioVainilla.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Lirio Vainilla — portada estilo "flat lay" (sobre con forro de lirios,
@@ -91,6 +92,7 @@ function Seal({ className }: { className?: string }) {
 }
 
 export default function LirioVainillaHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [opened, setOpened] = useState(false);
     useEffect(() => {
         const t = setTimeout(() => setOpened(true), 300);
@@ -133,7 +135,7 @@ export default function LirioVainillaHero({ event, cfg, countdown, labels, heroI
 
                 {/* Tarjeta en arco */}
                 <div className="lv-arch lv-paper">
-                    <p className="lv-kicker">{labels?.tagline || 'Nos casamos'}</p>
+                    <p className="lv-kicker">{labels?.tagline || t("nos_casamos", "Nos casamos")}</p>
                     <h1 className="lv-names">
                         {nameA}
                         {nameB && <><br /><span className="lv-amp">&amp;</span> {nameB}</>}
@@ -148,13 +150,13 @@ export default function LirioVainillaHero({ event, cfg, countdown, labels, heroI
 
                     {showCountdown && (
                         <div className="lv-count" aria-label="Cuenta regresiva">
-                            <p className="lv-count-label">Solo faltan</p>
+                            <p className="lv-count-label"><T k="solo_faltan">Solo faltan</T></p>
                             <div className="lv-count-grid">
                                 {[
-                                    { v: countdown.days, l: 'Días' },
-                                    { v: countdown.hours, l: 'Horas' },
-                                    { v: countdown.minutes, l: 'Min' },
-                                    { v: countdown.seconds, l: 'Seg' },
+                                    { v: countdown.days, l: t("dias", "Días") },
+                                    { v: countdown.hours, l: t("horas", "Horas") },
+                                    { v: countdown.minutes, l: t("min", "Min") },
+                                    { v: countdown.seconds, l: t("seg", "Seg") },
                                 ].map((it) => (
                                     <div key={it.l}><b>{pad(it.v)}</b><small>{it.l}</small></div>
                                 ))}
@@ -163,7 +165,7 @@ export default function LirioVainillaHero({ event, cfg, countdown, labels, heroI
                     )}
 
                     <button type="button" className="lv-btn" onClick={() => scrollToSection('rsvp')}>
-                        Confirmar asistencia
+                        <T k="confirmar_asistencia">Confirmar asistencia</T>
                     </button>
                 </div>
 
@@ -184,7 +186,7 @@ export default function LirioVainillaHero({ event, cfg, countdown, labels, heroI
                     </div>
                 )}
 
-                <p className="lv-scroll">Desliza<i /></p>
+                <p className="lv-scroll"><T k="desliza">Desliza</T><i /></p>
             </div>
         </section>
     );

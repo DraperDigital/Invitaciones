@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2, MapPin } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './Sirenita.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Sirenita — cumpleaños infantil de niña, fondo marino en acuarela pastel.
@@ -34,6 +35,7 @@ const STARS: [number, number, number, number, number][] = [
 ];
 
 export default function SirenitaHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => {
         const t = setTimeout(() => setShown(true), 120);
@@ -44,9 +46,9 @@ export default function SirenitaHero({ event, cfg, countdown, labels, heroImageU
     const validDate = !!eventDate && !isNaN(eventDate.getTime());
     const name: string = cfg?.child_name || cfg?.childName
         || (event?.title || '').replace(/^(cumpleaños|cumple|mi cumpleaños)\s*(de\s*)?/i, '').trim()
-        || 'Festejada';
+        || t("festejada", "Festejada");
     const age = cfg?.age || cfg?.turning_age;
-    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : 'Cumple';
+    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : t("cumple", "Cumple");
     const place = [event?.venue_name, event?.venue_address].filter(Boolean).join(' · ');
     const showCountdown = cfg?.showCountdown !== false && cfg?.show_countdown !== false && countdown
         && (countdown.days > 0 || countdown.hours > 0 || countdown.minutes > 0);
@@ -84,7 +86,7 @@ export default function SirenitaHero({ event, cfg, countdown, labels, heroImageU
                             </div>
                             <i aria-hidden="true" />
                             <div>
-                                <p className="sr-hand">Hora</p>
+                                <p className="sr-hand"><T k="hora">Hora</T></p>
                                 <p className="sr-hand sr-pink">{format(eventDate!, 'h:mm')}</p>
                                 <p className="sr-hand">{format(eventDate!, 'aaaa', { locale: es }).replace(/\s/g, '')}</p>
                             </div>
@@ -107,13 +109,13 @@ export default function SirenitaHero({ event, cfg, countdown, labels, heroImageU
 
                     {showCountdown && (
                         <div className="sr-count-wrap">
-                            <p className="sr-count-title">¡Ya casi nos vemos bajo el mar!</p>
+                            <p className="sr-count-title"><T k="ya_casi_nos_vemos_bajo_el_mar">¡Ya casi nos vemos bajo el mar!</T></p>
                             <div className="sr-count" aria-label="Cuenta regresiva">
                                 {[
-                                    { v: countdown.days, l: 'Días' },
-                                    { v: countdown.hours, l: 'Horas' },
-                                    { v: countdown.minutes, l: 'Min' },
-                                    { v: countdown.seconds, l: 'Seg' },
+                                    { v: countdown.days, l: t("dias", "Días") },
+                                    { v: countdown.hours, l: t("horas", "Horas") },
+                                    { v: countdown.minutes, l: t("min", "Min") },
+                                    { v: countdown.seconds, l: t("seg", "Seg") },
                                 ].map((it, k) => (
                                     <div key={it.l} style={{ animationDelay: `${k * 0.5}s` }}>
                                         <b>{it.l === 'Días' ? it.v : pad(it.v)}</b><small>{it.l}</small>
@@ -124,7 +126,7 @@ export default function SirenitaHero({ event, cfg, countdown, labels, heroImageU
                     )}
 
                     <button type="button" className="sr-btn" onClick={() => scrollToSection('rsvp')}>
-                        Confirmar asistencia
+                        <T k="confirmar_asistencia">Confirmar asistencia</T>
                     </button>
                 </div>
             </div>

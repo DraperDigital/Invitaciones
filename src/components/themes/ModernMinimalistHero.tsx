@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
+import { T, useT } from '../../lib/templateTexts';
 
 interface Props {
     event: any;
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function ModernMinimalistHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero: _onEditHero }: Props) {
+    const t = useT();
     const eventDate = new Date(event.date_time);
     
     const heroBg = cfg.heroBgColor || cfg.hero_bg_color || '#1c1917';
@@ -23,14 +25,14 @@ export default function ModernMinimalistHero({ event, cfg, countdown, labels, he
             {/* Transparent Sticky Navigation */}
             <header className="fixed top-0 left-0 w-full z-50 bg-black/10 backdrop-blur-md border-b border-white/10 hidden md:block">
                 <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-center gap-10">
-                    <button onClick={() => scrollToSection('hero')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors">Inicio</button>
+                    <button onClick={() => scrollToSection('hero')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors"><T k="inicio">Inicio</T></button>
                     {(cfg.gallery_images?.length > 0 || cfg.photoGallery?.images?.length > 0) && (
-                        <button onClick={() => scrollToSection('gallery')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors">Fotos</button>
+                        <button onClick={() => scrollToSection('gallery')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors"><T k="fotos">Fotos</T></button>
                     )}
-                    <button onClick={() => scrollToSection('rsvp')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors">RSVP</button>
-                    <button onClick={() => scrollToSection('location')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors">Ubicaciones</button>
+                    <button onClick={() => scrollToSection('rsvp')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors"><T k="rsvp">RSVP</T></button>
+                    <button onClick={() => scrollToSection('location')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors"><T k="ubicaciones">Ubicaciones</T></button>
                     {(cfg.hotels?.length > 0 || cfg.accommodations?.hotels?.length > 0) && (
-                        <button onClick={() => scrollToSection('hotels')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors">Hoteles</button>
+                        <button onClick={() => scrollToSection('hotels')} className="text-[10px] uppercase tracking-[0.3em] font-bold text-white/80 hover:text-white transition-colors"><T k="hoteles">Hoteles</T></button>
                     )}
                 </div>
             </header>
@@ -72,10 +74,10 @@ export default function ModernMinimalistHero({ event, cfg, countdown, labels, he
                     {(cfg.showCountdown !== false) && (
                         <div className="theme-modern-countdown flex justify-center items-center gap-2 sm:gap-6 md:gap-10 animate-in fade-in zoom-in duration-1000 delay-300 mb-6 sm:mb-10 md:mb-16 w-full px-2 max-w-full">
                             {[
-                                { label: 'Días', value: countdown.days },
-                                { label: 'Hrs', value: countdown.hours },
-                                { label: 'Min', value: countdown.minutes },
-                                { label: 'Seg', value: countdown.seconds },
+                                { label: t("dias", "Días"), value: countdown.days },
+                                { label: t("hrs", "Hrs"), value: countdown.hours },
+                                { label: t("min", "Min"), value: countdown.minutes },
+                                { label: t("seg", "Seg"), value: countdown.seconds },
                             ].map((item) => (
                                 <div key={item.label} className="flex flex-col items-center">
                                     <div className="theme-modern-countdown-box backdrop-blur-md bg-black/30 border border-white/20 p-2 sm:p-5 rounded-xl sm:rounded-3xl shadow-xl hover:bg-black/40 transition-colors w-[4rem] h-[4.2rem] sm:w-24 sm:h-28 md:w-28 md:h-28 flex flex-col items-center justify-center">
@@ -89,19 +91,19 @@ export default function ModernMinimalistHero({ event, cfg, countdown, labels, he
 
                     <div className="theme-modern-details flex flex-row items-center justify-center gap-3 sm:gap-8 md:gap-20 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-500 w-full px-2 max-w-3xl mx-auto">
                         <div className="text-center flex-1">
-                            <p className="text-[8px] sm:text-[10px] uppercase tracking-[0.25em] font-bold text-white/90 mb-0.5 sm:mb-2">Cuándo</p>
+                            <p className="text-[8px] sm:text-[10px] uppercase tracking-[0.25em] font-bold text-white/90 mb-0.5 sm:mb-2"><T k="cuando">Cuándo</T></p>
                             <p className="text-xs sm:text-xl font-serif text-white">{format(eventDate, "d 'de' MMMM", { locale: es })}</p>
                             <p className="text-[10px] sm:text-sm text-white/50">{format(eventDate, "yyyy", { locale: es })}</p>
                         </div>
                         <div className="w-px h-8 sm:h-16 bg-white/20 theme-modern-divider shrink-0" />
                         <div className="text-center flex-1">
-                            <p className="text-[8px] sm:text-[10px] uppercase tracking-[0.25em] font-bold text-white/90 mb-0.5 sm:mb-2">Hora</p>
-                            <p className="text-xs sm:text-xl font-serif text-white">{format(eventDate, 'HH:mm', { locale: es })} hrs</p>
-                            <p className="text-[10px] sm:text-sm text-white/50 uppercase tracking-widest">Puntual</p>
+                            <p className="text-[8px] sm:text-[10px] uppercase tracking-[0.25em] font-bold text-white/90 mb-0.5 sm:mb-2"><T k="hora">Hora</T></p>
+                            <p className="text-xs sm:text-xl font-serif text-white">{format(eventDate, 'HH:mm', { locale: es })} <T k="hrs">hrs</T></p>
+                            <p className="text-[10px] sm:text-sm text-white/50 uppercase tracking-widest"><T k="puntual">Puntual</T></p>
                         </div>
                         <div className="w-px h-8 sm:h-16 bg-white/20 theme-modern-divider shrink-0" />
                         <div className="text-center flex-1 max-w-[130px] sm:max-w-xs">
-                            <p className="text-[8px] sm:text-[10px] uppercase tracking-[0.25em] font-bold text-white/90 mb-0.5 sm:mb-2">Dónde</p>
+                            <p className="text-[8px] sm:text-[10px] uppercase tracking-[0.25em] font-bold text-white/90 mb-0.5 sm:mb-2"><T k="donde">Dónde</T></p>
                             <p className="text-xs sm:text-xl font-serif text-white truncate">{event.venue_name}</p>
                             <p className="text-[10px] sm:text-sm text-white/60 truncate">{event.venue_address}</p>
                         </div>

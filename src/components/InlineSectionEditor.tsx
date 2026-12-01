@@ -7,6 +7,8 @@ import type { SectionId } from '../lib/sectionRegistry';
 import { getDefaultClosingMessage } from '../lib/sectionRegistry';
 import { getHeroImageStyle } from '../lib/heroImagePosition';
 import { getHeroPhotoSlot, getHeroSaveFields } from '../lib/heroPhotoSlots';
+import TemplateContentEditor from './TemplateContentEditor';
+import { TEMPLATE_FIELDS } from '../lib/templateFields';
 
 type Props = {
     sectionId: SectionId;
@@ -28,6 +30,9 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
     const toast = useToast();
     const [isSaving, setIsSaving] = useState(false);
     const cfg = event.theme_config || {};
+    const tplTheme: string = cfg.theme || 'classic';
+    const [tplValues, setTplValues] = useState<Record<string, any>>(() => Object.fromEntries((TEMPLATE_FIELDS[tplTheme] || []).map((f) => [f.key, cfg[f.key] ?? (f.type === 'colors' || f.type === 'faq' ? [] : '')])));
+    const [tplTexts, setTplTexts] = useState<Record<string, string>>(() => ({ ...((cfg.texts && cfg.texts[tplTheme]) || {}) }));
     const heroSlot = getHeroPhotoSlot(cfg.theme);
     const isCollageTheme = cfg.theme === 'collage';
     
@@ -104,6 +109,8 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
     const [misaTime, setMisaTime] = useState(cfg.misa_time || '');
     const [misaAddress, setMisaAddress] = useState(cfg.misa_address || '');
     const [misaMapsLink, setMisaMapsLink] = useState(cfg.misa_maps_link || '');
+    const [ceremonyIcon, setCeremonyIcon] = useState(cfg.ceremony_icon || cfg.misa_icon || '');
+    const [receptionIcon, setReceptionIcon] = useState(cfg.reception_icon || cfg.venue_icon || '');
 
     // ── Dress Code ──
     const [dressCode, setDressCode] = useState(event.dress_code || '');
@@ -162,6 +169,9 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
     const [groomMother, setGroomMother] = useState(cfg.parents?.groom?.mother || '');
     const [chambelanesList, setChambelanesList] = useState<string[]>(Array.isArray(cfg.chambelanes) ? cfg.chambelanes : []);
     const [damasList, setDamasList] = useState<string[]>(Array.isArray(cfg.damas) ? cfg.damas : []);
+    const [padrinosList, setPadrinosList] = useState<{ role: string; names: string }[]>(
+        Array.isArray(cfg.padrinos) ? cfg.padrinos : (typeof cfg.padrinos === 'string' && cfg.padrinos.trim() ? [{ role: 'Padrinos de Honor', names: cfg.padrinos }] : [])
+    );
 
     // Keep state fresh if event changes
     useEffect(() => {
@@ -408,6 +418,10 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
                     heroThemeConfigPatch.banner_title = bannerTitle;
                 }
 
+                // Datos y textos propios de la plantilla
+                Object.assign(heroThemeConfigPatch, tplValues);
+                heroThemeConfigPatch.texts = { ...(cfg.texts || {}), [tplTheme]: tplTexts };
+
                 await onUpdateThemeConfig(heroThemeConfigPatch);
             } else if (sectionId === 'guest_welcome') {
                 await onUpdateThemeConfig({
@@ -434,7 +448,9 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
                     misa_name: misaName,
                     misa_time: misaTime,
                     misa_address: misaAddress,
-                    misa_maps_link: misaMapsLink
+                    misa_maps_link: misaMapsLink,
+                    ceremony_icon: ceremonyIcon,
+                    reception_icon: receptionIcon
                 });
             } else if (sectionId === 'dress_code') {
                 if (dressCode !== event.dress_code) await onUpdateEventColumn('dress_code', dressCode);
@@ -494,7 +510,8 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
                 await onUpdateThemeConfig({
                     parents: updatedParents,
                     chambelanes: chambelanesList.filter(s => s.trim().length > 0),
-                    damas: damasList.filter(s => s.trim().length > 0)
+                    damas: damasList.filter(s => s.trim().length > 0),
+                    padrinos: padrinosList.filter(p => (p.names || '').trim().length > 0)
                 });
             }
             onClose(sectionId);
@@ -1179,6 +1196,8 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
                                 </div>
                             </div>
                         )}
+
+                        <TemplateContentEditor theme={tplTheme} eventId={event.id} values={tplValues} onValues={setTplValues} texts={tplTexts} onTexts={setTplTexts} />
                     </div>
                 )}
                     {/* ── GUEST WELCOME (Bienvenida & Cita) ── */}
@@ -1285,6 +1304,33 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
                     {/* ── LOCATION ── */}
                     {sectionId === 'location' && (
                         <div className="space-y-8">
+                            {/* Íconos de las tarjetas */}
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="space-y-1">
+                                    <label className="text-[10px] uppercase font-black tracking-widest text-stone-500">Ícono de la ceremonia</label>
+                                    <select value={ceremonyIcon} onChange={e => setCeremonyIcon(e.target.value)} className="w-full bg-white px-2.5 py-2 rounded-lg text-xs border border-stone-200 text-stone-800">
+                                        <option value="">Automático</option>
+                                        <option value="church">Iglesia</option>
+                                        <option value="heart">Corazón</option>
+                                        <option value="graduation">Graduación</option>
+                                        <option value="map">Ubicación</option>
+                                    </select>
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-[10px] uppercase font-black tracking-widest text-stone-500">Ícono de la recepción</label>
+                                    <select value={receptionIcon} onChange={e => setReceptionIcon(e.target.value)} className="w-full bg-white px-2.5 py-2 rounded-lg text-xs border border-stone-200 text-stone-800">
+                                        <option value="">Automático</option>
+                                        <option value="party">Fiesta</option>
+                                        <option value="utensils">Cena</option>
+                                        <option value="wine">Copas</option>
+                                        <option value="cake">Pastel</option>
+                                        <option value="music">Música</option>
+                                        <option value="heart">Corazón</option>
+                                        <option value="tree">Navidad</option>
+                                        <option value="map">Ubicación</option>
+                                    </select>
+                                </div>
+                            </div>
                             {/* Ceremonia */}
                             <div className="space-y-4">
                                 <h4 className="text-sm font-display font-extrabold text-[#222B38] border-b border-stone-100 pb-2">Datos de la Ceremonia (Misa / Civil)</h4>
@@ -1988,6 +2034,21 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
                                         className="w-full bg-white px-3 py-2 rounded-lg text-xs border border-stone-200 text-stone-800"
                                     />
                                 </div>
+                            </div>
+
+                            {/* Padrinos */}
+                            <div className="space-y-3 pt-2 border-t border-stone-100">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-[10px] uppercase font-black tracking-widest text-stone-500">Padrinos ({padrinosList.length})</label>
+                                    <button type="button" onClick={() => setPadrinosList([...padrinosList, { role: '', names: '' }])} className="flex items-center gap-1 text-[11px] font-bold text-[#DF3B94]"><Plus className="h-3.5 w-3.5" />Agregar</button>
+                                </div>
+                                {padrinosList.map((p, i) => (
+                                    <div key={i} className="flex gap-2">
+                                        <input value={p.role} onChange={e => { const a = [...padrinosList]; a[i] = { ...a[i], role: e.target.value }; setPadrinosList(a); }} placeholder="Ej. Padrinos de anillos" className="w-2/5 bg-white px-3 py-2 rounded-lg text-xs border border-stone-200 text-stone-800" />
+                                        <input value={p.names} onChange={e => { const a = [...padrinosList]; a[i] = { ...a[i], names: e.target.value }; setPadrinosList(a); }} placeholder="Nombres" className="flex-1 bg-white px-3 py-2 rounded-lg text-xs border border-stone-200 text-stone-800" />
+                                        <button type="button" onClick={() => setPadrinosList(padrinosList.filter((_, j) => j !== i))} className="text-stone-400 hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
+                                    </div>
+                                ))}
                             </div>
 
                             {/* Chambelanes */}

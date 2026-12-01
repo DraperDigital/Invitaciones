@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import './ConciergeVideo.css';
+import { T } from '../../lib/templateTexts';
 
 /**
  * Portada en video (exclusiva del plan Concierge).
@@ -103,7 +104,7 @@ export default function VideoCoverHero({ event, cfg, countdown, labels, heroImag
                         </div>
                     )}
                     <button type="button" className="cv-hero-scroll" onClick={() => scrollToSection('message')}>
-                        Desliza<i aria-hidden="true" />
+                        <T k="desliza">Desliza</T><i aria-hidden="true" />
                     </button>
                 </div>
             </div>

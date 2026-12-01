@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import './NavidadLayered.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Portadas navideñas por capas (con parallax): Pueblo de Papel, Bordado de Lujo,
@@ -289,6 +290,7 @@ export const NAVIDAD_LAYERED: Record<string, NavConfig> = {
 };
 
 export default function NavidadLayeredHero({ theme, event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const conf = NAVIDAD_LAYERED[theme];
     const [shown, setShown] = useState(false);
     useEffect(() => { const t = setTimeout(() => setShown(true), 120); return () => clearTimeout(t); }, []);
@@ -296,7 +298,7 @@ export default function NavidadLayeredHero({ theme, event, cfg, countdown, label
 
     const date = event?.date_time ? new Date(event.date_time) : null;
     const valid = !!date && !isNaN(date.getTime());
-    const title: string = event?.title || 'Posada Navideña';
+    const title: string = event?.title || t("posada_navidena", "Posada Navideña");
     const words = title.trim().split(/\s+/);
     const byFirst = conf.split === 'first' && words.length > 1;
     const first = words.length > 1 ? (byFirst ? words[0] : words.slice(0, -1).join(' ')) : title;
@@ -320,7 +322,7 @@ export default function NavidadLayeredHero({ theme, event, cfg, countdown, label
                     ))}
                     {kicker && <p className="nv-kicker">{kicker}</p>}
                     {conf.year && <p className="nv-year">{conf.year === 'bye' ? newYear - 1 : newYear}</p>}
-                    <p className="nv-script">{conf.script}</p>
+                    <p className="nv-script">{t('frase_portada', conf.script)}</p>
                     <h1 className="nv-title">
                         <span>{first}</span>
                         {last && <span>{last}</span>}
@@ -330,7 +332,7 @@ export default function NavidadLayeredHero({ theme, event, cfg, countdown, label
                         <div className="nv-date">
                             <div><small>{format(date!, 'EEEE', { locale: es })}</small><b>{format(date!, 'd')}</b><small>{format(date!, 'MMMM', { locale: es })}</small></div>
                             <i aria-hidden="true" />
-                            <div><small>A las</small><b>{format(date!, 'h:mm')}</b><small>{format(date!, 'a')}</small></div>
+                            <div><small><T k="a_las">A las</T></small><b>{format(date!, 'h:mm')}</b><small>{format(date!, 'a')}</small></div>
                         </div>
                     )}
                     {venue && <p className="nv-venue">{venue}</p>}
@@ -346,18 +348,18 @@ export default function NavidadLayeredHero({ theme, event, cfg, countdown, label
                     )}
                     {showCountdown && (
                         <div className="nv-count" aria-label="Cuenta regresiva">
-                            <p>{conf.countTitle}</p>
+                            <p>{t('titulo_cuenta_regresiva', conf.countTitle)}</p>
                             <div>
                                 {[
-                                    { v: countdown.days, l: 'Días' },
-                                    { v: countdown.hours, l: 'Horas' },
-                                    { v: countdown.minutes, l: 'Min' },
-                                    { v: countdown.seconds, l: 'Seg' },
+                                    { v: countdown.days, l: t("dias", "Días") },
+                                    { v: countdown.hours, l: t("horas", "Horas") },
+                                    { v: countdown.minutes, l: t("min", "Min") },
+                                    { v: countdown.seconds, l: t("seg", "Seg") },
                                 ].map((it) => <span key={it.l}><b>{pad(it.v)}</b><small>{it.l}</small></span>)}
                             </div>
                         </div>
                     )}
-                    <button type="button" className="nv-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    <button type="button" className="nv-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
             </div>
         </section>

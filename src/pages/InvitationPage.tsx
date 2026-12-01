@@ -43,6 +43,7 @@ import DulceEsperaHero from '../components/themes/DulceEsperaHero';
 import HaciendaHero, { STORY_THEMES, storyAsset } from '../components/themes/HaciendaHero';
 import OlivoHero from '../components/themes/OlivoHero';
 import MemoriasHero from '../components/themes/MemoriasHero';
+import { TemplateTextsProvider, T, useT } from '../lib/templateTexts';
 import MonogramaHero from '../components/themes/MonogramaHero';
 import NavidadLayeredHero from '../components/themes/NavidadLayeredHero';
 import WeddingLayeredHero from '../components/themes/WeddingLayeredHero';
@@ -125,6 +126,7 @@ function isDarkColor(hexColor?: string): boolean {
 }
 
 export default function InvitationPage() {
+    const t = useT();
     const { slug } = useParams<{ slug: string }>();
     const [searchParams] = useSearchParams();
 
@@ -3727,20 +3729,20 @@ export default function InvitationPage() {
                 <h2 className="text-2xl sm:text-4xl md:text-5xl font-serif font-light text-[var(--text-primary)] mb-6 sm:mb-8 leading-tight whitespace-pre-line break-words max-w-full">
                     {guest ? (
                         <>
-                            ¡Hola, <span className="text-accent">{guest.name.split(' ')[0]}</span>!
+                            <T k="hola">¡Hola,</T> <span className="text-accent">{guest.name.split(' ')[0]}</span>!
                         </>
                     ) : (
-                        cfg.welcome_title || cfg.welcomeTitle || "¡Bienvenidos!"
+                        cfg.welcome_title || cfg.welcomeTitle || t("bienvenidos", "¡Bienvenidos!")
                     )}
                 </h2>
                 
                 <p className="text-xl font-serif italic text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto whitespace-pre-line">
                     {cfg.welcome_quote || cfg.welcomeQuote || cfg.quote || (
                         event.event_type === 'wedding' 
-                            ? '"El amor no consiste en mirarse el uno al otro, sino en mirar juntos en la misma dirección"'
+                            ? t("el_amor_no_consiste_en_mirarse_el_uno_al_o", "\"El amor no consiste en mirarse el uno al otro, sino en mirar juntos en la misma dirección\"")
                             : event.event_type === 'xv'
-                            ? '"El momento más especial de mi vida, y quiero compartirlo contigo"'
-                            : '"Un momento especial que quiero compartir contigo"'
+                            ? t("el_momento_mas_especial_de_mi_vida_y_quier", "\"El momento más especial de mi vida, y quiero compartirlo contigo\"")
+                            : t("un_momento_especial_que_quiero_compartir_c", "\"Un momento especial que quiero compartir contigo\"")
                     )}
                 </p>
             </div>
@@ -3830,8 +3832,8 @@ export default function InvitationPage() {
         <section id="location" key="location" className="py-24 bg-[var(--section-bg)]">
             <div className="max-w-6xl mx-auto px-6">
                 <div className="text-center mb-16">
-                    <h3 className="text-4xl sm:text-5xl font-serif font-light text-[var(--text-primary)] mb-4">Ubicación</h3>
-                    <p className="text-[var(--text-secondary)]">Gracias por estar con nosotros, aquí las ubicaciones del evento</p>
+                    <h3 className="text-4xl sm:text-5xl font-serif font-light text-[var(--text-primary)] mb-4"><T k="ubicacion">Ubicación</T></h3>
+                    <p className="text-[var(--text-secondary)]"><T k="gracias_por_estar_con_nosotros_aqui_las_ub">Gracias por estar con nosotros, aquí las ubicaciones del evento</T></p>
                 </div>
 
                 <div className="invitation-locations-wrapper flex flex-col md:flex-row justify-center items-stretch gap-8 max-w-5xl mx-auto">
@@ -3846,7 +3848,7 @@ export default function InvitationPage() {
                             <div className="space-y-3 text-[var(--text-secondary)] w-full">
                                 <p className="flex items-center justify-center gap-3 text-lg">
                                     <Clock className="h-5 w-5 text-accent flex-shrink-0" />
-                                    <span className="font-sans">{cfg.misa_time || "Por confirmar"} hrs</span>
+                                    <span className="font-sans">{cfg.misa_time || t("por_confirmar", "Por confirmar")} <T k="hrs">hrs</T></span>
                                 </p>
                                 <div className="flex flex-col items-center gap-1">
                                     <p className="font-serif text-lg text-[var(--text-primary)]">{cfg.misa_name}</p>
@@ -3861,7 +3863,7 @@ export default function InvitationPage() {
                                     className="mt-auto pt-4 inline-flex items-center justify-center min-h-[44px] px-8 py-3 rounded-full text-[var(--button-contrast)] font-sans font-medium text-[11px] uppercase tracking-[0.2em] hover:opacity-90 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 no-underline" 
                                     style={{ background: buttonColor, color: buttonContrast }}
                                 >
-                                    ¿Cómo llegar?
+                                    <T k="como_llegar">¿Cómo llegar?</T>
                                 </a>
                             )}
                         </div>
@@ -3894,7 +3896,7 @@ export default function InvitationPage() {
                                 className="mt-auto pt-4 inline-flex items-center justify-center min-h-[44px] px-8 py-3 rounded-full text-[var(--button-contrast)] font-sans font-medium text-[11px] uppercase tracking-[0.2em] hover:opacity-90 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 no-underline" 
                                 style={{ background: buttonColor, color: buttonContrast }}
                             >
-                                ¿Cómo llegar?
+                                <T k="como_llegar">¿Cómo llegar?</T>
                             </a>
                         )}
                     </div>
@@ -3915,7 +3917,7 @@ export default function InvitationPage() {
                             />
                         </div>
                         <p className="text-center text-sm text-[var(--text-secondary)] mt-4">
-                            Toca el mapa para ver la ubicación en Google Maps
+                            <T k="toca_el_mapa_para_ver_la_ubicacion_en_goog">Toca el mapa para ver la ubicación en Google Maps</T>
                         </p>
                     </div>
                 )}
@@ -3928,9 +3930,9 @@ export default function InvitationPage() {
         <section id="dress_code" key="dress_code" className="py-20 bg-[var(--section-bg-alt)]">
             <div className="max-w-3xl mx-auto px-6 text-center">
                 {STORY_THEMES.includes(cfg.theme) ? <img src={storyAsset(cfg.theme, 'vestimenta')} alt="" className="ha-dress-img" /> : <Shirt className="h-10 w-10 mx-auto mb-8 text-accent/70" strokeWidth={1.5} />}
-                <h3 className="text-4xl font-serif font-light text-[var(--text-primary)] mb-6">Código de Vestimenta</h3>
+                <h3 className="text-4xl font-serif font-light text-[var(--text-primary)] mb-6"><T k="codigo_de_vestimenta">Código de Vestimenta</T></h3>
                 <div className="bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl rounded-3xl p-8 sm:p-12 inline-block max-w-lg w-full">
-                    <p className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)]">{event.dress_code || 'Formal'}</p>
+                    <p className="text-2xl sm:text-3xl font-serif text-[var(--text-primary)]">{event.dress_code || t("formal", "Formal")}</p>
                     {STORY_THEMES.includes(cfg.theme) && <img src={storyAsset(cfg.theme, 'paleta')} alt="Paleta sugerida" className="ha-paleta" />}
                     {(cfg.dress_code_notes || cfg.dressCodeNotes) && (
                         <p className="text-sm text-[var(--text-secondary)] mt-4 leading-relaxed whitespace-pre-line">
@@ -3953,8 +3955,8 @@ export default function InvitationPage() {
             <section id="itinerary" key="itinerary" className="py-24 bg-[var(--section-bg-alt)]" style={invertedPanelStyle}>
                 <div className="max-w-4xl mx-auto px-6">
                     <div className="text-center mb-16">
-                        <h3 className="text-4xl sm:text-5xl font-serif font-light text-[var(--text-primary)] mb-4">Itinerario</h3>
-                        <p className="text-[var(--text-secondary)]">Programa del día</p>
+                        <h3 className="text-4xl sm:text-5xl font-serif font-light text-[var(--text-primary)] mb-4"><T k="itinerario">Itinerario</T></h3>
+                        <p className="text-[var(--text-secondary)]"><T k="programa_del_dia">Programa del día</T></p>
                     </div>
 
                     <div className="invitation-itinerary-wrapper relative max-w-2xl mx-auto py-8">
@@ -4085,7 +4087,7 @@ export default function InvitationPage() {
             <div className="max-w-5xl mx-auto px-6">
                 {STORY_THEMES.includes(cfg.theme) && (
                     <div className="ha-buzon-wrap">
-                        <h3 className="text-4xl font-serif">Confirma tu asistencia</h3>
+                        <h3 className="text-4xl font-serif"><T k="confirma_tu_asistencia">Confirma tu asistencia</T></h3>
                         <img 
                             src={storyAsset(cfg.theme, buzonAnim ? 'buzon-abierto' : 'buzon-cerrado')} 
                             alt={cfg.theme === 'rosas' ? "Jaula: toca para confirmar" : "Buzón: toca para confirmar"}
@@ -4110,14 +4112,14 @@ export default function InvitationPage() {
                                 } 
                             }} 
                         />
-                        <p className="ha-buzon-hint">{cfg.theme === 'rosas' ? 'Toca la jaula para responder' : 'Toca el buzón para responder'}</p>
+                        <p className="ha-buzon-hint">{cfg.theme === 'rosas' ? t("toca_la_jaula_para_responder", "Toca la jaula para responder") : t("toca_el_buzon_para_responder", "Toca el buzón para responder")}</p>
                         <button
                             type="button"
                             onClick={() => setShowRsvpModal(true)}
                             className="ha-btn-confirm mt-4 inline-flex items-center justify-center px-8 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest cursor-pointer shadow-md hover:scale-105 active:scale-95 transition-transform"
                             style={{ background: buttonColor, color: buttonContrast }}
                         >
-                            Confirmar Asistencia
+                            <T k="confirmar_asistencia">Confirmar Asistencia</T>
                         </button>
                     </div>
                 )}
@@ -4126,9 +4128,9 @@ export default function InvitationPage() {
                         {guest && (
                             <div className="mb-6 animate-in fade-in slide-in-from-top-4 duration-700">
                                 <span className="inline-block px-4 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-[10px] font-black uppercase tracking-widest mb-4">
-                                    Invitación Personalizada
+                                    <T k="invitacion_personalizada">Invitación Personalizada</T>
                                 </span>
-                                <h2 className="text-4xl sm:text-5xl font-serif text-[#1B2E1D]">¡Hola, {guest.name}!</h2>
+                                <h2 className="text-4xl sm:text-5xl font-serif text-[#1B2E1D]"><T k="hola">¡Hola,</T> {guest.name}!</h2>
                             </div>
                         )}
 
@@ -4153,12 +4155,12 @@ export default function InvitationPage() {
                                 <div>
                                     <h2 className="text-3xl font-serif text-[var(--text-primary)] mb-1">
                                         {rsvpIsPreview
-                                            ? 'Vista previa — no se guarda'
-                                            : (rsvpChoice === 'yes' ? '¡Confirmado!' : '¡Anotado!')}
+                                            ? t("vista_previa_no_se_guarda", "Vista previa — no se guarda")
+                                            : (rsvpChoice === 'yes' ? t("confirmado", "¡Confirmado!") : t("anotado", "¡Anotado!"))}
                                     </h2>
                                     <p className="text-[var(--text-secondary)] text-sm">
                                         {rsvpIsPreview
-                                            ? 'Esta es una simulación en modo vista previa. Tu respuesta no se registró en la base de datos.'
+                                            ? t("esta_es_una_simulacion_en_modo_vista_previ", "Esta es una simulación en modo vista previa. Tu respuesta no se registró en la base de datos.")
                                             : rsvpChoice === 'yes'
                                                 ? `Gracias ${guestName || 'por confirmar'}. Tu respuesta ha sido registrada.`
                                                 : `Lamentamos que no puedas acompañarnos, ${guestName || ''}. Se ha registrado tu respuesta.`}
@@ -4168,7 +4170,7 @@ export default function InvitationPage() {
                                 {!rsvpIsPreview && rsvpChoice === 'yes' && verifiedPassToken && (
                                     <div className="lg:hidden w-full flex flex-col items-center gap-6">
                                         <div ref={qrCardRef} className="bg-[var(--section-bg-alt)] border border-[var(--border-color)] rounded-2xl p-6 flex flex-col items-center gap-4 w-full max-w-xs">
-                                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)]">Tu pase de entrada</p>
+                                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)]"><T k="tu_pase_de_entrada">Tu pase de entrada</T></p>
                                             <div className="bg-[var(--section-bg)] p-3 rounded-xl shadow-sm">
                                                 <QRCodeCanvas
                                                     ref={qrCanvasRef}
@@ -4178,26 +4180,26 @@ export default function InvitationPage() {
                                                     includeMargin={false}
                                                 />
                                             </div>
-                                            <p className="text-[10px] text-[var(--text-secondary)] text-center">Muestra este código en la entrada del evento</p>
+                                            <p className="text-[10px] text-[var(--text-secondary)] text-center"><T k="muestra_este_codigo_en_la_entrada_del_even">Muestra este código en la entrada del evento</T></p>
                                             <button onClick={() => downloadQR(false)} className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors border border-[var(--card-border)] hover:border-stone-400 rounded-xl px-4 py-2">
-                                                <Download className="h-3.5 w-3.5" /> Descargar QR
+                                                <Download className="h-3.5 w-3.5" /> <T k="descargar_qr">Descargar QR</T>
                                             </button>
                                         </div>
 
                                         <div className="w-full max-w-xs space-y-2">
-                                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] mb-3 text-center">Agendar en mi calendario</p>
+                                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] mb-3 text-center"><T k="agendar_en_mi_calendario">Agendar en mi calendario</T></p>
                                             <a href={generateGoogleCalendarLink()} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-[var(--card-border)] hover:border-stone-400 hover:bg-[var(--section-bg-alt)] transition-all text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] cursor-pointer">
-                                                <Calendar className="h-3.5 w-3.5" /> Google Calendar
+                                                <Calendar className="h-3.5 w-3.5" /> <T k="google_calendar">Google Calendar</T>
                                             </a>
                                             <button type="button" onClick={handleDownloadICal} className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-[var(--card-border)] hover:border-stone-400 hover:bg-[var(--section-bg-alt)] transition-all text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] cursor-pointer">
-                                                <Calendar className="h-3.5 w-3.5" /> iCal / Apple / Outlook
+                                                <Calendar className="h-3.5 w-3.5" /> <T k="ical_apple_outlook">iCal / Apple / Outlook</T>
                                             </button>
                                         </div>
 
                                         {isConfirmaActive && (
                                             <div className="w-full max-w-xs p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-center space-y-2">
                                                 <p className="text-[11px] font-medium text-[var(--text-secondary)]">
-                                                    ¿Deseas tener tu pase a la mano y recibir recordatorios 48 hrs antes?
+                                                    <T k="deseas_tener_tu_pase_a_la_mano_y_recibir_r">¿Deseas tener tu pase a la mano y recibir recordatorios 48 hrs antes?</T>
                                                 </p>
                                                 <a
                                                     href={`https://wa.me/${cleanBusinessNumber}?text=${encodeURIComponent(`Hola! Ya confirmé mi asistencia a ${eventTitle} y autorizo recibir mi pase digital y recordatorios [ref:${guestRefToken}]`)}`}
@@ -4208,7 +4210,7 @@ export default function InvitationPage() {
                                                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
                                                     </svg>
-                                                    <span>Enviar pase a mi WhatsApp</span>
+                                                    <span><T k="enviar_pase_a_mi_whatsapp">Enviar pase a mi WhatsApp</T></span>
                                                 </a>
                                             </div>
                                         )}
@@ -4217,17 +4219,17 @@ export default function InvitationPage() {
 
                                 {(rsvpIsPreview || !guestToken) && (
                                     <button onClick={() => { setRsvpSuccess(false); setRsvpIsPreview(false); }} className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400 hover:text-[var(--text-secondary)] transition-colors pt-4 cursor-pointer">
-                                        {rsvpIsPreview ? 'PROBAR DE NUEVO' : 'MODIFICAR RESPUESTA'}
+                                        {rsvpIsPreview ? t("probar_de_nuevo", "PROBAR DE NUEVO") : t("modificar_respuesta", "MODIFICAR RESPUESTA")}
                                     </button>
                                 )}
                             </div>
                         ) : (
                             <div className="space-y-10">
                                 <div className="space-y-2">
-                                    <h3 className="text-3xl sm:text-4xl font-serif font-light text-[var(--text-primary)] mb-1">Confirma tu asistencia</h3>
+                                    <h3 className="text-3xl sm:text-4xl font-serif font-light text-[var(--text-primary)] mb-1"><T k="confirma_tu_asistencia">Confirma tu asistencia</T></h3>
                                     {event.rsvp_deadline && (
                                         <p className="text-sm text-[var(--text-secondary)] mb-4">
-                                            Por favor confirma tu asistencia antes del {format(new Date(event.rsvp_deadline), "dd 'de' MMMM 'de' yyyy", { locale: es })}
+                                            <T k="por_favor_confirma_tu_asistencia_antes_del">Por favor confirma tu asistencia antes del</T> {format(new Date(event.rsvp_deadline), "dd 'de' MMMM 'de' yyyy", { locale: es })}
                                         </p>
                                     )}
                                     {cfg.rsvp_notes && (
@@ -4247,7 +4249,7 @@ export default function InvitationPage() {
                                             </div>
                                             <div>
                                                 <h4 className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">Invitto Confirma</h4>
-                                                <p className="text-[11px] text-[var(--text-secondary)]">¿Prefieres confirmar por WhatsApp? Nuestro asistente te guía en segundos.</p>
+                                                <p className="text-[11px] text-[var(--text-secondary)]"><T k="prefieres_confirmar_por_whatsapp_nuestro_a">¿Prefieres confirmar por WhatsApp? Nuestro asistente te guía en segundos.</T></p>
                                             </div>
                                         </div>
                                         <a
@@ -4259,11 +4261,11 @@ export default function InvitationPage() {
                                             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                                 <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
                                             </svg>
-                                            Confirmar por WhatsApp
+                                            <T k="confirmar_por_whatsapp">Confirmar por WhatsApp</T>
                                         </a>
                                         <div className="relative flex py-3 items-center">
                                             <div className="flex-grow border-t border-[var(--border-color)] opacity-60"></div>
-                                            <span className="flex-shrink mx-3 text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-bold">o confirma en el formulario</span>
+                                            <span className="flex-shrink mx-3 text-[10px] text-[var(--text-secondary)] uppercase tracking-wider font-bold"><T k="o_confirma_en_el_formulario">o confirma en el formulario</T></span>
                                             <div className="flex-grow border-t border-[var(--border-color)] opacity-60"></div>
                                         </div>
                                     </div>
@@ -4271,7 +4273,7 @@ export default function InvitationPage() {
 
                                 <div className="space-y-8">
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-secondary)]">Nombre Completo</label>
+                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-secondary)]"><T k="nombre_completo">Nombre Completo</T></label>
                                         <input required type="text" value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder="Tu nombre" disabled={submitting} className="w-full bg-transparent border-b border-[var(--card-border)] py-3 focus:border-stone-400 outline-none transition-colors font-light text-xl text-[var(--text-primary)] placeholder:text-stone-500 placeholder:opacity-75" readOnly={!!guest && !!guestToken} />
                                     </div>
 
@@ -4288,7 +4290,7 @@ export default function InvitationPage() {
                                                     </span>
                                                     {isAccompanied && (
                                                         <div onClick={(e) => { e.preventDefault(); setShowPlusOnesModal(true); }} className="text-[10px] text-[var(--text-secondary)] uppercase tracking-widest font-medium hover:text-[#BD7474] transition-colors">
-                                                            {adultsCount} Adultos, {kidsCount} Niños • <span className="underline underline-offset-2">Editar</span>
+                                                            {adultsCount} <T k="adultos">Adultos,</T> {kidsCount} <T k="ninos">Niños •</T> <span className="underline underline-offset-2"><T k="editar">Editar</T></span>
                                                         </div>
                                                     )}
                                                 </div>
@@ -4309,16 +4311,16 @@ export default function InvitationPage() {
                                                     className="mt-0.5 h-4 w-4 rounded border-stone-300 text-[#25D366] focus:ring-[#25D366] cursor-pointer"
                                                 />
                                                 <span className="text-xs text-[var(--text-secondary)] leading-snug">
-                                                    Deseo recibir mi pase digital y recordatorios de la celebración por WhatsApp
+                                                    <T k="deseo_recibir_mi_pase_digital_y_recordator">Deseo recibir mi pase digital y recordatorios de la celebración por WhatsApp</T>
                                                 </span>
                                             </label>
                                         )}
 
                                         <button onClick={() => handleRsvp('yes')} disabled={submitting} className="w-full h-16 md:h-20 rounded-2xl text-[var(--button-contrast)] font-bold text-[10px] md:text-xs uppercase tracking-[0.35em] transition-all disabled:opacity-50 shadow-xl hover:shadow-2xl hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center subtle-shimmer cursor-pointer" style={{ background: buttonColor, color: buttonContrast }}>
-                                            {submitting ? 'PROCESANDO...' : 'SÍ, CONFIRMAR ASISTENCIA'}
+                                            {submitting ? t("procesando", "PROCESANDO...") : t("si_confirmar_asistencia", "SÍ, CONFIRMAR ASISTENCIA")}
                                         </button>
                                         <button onClick={() => setShowDeclineModal(true)} disabled={submitting} className="w-full h-12 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-bold text-[10px] uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer">
-                                            No podré asistir
+                                            <T k="no_podre_asistir">No podré asistir</T>
                                         </button>
                                     </div>
                                 </div>
@@ -4330,7 +4332,7 @@ export default function InvitationPage() {
                         {rsvpSuccess && !rsvpIsPreview && rsvpChoice === 'yes' && verifiedPassToken ? (
                             <div className="w-full flex flex-col items-center gap-8">
                                 <div ref={qrCardDesktopRef} className="bg-[var(--section-bg)] border border-[var(--border-color)] rounded-[2rem] p-8 flex flex-col items-center gap-4 w-full shadow-2xl">
-                                    <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-accent">Tu Pase de Entrada</p>
+                                    <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-accent"><T k="tu_pase_de_entrada_2">Tu Pase de Entrada</T></p>
                                     <div className="bg-[var(--section-bg-alt)] p-4 rounded-2xl shadow-inner border border-[var(--card-border)]">
                                         <QRCodeCanvas
                                             id={`qr-desktop-${verifiedPassToken}`}
@@ -4341,15 +4343,15 @@ export default function InvitationPage() {
                                         />
                                     </div>
                                     <button onClick={() => downloadQR(true)} className="mt-2 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors border border-[var(--card-border)] hover:border-stone-400 rounded-xl px-6 py-3 shadow-sm cursor-pointer">
-                                        <Download className="h-4 w-4" /> Guardar Código
+                                        <Download className="h-4 w-4" /> <T k="guardar_codigo">Guardar Código</T>
                                     </button>
                                     <div className="w-full max-w-xs space-y-2 pt-2">
-                                        <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] mb-2 text-center">Agendar en mi calendario</p>
+                                        <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] mb-2 text-center"><T k="agendar_en_mi_calendario">Agendar en mi calendario</T></p>
                                         <a href={generateGoogleCalendarLink()} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-[var(--card-border)] hover:border-stone-400 hover:bg-[var(--section-bg-alt)] transition-all text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] cursor-pointer">
-                                            <Calendar className="h-3.5 w-3.5" /> Google Calendar
+                                            <Calendar className="h-3.5 w-3.5" /> <T k="google_calendar">Google Calendar</T>
                                         </a>
                                         <button type="button" onClick={handleDownloadICal} className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-[var(--card-border)] hover:border-stone-400 hover:bg-[var(--section-bg-alt)] transition-all text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] cursor-pointer">
-                                            <Calendar className="h-3.5 w-3.5" /> iCal / Apple / Outlook
+                                            <Calendar className="h-3.5 w-3.5" /> <T k="ical_apple_outlook">iCal / Apple / Outlook</T>
                                         </button>
                                     </div>
                                     {isConfirmaActive && (
@@ -4362,7 +4364,7 @@ export default function InvitationPage() {
                                             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                                 <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
                                             </svg>
-                                            <span>Enviar pase a mi WhatsApp</span>
+                                            <span><T k="enviar_pase_a_mi_whatsapp">Enviar pase a mi WhatsApp</T></span>
                                         </a>
                                     )}
                                 </div>
@@ -4378,7 +4380,7 @@ export default function InvitationPage() {
                                 ) : (
                                     <>
                                         <Shield className="h-10 w-10 text-[var(--text-secondary)]" />
-                                        <h4 className="font-serif text-3xl text-[var(--text-primary)]">Pase de Acceso</h4>
+                                        <h4 className="font-serif text-3xl text-[var(--text-primary)]"><T k="pase_de_acceso">Pase de Acceso</T></h4>
                                     </>
                                 )}
                             </div>
@@ -4402,9 +4404,9 @@ export default function InvitationPage() {
                     >
                         <div className="text-center space-y-2">
                             <span className="text-3xl">💌</span>
-                            <h3 className="text-xl font-serif text-[var(--text-primary,#111827)]">Lamentamos que no puedas acompañarnos</h3>
+                            <h3 className="text-xl font-serif text-[var(--text-primary,#111827)]"><T k="lamentamos_que_no_puedas_acompanarnos">Lamentamos que no puedas acompañarnos</T></h3>
                             <p className="text-xs text-[var(--text-secondary,#6b7280)] leading-relaxed">
-                                ¿Deseas dejarle unas palabras o el motivo de tu ausencia a los festejados? (Opcional)
+                                <T k="deseas_dejarle_unas_palabras_o_el_motivo_d">¿Deseas dejarle unas palabras o el motivo de tu ausencia a los festejados? (Opcional)</T>
                             </p>
                         </div>
                         <textarea
@@ -4422,13 +4424,13 @@ export default function InvitationPage() {
                                 disabled={submitting}
                                 className="w-full py-3.5 px-4 bg-[#222B38] hover:bg-stone-900 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
                             >
-                                {declineReason.trim() ? 'Enviar motivo y registrar ausencia' : 'Confirmar que no podré asistir'}
+                                {declineReason.trim() ? t("enviar_motivo_y_registrar_ausencia", "Enviar motivo y registrar ausencia") : t("confirmar_que_no_podre_asistir", "Confirmar que no podré asistir")}
                             </button>
                             <button
                                 onClick={() => setShowDeclineModal(false)}
                                 className="w-full py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary,#6b7280)] hover:text-[var(--text-primary,#111827)] transition-colors cursor-pointer"
                             >
-                                Regresar
+                                <T k="regresar">Regresar</T>
                             </button>
                         </div>
                     </div>
@@ -4461,9 +4463,9 @@ export default function InvitationPage() {
                         {guest && (
                             <div className="mb-6 animate-in fade-in slide-in-from-top-4 duration-700 pr-8">
                                 <span className="inline-block px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-[10px] font-black uppercase tracking-widest mb-2">
-                                    Invitación Personalizada
+                                    <T k="invitacion_personalizada">Invitación Personalizada</T>
                                 </span>
-                                <h2 className="text-2xl sm:text-3xl font-serif text-[#1B2E1D]">¡Hola, {guest.name}!</h2>
+                                <h2 className="text-2xl sm:text-3xl font-serif text-[#1B2E1D]"><T k="hola">¡Hola,</T> {guest.name}!</h2>
                             </div>
                         )}
 
@@ -4488,12 +4490,12 @@ export default function InvitationPage() {
                                 <div>
                                     <h2 className="text-3xl font-serif text-[var(--text-primary)] mb-1">
                                         {rsvpIsPreview
-                                            ? 'Vista previa — no se guarda'
-                                            : (rsvpChoice === 'yes' ? '¡Confirmado!' : '¡Anotado!')}
+                                            ? t("vista_previa_no_se_guarda", "Vista previa — no se guarda")
+                                            : (rsvpChoice === 'yes' ? t("confirmado", "¡Confirmado!") : t("anotado", "¡Anotado!"))}
                                     </h2>
                                     <p className="text-[var(--text-secondary)] text-sm">
                                         {rsvpIsPreview
-                                            ? 'Esta es una simulación en modo vista previa. Tu respuesta no se registró en la base de datos.'
+                                            ? t("esta_es_una_simulacion_en_modo_vista_previ", "Esta es una simulación en modo vista previa. Tu respuesta no se registró en la base de datos.")
                                             : rsvpChoice === 'yes'
                                                 ? `Gracias ${guestName || 'por confirmar'}. Tu respuesta ha sido registrada.`
                                                 : `Lamentamos que no puedas acompañarnos, ${guestName || ''}. Se ha registrado tu respuesta.`}
@@ -4503,7 +4505,7 @@ export default function InvitationPage() {
                                 {!rsvpIsPreview && rsvpChoice === 'yes' && verifiedPassToken && (
                                     <div className="w-full flex flex-col items-center gap-6">
                                         <div ref={qrCardModalRef} className="bg-[var(--section-bg-alt)] border border-[var(--border-color)] rounded-2xl p-6 flex flex-col items-center gap-4 w-full max-w-xs shadow-md">
-                                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)]">Tu pase de entrada</p>
+                                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)]"><T k="tu_pase_de_entrada">Tu pase de entrada</T></p>
                                             <div className="bg-white p-3 rounded-xl shadow-sm border border-stone-100">
                                                 <QRCodeCanvas
                                                     value={`${window.location.origin}/i/${resolvedEventSlug}?t=${verifiedPassToken}`}
@@ -4512,26 +4514,26 @@ export default function InvitationPage() {
                                                     includeMargin={false}
                                                 />
                                             </div>
-                                            <p className="text-[10px] text-[var(--text-secondary)] text-center">Muestra este código en la entrada del evento</p>
+                                            <p className="text-[10px] text-[var(--text-secondary)] text-center"><T k="muestra_este_codigo_en_la_entrada_del_even">Muestra este código en la entrada del evento</T></p>
                                             <button onClick={() => downloadQR(false, true)} className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors border border-[var(--card-border)] hover:border-stone-400 rounded-xl px-4 py-2 cursor-pointer">
-                                                <Download className="h-3.5 w-3.5" /> Descargar QR
+                                                <Download className="h-3.5 w-3.5" /> <T k="descargar_qr">Descargar QR</T>
                                             </button>
                                         </div>
 
                                         <div className="w-full max-w-xs space-y-2">
-                                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] mb-3 text-center">Agendar en mi calendario</p>
+                                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] mb-3 text-center"><T k="agendar_en_mi_calendario">Agendar en mi calendario</T></p>
                                             <a href={generateGoogleCalendarLink()} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-[var(--card-border)] hover:border-stone-400 hover:bg-[var(--section-bg-alt)] transition-all text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] cursor-pointer">
-                                                <Calendar className="h-3.5 w-3.5" /> Google Calendar
+                                                <Calendar className="h-3.5 w-3.5" /> <T k="google_calendar">Google Calendar</T>
                                             </a>
                                             <button type="button" onClick={handleDownloadICal} className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-[var(--card-border)] hover:border-stone-400 hover:bg-[var(--section-bg-alt)] transition-all text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)] cursor-pointer">
-                                                <Calendar className="h-3.5 w-3.5" /> iCal / Apple / Outlook
+                                                <Calendar className="h-3.5 w-3.5" /> <T k="ical_apple_outlook">iCal / Apple / Outlook</T>
                                             </button>
                                         </div>
 
                                         {isConfirmaActive && (
                                             <div className="w-full max-w-xs p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-center space-y-2">
                                                 <p className="text-[11px] font-medium text-[var(--text-secondary)]">
-                                                    ¿Deseas tener tu pase a la mano y recibir recordatorios 48 hrs antes?
+                                                    <T k="deseas_tener_tu_pase_a_la_mano_y_recibir_r">¿Deseas tener tu pase a la mano y recibir recordatorios 48 hrs antes?</T>
                                                 </p>
                                                 <a
                                                     href={`https://wa.me/${cleanBusinessNumber}?text=${encodeURIComponent(`Hola! Ya confirmé mi asistencia a ${eventTitle} y autorizo recibir mi pase digital y recordatorios [ref:${guestRefToken}]`)}`}
@@ -4542,7 +4544,7 @@ export default function InvitationPage() {
                                                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                                         <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
                                                     </svg>
-                                                    <span>Enviar pase a mi WhatsApp</span>
+                                                    <span><T k="enviar_pase_a_mi_whatsapp">Enviar pase a mi WhatsApp</T></span>
                                                 </a>
                                             </div>
                                         )}
@@ -4551,17 +4553,17 @@ export default function InvitationPage() {
 
                                 {(rsvpIsPreview || !guestToken) && (
                                     <button onClick={() => { setRsvpSuccess(false); setRsvpIsPreview(false); }} className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400 hover:text-[var(--text-secondary)] transition-colors pt-2 cursor-pointer">
-                                        {rsvpIsPreview ? 'PROBAR DE NUEVO' : 'MODIFICAR RESPUESTA'}
+                                        {rsvpIsPreview ? t("probar_de_nuevo", "PROBAR DE NUEVO") : t("modificar_respuesta", "MODIFICAR RESPUESTA")}
                                     </button>
                                 )}
                             </div>
                         ) : (
                             <div className="space-y-6 pt-2">
                                 <div className="space-y-2">
-                                    <h3 className="text-2xl sm:text-3xl font-serif font-light text-[var(--text-primary)]">Confirma tu asistencia</h3>
+                                    <h3 className="text-2xl sm:text-3xl font-serif font-light text-[var(--text-primary)]"><T k="confirma_tu_asistencia">Confirma tu asistencia</T></h3>
                                     {event.rsvp_deadline && (
                                         <p className="text-xs text-[var(--text-secondary)]">
-                                            Por favor confirma tu asistencia antes del {format(new Date(event.rsvp_deadline), "dd 'de' MMMM 'de' yyyy", { locale: es })}
+                                            <T k="por_favor_confirma_tu_asistencia_antes_del">Por favor confirma tu asistencia antes del</T> {format(new Date(event.rsvp_deadline), "dd 'de' MMMM 'de' yyyy", { locale: es })}
                                         </p>
                                     )}
                                     {cfg.rsvp_notes && (
@@ -4581,7 +4583,7 @@ export default function InvitationPage() {
                                             </div>
                                             <div>
                                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">Invitto Confirma</h4>
-                                                <p className="text-[10px] text-[var(--text-secondary)]">¿Prefieres confirmar por WhatsApp? Te guía en segundos.</p>
+                                                <p className="text-[10px] text-[var(--text-secondary)]"><T k="prefieres_confirmar_por_whatsapp_te_guia_e">¿Prefieres confirmar por WhatsApp? Te guía en segundos.</T></p>
                                             </div>
                                         </div>
                                         <a
@@ -4593,11 +4595,11 @@ export default function InvitationPage() {
                                             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                                 <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
                                             </svg>
-                                            Confirmar por WhatsApp
+                                            <T k="confirmar_por_whatsapp">Confirmar por WhatsApp</T>
                                         </a>
                                         <div className="relative flex py-2 items-center">
                                             <div className="flex-grow border-t border-[var(--border-color)] opacity-60"></div>
-                                            <span className="flex-shrink mx-3 text-[9px] text-[var(--text-secondary)] uppercase tracking-wider font-bold">o confirma en el formulario</span>
+                                            <span className="flex-shrink mx-3 text-[9px] text-[var(--text-secondary)] uppercase tracking-wider font-bold"><T k="o_confirma_en_el_formulario">o confirma en el formulario</T></span>
                                             <div className="flex-grow border-t border-[var(--border-color)] opacity-60"></div>
                                         </div>
                                     </div>
@@ -4605,7 +4607,7 @@ export default function InvitationPage() {
 
                                 <div className="space-y-6">
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-secondary)]">Nombre Completo</label>
+                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-secondary)]"><T k="nombre_completo">Nombre Completo</T></label>
                                         <input 
                                             required 
                                             type="text" 
@@ -4640,7 +4642,7 @@ export default function InvitationPage() {
                                                     </span>
                                                     {isAccompanied && (
                                                         <div onClick={(e) => { e.preventDefault(); setShowPlusOnesModal(true); }} className="text-[10px] text-[var(--text-secondary)] uppercase tracking-widest font-medium hover:text-[#BD7474] transition-colors cursor-pointer">
-                                                            {adultsCount} Adultos, {kidsCount} Niños • <span className="underline underline-offset-2">Editar</span>
+                                                            {adultsCount} <T k="adultos">Adultos,</T> {kidsCount} <T k="ninos">Niños •</T> <span className="underline underline-offset-2"><T k="editar">Editar</T></span>
                                                         </div>
                                                     )}
                                                 </div>
@@ -4660,7 +4662,7 @@ export default function InvitationPage() {
                                                     className="mt-0.5 h-4 w-4 rounded border-stone-300 text-[#25D366] focus:ring-[#25D366] cursor-pointer"
                                                 />
                                                 <span className="text-xs text-[var(--text-secondary)] leading-snug">
-                                                    Deseo recibir mi pase digital y recordatorios de la celebración por WhatsApp
+                                                    <T k="deseo_recibir_mi_pase_digital_y_recordator">Deseo recibir mi pase digital y recordatorios de la celebración por WhatsApp</T>
                                                 </span>
                                             </label>
                                         )}
@@ -4671,14 +4673,14 @@ export default function InvitationPage() {
                                             className="w-full h-14 rounded-2xl text-[var(--button-contrast)] font-bold text-xs uppercase tracking-[0.25em] transition-all disabled:opacity-50 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center subtle-shimmer cursor-pointer" 
                                             style={{ background: buttonColor, color: buttonContrast }}
                                         >
-                                            {submitting ? 'PROCESANDO...' : 'SÍ, CONFIRMAR ASISTENCIA'}
+                                            {submitting ? t("procesando", "PROCESANDO...") : t("si_confirmar_asistencia", "SÍ, CONFIRMAR ASISTENCIA")}
                                         </button>
                                         <button 
                                             onClick={() => setShowDeclineModal(true)} 
                                             disabled={submitting} 
                                             className="w-full h-10 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-bold text-[10px] uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                                         >
-                                            No podré asistir
+                                            <T k="no_podre_asistir">No podré asistir</T>
                                         </button>
                                     </div>
                                 </div>
@@ -4709,7 +4711,7 @@ export default function InvitationPage() {
 
         const storeItems = safeRegistryOptions
             .map((item: any) => ({
-                store: item.store || item.type || item.name || 'Mesa de Regalos',
+                store: item.store || item.type || item.name || t("mesa_de_regalos", "Mesa de Regalos"),
                 link: item.link || item.url || '',
                 description: item.description || ''
             }))
@@ -4729,10 +4731,10 @@ export default function InvitationPage() {
                 <div className="max-w-3xl mx-auto px-6">
                     <div className="text-center mb-12">
                         <h3 className="text-4xl font-serif font-light text-[var(--text-primary)] mb-4">
-                            {cfg?.gift_title || cfg?.giftTitle || "Mesa de Regalos"}
+                            {cfg?.gift_title || cfg?.giftTitle || t("mesa_de_regalos", "Mesa de Regalos")}
                         </h3>
                         <p className="text-[var(--text-secondary)] leading-relaxed max-w-xl mx-auto whitespace-pre-line">
-                            {cfg?.gift_message || cfg?.giftMessage || "Nuestro mejor regalo es que estés con nosotros en nuestro día, pero si quieres hacernos un obsequio aquí están nuestras opciones"}
+                            {cfg?.gift_message || cfg?.giftMessage || t("nuestro_mejor_regalo_es_que_estes_con_noso", "Nuestro mejor regalo es que estés con nosotros en nuestro día, pero si quieres hacernos un obsequio aquí están nuestras opciones")}
                         </p>
                     </div>
 
@@ -4763,16 +4765,16 @@ export default function InvitationPage() {
                         {!isRegistryOnly && (
                             <div className={finalItems.length > 0 ? "mt-12 pt-8 border-t border-[var(--card-border)]" : ""}>
                                 <p className="text-sm uppercase tracking-wider text-[var(--text-secondary)] mb-4">
-                                    {cfg?.cash_gift_title || "Lluvia de Sobres"}
+                                    {cfg?.cash_gift_title || t("lluvia_de_sobres", "Lluvia de Sobres")}
                                 </p>
                                 <p className="text-[var(--text-secondary)] max-w-md mx-auto text-sm whitespace-pre-line">
-                                    {cfg?.cash_gift_message || cfg?.cashGiftMessage || "Si prefieres hacernos un obsequio en efectivo, te lo agradeceremos mucho"}
+                                    {cfg?.cash_gift_message || cfg?.cashGiftMessage || t("si_prefieres_hacernos_un_obsequio_en_efect", "Si prefieres hacernos un obsequio en efectivo, te lo agradeceremos mucho")}
                                 </p>
                                 {(cfg?.bank_name || cfg?.bank_clabe || cfg?.bank_beneficiary) && (
                                     <div className="mt-6 p-4 rounded-2xl bg-[var(--section-bg)] border border-[var(--card-border)] text-xs text-[var(--text-primary)] max-w-sm mx-auto space-y-1.5 text-left">
-                                        {cfg.bank_name && <p><span className="font-bold text-accent">Banco:</span> {cfg.bank_name}</p>}
-                                        {cfg.bank_clabe && <p><span className="font-bold text-accent">CLABE:</span> {cfg.bank_clabe}</p>}
-                                        {cfg.bank_beneficiary && <p><span className="font-bold text-accent">Beneficiario:</span> {cfg.bank_beneficiary}</p>}
+                                        {cfg.bank_name && <p><span className="font-bold text-accent"><T k="banco">Banco:</T></span> {cfg.bank_name}</p>}
+                                        {cfg.bank_clabe && <p><span className="font-bold text-accent"><T k="clabe">CLABE:</T></span> {cfg.bank_clabe}</p>}
+                                        {cfg.bank_beneficiary && <p><span className="font-bold text-accent"><T k="beneficiario">Beneficiario:</T></span> {cfg.bank_beneficiary}</p>}
                                     </div>
                                 )}
                             </div>
@@ -4803,7 +4805,7 @@ export default function InvitationPage() {
                 <PhotoGallery
                     images={galleryImages}
                     title={cfg?.gallery_title || cfg?.galleryTitle || "Galería de Fotos"}
-                    subtitle={cfg?.gallery_subtitle || cfg?.gallerySubtitle || "Momentos inolvidables compartidos con amor."}
+                    subtitle={cfg?.gallery_subtitle || cfg?.gallerySubtitle || t("momentos_inolvidables_compartidos_con_amor", "Momentos inolvidables compartidos con amor.")}
                     grayscale={isMonochromeTheme}
                 />
             </div>
@@ -4828,15 +4830,15 @@ export default function InvitationPage() {
         if (!hasChambelanes && !hasDamas && !hasPadrinos && !hasParents) return null;
 
         const parentsTitle = (effectiveEventCategory === 'xv' || effectiveEventCategory === 'bautizo' || effectiveEventCategory === 'comunion')
-            ? 'Mis Padres'
-            : 'Nuestros Padres';
+            ? t("mis_padres", "Mis Padres")
+            : t("nuestros_padres", "Nuestros Padres");
 
         return (
             <section id="chambelanes" key="chambelanes" className="py-24 bg-[var(--section-bg)]">
                 <div className="max-w-6xl mx-auto px-6">
                     <div className="text-center mb-16">
-                        <h3 className="text-4xl sm:text-5xl font-serif font-light text-[var(--text-primary)] mb-4">Corte de Honor</h3>
-                        <p className="text-[var(--text-secondary)]">Acompañantes especiales</p>
+                        <h3 className="text-4xl sm:text-5xl font-serif font-light text-[var(--text-primary)] mb-4"><T k="corte_de_honor">Corte de Honor</T></h3>
+                        <p className="text-[var(--text-secondary)]"><T k="acompanantes_especiales">Acompañantes especiales</T></p>
                     </div>
 
                     {hasParents && (
@@ -4850,14 +4852,14 @@ export default function InvitationPage() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                     {cfg.parents.bride && (
                                         <div className="bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl rounded-xl p-6 text-center">
-                                            <p className="text-sm uppercase tracking-wider text-[var(--text-secondary)] mb-4 font-bold" style={{color: accentColor}}>Padres de la Novia</p>
+                                            <p className="text-sm uppercase tracking-wider text-[var(--text-secondary)] mb-4 font-bold" style={{color: accentColor}}><T k="padres_de_la_novia">Padres de la Novia</T></p>
                                             {cfg.parents.bride.father && <p className="text-lg font-serif text-[var(--text-primary)] mb-2">{cfg.parents.bride.father}</p>}
                                             {cfg.parents.bride.mother && <p className="text-lg font-serif text-[var(--text-primary)]">{cfg.parents.bride.mother}</p>}
                                         </div>
                                     )}
                                     {cfg.parents.groom && (
                                         <div className="bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl rounded-xl p-6 text-center">
-                                            <p className="text-sm uppercase tracking-wider text-[var(--text-secondary)] mb-4 font-bold" style={{color: accentColor}}>Padres del Novio</p>
+                                            <p className="text-sm uppercase tracking-wider text-[var(--text-secondary)] mb-4 font-bold" style={{color: accentColor}}><T k="padres_del_novio">Padres del Novio</T></p>
                                             {cfg.parents.groom.father && <p className="text-lg font-serif text-[var(--text-primary)] mb-2">{cfg.parents.groom.father}</p>}
                                             {cfg.parents.groom.mother && <p className="text-lg font-serif text-[var(--text-primary)]">{cfg.parents.groom.mother}</p>}
                                         </div>
@@ -4875,7 +4877,7 @@ export default function InvitationPage() {
                     <div className={`grid gap-12 ${hasChambelanes && hasDamas ? 'grid-cols-1 md:grid-cols-2' : hasPadrinos ? 'grid-cols-1' : 'max-w-2xl mx-auto'}`}>
                         {hasChambelanes && (
                             <div>
-                                <h4 className="text-2xl font-serif text-center mb-8 text-[var(--text-primary)]">Chambelanes</h4>
+                                <h4 className="text-2xl font-serif text-center mb-8 text-[var(--text-primary)]"><T k="chambelanes">Chambelanes</T></h4>
                                 <div className="space-y-4">
                                     {chambelanesList.map((name: any, idx: number) => (
                                         <div key={idx} className="bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl rounded-xl p-4 text-center">
@@ -4887,7 +4889,7 @@ export default function InvitationPage() {
                         )}
                         {hasDamas && (
                             <div>
-                                <h4 className="text-2xl font-serif text-center mb-8 text-[var(--text-primary)]">Damas</h4>
+                                <h4 className="text-2xl font-serif text-center mb-8 text-[var(--text-primary)]"><T k="damas">Damas</T></h4>
                                 <div className="space-y-4">
                                     {damasList.map((name: any, idx: number) => (
                                         <div key={idx} className="bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl rounded-xl p-4 text-center">
@@ -4899,10 +4901,10 @@ export default function InvitationPage() {
                         )}
                         {hasPadrinos && (
                             <div className={hasChambelanes || hasDamas ? 'md:col-span-2' : ''}>
-                                <h4 className="text-2xl font-serif text-center mb-8 text-[var(--text-primary)]">Padrinos</h4>
+                                <h4 className="text-2xl font-serif text-center mb-8 text-[var(--text-primary)]"><T k="padrinos">Padrinos</T></h4>
                                 <div className="invitation-chambelanes-grid grid grid-cols-1 md:grid-cols-3 gap-6">
                                     {padrinosList.map((padrino: any, idx: number) => {
-                                        const role = (typeof padrino === 'object' && padrino?.role) ? padrino.role : 'Padrinos';
+                                        const role = (typeof padrino === 'object' && padrino?.role) ? padrino.role : t("padrinos", "Padrinos");
                                         const names = (typeof padrino === 'object' && padrino?.names) ? padrino.names : String(padrino || '');
                                         return (
                                             <div key={idx} className="bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl rounded-xl p-6 text-center">
@@ -4931,15 +4933,15 @@ export default function InvitationPage() {
                 <div className="max-w-6xl mx-auto px-6">
                     <div className="text-center mb-16">
                         <Hotel className="h-12 w-12 mx-auto mb-6 text-accent" />
-                        <h3 className="text-3xl sm:text-5xl font-serif font-light text-[var(--text-primary)] mb-4">Hoteles y Hospedaje</h3>
-                        <p className="text-sm font-sans uppercase tracking-[0.2em] text-[var(--text-secondary)]">Alojamiento recomendado para invitados</p>
+                        <h3 className="text-3xl sm:text-5xl font-serif font-light text-[var(--text-primary)] mb-4"><T k="hoteles_y_hospedaje">Hoteles y Hospedaje</T></h3>
+                        <p className="text-sm font-sans uppercase tracking-[0.2em] text-[var(--text-secondary)]"><T k="alojamiento_recomendado_para_invitados">Alojamiento recomendado para invitados</T></p>
                     </div>
                     <div className="invitation-hotels-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                         {hotelList.map((hotel: any, idx: number) => (
                             <div key={idx} className="bg-[var(--card-bg)] rounded-2xl overflow-hidden border border-[var(--card-border)] p-6 sm:p-8 flex flex-col justify-between shadow-lg hover:shadow-xl transition-all relative">
                                 {hotel.isRecommended && (
                                     <div className="absolute top-4 right-4 bg-amber-500/10 text-amber-600 border border-amber-500/30 text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
-                                        Recomendado
+                                        <T k="recomendado">Recomendado</T>
                                     </div>
                                 )}
                                 <div>
@@ -4954,13 +4956,13 @@ export default function InvitationPage() {
                                     )}
                                     {(hotel.code || hotel.discount) && (
                                         <div className="mb-4 p-3 rounded-xl bg-[var(--section-bg)] border border-[var(--border-color)] text-xs">
-                                            <span className="font-semibold text-accent uppercase tracking-wider block text-[10px] mb-0.5">Código / Tarifa Especial:</span>
+                                            <span className="font-semibold text-accent uppercase tracking-wider block text-[10px] mb-0.5"><T k="codigo_tarifa_especial">Código / Tarifa Especial:</T></span>
                                             <span className="font-mono font-bold text-[var(--text-primary)]">{hotel.code || hotel.discount}</span>
                                         </div>
                                     )}
                                     {hotel.price && (
                                         <p className="text-xs font-bold text-[var(--text-primary)] mb-4">
-                                            Tarifa aprox: <span className="text-accent">{hotel.price}</span>
+                                            <T k="tarifa_aprox">Tarifa aprox:</T> <span className="text-accent">{hotel.price}</span>
                                         </p>
                                     )}
                                 </div>
@@ -4972,7 +4974,7 @@ export default function InvitationPage() {
                                         className="mt-4 flex items-center justify-center min-h-[44px] w-full py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider text-[var(--button-contrast)] hover:opacity-90 transition-opacity shadow-md no-underline"
                                         style={{ background: buttonColor, color: buttonContrast }}
                                     >
-                                        Ver Hotel / Reservar
+                                        <T k="ver_hotel_reservar">Ver Hotel / Reservar</T>
                                     </a>
                                 )}
                             </div>
@@ -5090,6 +5092,7 @@ export default function InvitationPage() {
     };
 
     return (
+        <TemplateTextsProvider cfg={cfg}>
         <div className={`min-h-screen bg-[var(--section-bg)] text-[var(--text-primary)] transition-colors duration-500 theme-${themeName}`} style={globalStyles}>
             <style>{commonStyles}</style>
 
@@ -6171,5 +6174,6 @@ export default function InvitationPage() {
                 />
             )}
         </div>
+        </TemplateTextsProvider>
     );
 }

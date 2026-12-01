@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Maximize2, X, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
+import { T } from '../../lib/templateTexts';
 
 interface GalleryImage {
     url: string;
@@ -70,7 +71,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                             </div>
                             {img.caption && (
                                 <div className="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-6 p-3 md:p-4 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md rounded-xl md:rounded-2xl opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 shadow-md">
-                                    <p className="text-[9px] md:text-[10px] uppercase tracking-[0.2em] font-bold text-accent mb-0.5">Recuerdo</p>
+                                    <p className="text-[9px] md:text-[10px] uppercase tracking-[0.2em] font-bold text-accent mb-0.5"><T k="recuerdo">Recuerdo</T></p>
                                     <p className="text-xs md:text-sm font-medium text-[var(--text-primary)] line-clamp-2">{img.caption}</p>
                                 </div>
                             )}
@@ -118,7 +119,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({
                         />
                         {images[selectedImage].caption && (
                             <div className="text-center space-y-1 max-w-lg px-4">
-                                <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-stone-400">MOMENTO COMPARTIDO</p>
+                                <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-stone-400"><T k="momento_compartido">MOMENTO COMPARTIDO</T></p>
                                 <p className="text-lg sm:text-2xl font-serif text-white">{images[selectedImage].caption}</p>
                             </div>
                         )}

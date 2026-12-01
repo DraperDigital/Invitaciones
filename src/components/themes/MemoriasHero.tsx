@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import './Memorias.css';
 import { ICONS, pickIcon } from './lineIcons';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Plantilla "Memorias" (boda, Pro). Fotos de la pareja en blanco y negro con bordes de
@@ -42,6 +43,7 @@ function Photo({ src, tall }: { src: string; tall?: boolean }) {
 }
 
 export default function MemoriasHero({ event, cfg, countdown, heroImageUrl, onEditHero }: Props) {
+    const t = useT();
     const root = useRef<HTMLElement>(null);
 
     const title: string = event?.title || '';
@@ -61,8 +63,8 @@ export default function MemoriasHero({ event, cfg, countdown, heroImageUrl, onEd
     const photo4 = gallery[2] || '';
 
     const places = [
-        cfg?.misa_name && { key: 'cer', icon: 'iglesia', label: cfg?.misa_label || 'Ceremonia', time: cfg?.misa_time, name: cfg.misa_name, address: cfg?.misa_address, link: cfg?.misa_maps_link },
-        event?.venue_name && { key: 'fie', icon: 'copas', label: cfg?.venue_label || (cfg?.misa_name ? 'Fiesta' : 'Celebración'), time: cfg?.venue_time, name: event.venue_name, address: event?.venue_address, link: event?.maps_link },
+        cfg?.misa_name && { key: 'cer', icon: 'iglesia', label: cfg?.misa_label || t("ceremonia", "Ceremonia"), time: cfg?.misa_time, name: cfg.misa_name, address: cfg?.misa_address, link: cfg?.misa_maps_link },
+        event?.venue_name && { key: 'fie', icon: 'copas', label: cfg?.venue_label || (cfg?.misa_name ? t("fiesta", "Fiesta") : t("celebracion", "Celebración")), time: cfg?.venue_time, name: event.venue_name, address: event?.venue_address, link: event?.maps_link },
     ].filter(Boolean) as any[];
 
     const itinerary: any[] = Array.isArray(cfg?.itinerary) ? cfg.itinerary.filter((i: any) => i && (i.title || i.event)) : [];
@@ -90,7 +92,7 @@ export default function MemoriasHero({ event, cfg, countdown, heroImageUrl, onEd
                 {heroImageUrl && <img className="mm-cover-img" src={heroImageUrl} alt={title} />}
                 <div className="mm-cover-shade" />
                 <div className="mm-cover-txt">
-                    <p className="mm-caps">Nos casamos</p>
+                    <p className="mm-caps"><T k="nos_casamos">Nos casamos</T></p>
                     <h1 className="mm-names">{nameA}{nameB && <> &amp; {nameB}</>}</h1>
                     {dateNum && <p className="mm-caps mm-cover-date">{dateNum}</p>}
                 </div>
@@ -101,15 +103,15 @@ export default function MemoriasHero({ event, cfg, countdown, heroImageUrl, onEd
             <div className="mm-sec">
                 {showCount && (
                     <div className="mm-reveal">
-                        <p className="mm-faltan">Faltan:</p>
+                        <p className="mm-faltan"><T k="faltan">Faltan:</T></p>
                         <div className="mm-count">
-                            {[{ v: countdown.days, l: 'días' }, { v: countdown.hours, l: 'horas' }, { v: countdown.minutes, l: 'minutos' }, { v: countdown.seconds, l: 'segundos' }].map((it) => (
+                            {[{ v: countdown.days, l: t("dias", "días") }, { v: countdown.hours, l: 'horas' }, { v: countdown.minutes, l: 'minutos' }, { v: countdown.seconds, l: 'segundos' }].map((it) => (
                                 <div key={it.l}><b>{Math.max(0, it.v || 0)}</b><span>{it.l}</span></div>
                             ))}
                         </div>
                     </div>
                 )}
-                <p className="mm-intro mm-reveal">{cfg?.welcome_quote || 'Te esperamos para celebrar nuestra boda'}</p>
+                <p className="mm-intro mm-reveal">{cfg?.welcome_quote || t("te_esperamos_para_celebrar_nuestra_boda", "Te esperamos para celebrar nuestra boda")}</p>
                 {valid && (
                     <div className="mm-date mm-reveal">
                         <span>{weekday}</span><b>{day}</b><span>{month}</span>
@@ -122,7 +124,7 @@ export default function MemoriasHero({ event, cfg, countdown, heroImageUrl, onEd
                         <h3 className="mm-h3">{p.label}</h3>
                         <p className="mm-txt">{[fmtTime(p.time), p.name].filter(Boolean).join(' · ')}</p>
                         {p.address && <p className="mm-txt mm-soft">{p.address}</p>}
-                        {p.link && <a className="mm-btn" href={p.link} target="_blank" rel="noreferrer">Cómo llegar</a>}
+                        {p.link && <a className="mm-btn" href={p.link} target="_blank" rel="noreferrer"><T k="como_llegar">Cómo llegar</T></a>}
                     </div>
                 ))}
             </div>
@@ -132,7 +134,7 @@ export default function MemoriasHero({ event, cfg, countdown, heroImageUrl, onEd
             {/* Itinerario */}
             {itinerary.length > 0 && (
                 <div className="mm-sec">
-                    <h3 className="mm-h3 mm-reveal">Itinerario</h3>
+                    <h3 className="mm-h3 mm-reveal"><T k="itinerario">Itinerario</T></h3>
                     <div className="mm-itin">
                         {itinerary.map((it, i) => (
                             <div key={i} className="mm-itin-item mm-reveal">
@@ -153,17 +155,17 @@ export default function MemoriasHero({ event, cfg, countdown, heroImageUrl, onEd
                     {igHandle && (
                         <div className="mm-place mm-reveal">
                             <i className="mm-ico">{ICONS.camara}</i>
-                            <h3 className="mm-h3">Instagram</h3>
-                            <p className="mm-txt">{cfg?.instagram_text || 'No queremos perdernos nada: síguenos y etiqueta tus fotos para revivir cada momento.'}</p>
+                            <h3 className="mm-h3"><T k="instagram">Instagram</T></h3>
+                            <p className="mm-txt">{cfg?.instagram_text || t("no_queremos_perdernos_nada_siguenos_y_etiq", "No queremos perdernos nada: síguenos y etiqueta tus fotos para revivir cada momento.")}</p>
                             <a className="mm-btn" href={`https://instagram.com/${igHandle.replace(/^#/, 'explore/tags/')}`} target="_blank" rel="noreferrer">{instagram.startsWith('#') ? instagram : `@${igHandle}`}</a>
                         </div>
                     )}
                     {playlist && (
                         <div className="mm-place mm-reveal">
                             <i className="mm-ico">{ICONS.musica}</i>
-                            <h3 className="mm-h3">Playlist</h3>
-                            <p className="mm-txt">{cfg?.playlist_text || 'La fiesta la haces tú: ayúdanos con la música y recomiéndanos esa canción que no puede faltar.'}</p>
-                            <a className="mm-btn" href={playlist} target="_blank" rel="noreferrer">Sugerir canción</a>
+                            <h3 className="mm-h3"><T k="playlist">Playlist</T></h3>
+                            <p className="mm-txt">{cfg?.playlist_text || t("la_fiesta_la_haces_tu_ayudanos_con_la_musi", "La fiesta la haces tú: ayúdanos con la música y recomiéndanos esa canción que no puede faltar.")}</p>
+                            <a className="mm-btn" href={playlist} target="_blank" rel="noreferrer"><T k="sugerir_cancion">Sugerir canción</T></a>
                         </div>
                     )}
                 </div>

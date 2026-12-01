@@ -6,6 +6,7 @@ import { getHeroImageStyle } from '../../lib/heroImagePosition';
 import { kidsHeroData } from './kidsHeroData';
 import './KidsPastel.css';
 import './Unicornio.css';
+import { T, useT } from '../../lib/templateTexts';
 
 /**
  * Unicornio — cumpleaños de niña en acuarela pastel, con parallax.
@@ -26,10 +27,11 @@ const STARS: [number, number, number, number][] = [
 ];
 
 export default function UnicornioHero({ event, cfg, countdown, labels, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const t = useT();
     const [shown, setShown] = useState(false);
     useEffect(() => { const t = setTimeout(() => setShown(true), 120); return () => clearTimeout(t); }, []);
     const d = kidsHeroData(event, cfg, countdown);
-    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : 'Acompáñanos a celebrar';
+    const kicker = labels?.tagline && labels.tagline !== 'Cumpleaños' ? labels.tagline : t("acompananos_a_celebrar", "Acompáñanos a celebrar");
 
     return (
         <section id="hero" className={`un-hero ${shown ? 'is-shown' : ''}`}>
@@ -41,7 +43,7 @@ export default function UnicornioHero({ event, cfg, countdown, labels, heroImage
             <div className="un-grid">
                 <div className="un-main">
                     <p className="un-kicker">{kicker}</p>
-                    <p className="un-sub">El cumpleaños de</p>
+                    <p className="un-sub"><T k="el_cumpleanos_de">El cumpleaños de</T></p>
                     <h1 className="un-name">{d.name}</h1>
 
                     {d.eventDate && (
@@ -60,7 +62,7 @@ export default function UnicornioHero({ event, cfg, countdown, labels, heroImage
                             {d.countItems.map((it) => <div key={it.l}><b>{it.v}</b><small>{it.l}</small></div>)}
                         </div>
                     )}
-                    <button type="button" className="un-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    <button type="button" className="un-btn" onClick={() => scrollToSection('rsvp')}><T k="confirmar_asistencia">Confirmar asistencia</T></button>
                 </div>
 
                 <div className="un-side">
