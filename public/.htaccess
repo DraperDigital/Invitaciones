@@ -25,6 +25,10 @@ AddType "application/json; charset=utf-8" .json
   # 3. Return real HTTP 404 for missing machine-readable or .well-known files
   RewriteRule ^(\.well-known/|.*\.(json|xml|txt|md))$ - [R=404,L,NC]
 
+  # 3b. Dynamic Open Graph preview for social/messaging bots (WhatsApp, Facebook, iMessage, Telegram, X, etc.)
+  RewriteCond %{HTTP_USER_AGENT} (WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|SkypeUriPreview|Applebot|Viber|Line/|Embedly|vkShare|bitlybot) [NC]
+  RewriteRule ^(?:i|invitacion)/([^/?#]+)/?$ /og-share.php?slug=$1 [L,QSA,NC]
+
   # 4. Known SPA routes -> rewrite to /index.html (HTTP 200)
   RewriteRule ^(ejemplos|planes|planes/(clasica|pro|premium|concierge)|faq|checkout|login|std|save-the-date|save-the-dates|aviso-de-privacidad|privacy-policy|privacy|terminos-y-condiciones|terminos|terms|cookies|politica-de-cookies|nosotros|about|contacto|contact|concierge|concierge-service|confirma|invitto-confirma|one|corporativo|comparativas|blog|planeador|planeacion|carlos-y-frida|carlosyfrida|cecilia-70|boda-cinematica-motion-premium|baby-posada|baby-posada-revelacion)/?$ /index.html [L,NC]
   RewriteRule ^(invitaciones-digitales-[a-z0-9-]+|guia-[a-z0-9-]+|planeador-de-(bodas|eventos)|invitto-vs-[a-z0-9-]+)/?$ /index.html [L,NC]

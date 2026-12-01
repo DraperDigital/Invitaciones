@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useSearchParams, Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -5224,8 +5225,42 @@ export default function InvitationPage() {
         countdown:     () => null, // Integrated into Hero
     };
 
+    const pageOgTitle = event.title || 'Invitación Digital';
+    const pageOgDescription = [
+        event.date_time
+            ? (() => {
+                try {
+                    return format(new Date(event.date_time), "EEEE d 'de' MMMM 'de' yyyy", { locale: es });
+                } catch {
+                    return '';
+                }
+            })()
+            : '',
+        event.venue_name || '',
+        cfg?.welcome_quote || '¡Estás invitado! Abre tu invitación y confirma tu asistencia.',
+    ].filter(Boolean).join(' · ');
+    const pageOgImage =
+        (heroImageUrl && /^https?:\/\//i.test(heroImageUrl))
+            ? heroImageUrl
+            : (heroImageUrl && heroImageUrl.startsWith('/'))
+                ? `https://invitto.com.mx${heroImageUrl}`
+                : 'https://invitto.com.mx/og-invitation.jpg';
+    const pageCanonicalUrl = event.slug ? `https://invitto.com.mx/i/${encodeURIComponent(event.slug)}` : 'https://invitto.com.mx/';
+
     return (
         <TemplateTextsProvider cfg={cfg}>
+        <Helmet>
+            <title>{pageOgTitle} · Invitto</title>
+            <meta name="description" content={pageOgDescription} />
+            <link rel="canonical" href={pageCanonicalUrl} />
+            <meta property="og:title" content={pageOgTitle} />
+            <meta property="og:description" content={pageOgDescription} />
+            <meta property="og:image" content={pageOgImage} />
+            <meta property="og:url" content={pageCanonicalUrl} />
+            <meta name="twitter:title" content={pageOgTitle} />
+            <meta name="twitter:description" content={pageOgDescription} />
+            <meta name="twitter:image" content={pageOgImage} />
+        </Helmet>
         <div className={`min-h-screen bg-[var(--section-bg)] text-[var(--text-primary)] transition-colors duration-500 theme-${themeName}`} style={globalStyles}>
             <style>{commonStyles}</style>
 
