@@ -686,7 +686,20 @@ export const THEME_PRESET_PROFILES: Record<string, ThemeProfile> = {
         heroBgColor: '#F5F1E8',
         typographyPreset: 'romantica'
     },
-    'olivo': {
+    'memorias': {
+        label: 'Memorias',
+        desc: 'Memorias: fotos en blanco y negro con bordes de papel rasgado, cuenta regresiva, ceremonia y fiesta con íconos, itinerario ilustrado, Instagram y playlist',
+        icon: '🖤',
+        primaryColor: '#141414',
+        accentColor: '#141414',
+        cardBgColor: '#FBFAF6',
+        sectionBgColor: '#F6F4EF',
+        textPrimary: '#141414',
+        textSecondary: '#5B5B58',
+        heroTextColor: '#FFFFFF',
+        heroBgColor: '#2A2A2A',
+        typographyPreset: 'moderna'
+    },    'olivo': {
         label: 'Olivo Editorial',
         desc: 'Olivo editorial: portada con foto, cinta con datos, historia en marco de etiqueta, collage, frase en franja olivo y preguntas frecuentes',
         icon: '🫒',
@@ -1210,6 +1223,7 @@ export const CANONICAL_TEMPLATES: CanonicalTemplate[] = [
     { id: 'editorial-bn', name: 'Editorial B&N', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Editorial', slug: 'boda-editorial-bn', icon: '🖤', plan: 'Premium', thumbnail: '/images/templates/editorial-bn.jpg' },
     { id: 'rosas-noche', name: 'Rosas Blancas de Noche', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Noche', slug: 'boda-rosas-noche', icon: '🤍', plan: 'Premium', thumbnail: '/images/templates/rosas-noche.jpg' },
     { id: 'salvia-eucalipto', name: 'Verde Salvia', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Botánica', slug: 'boda-salvia-eucalipto', icon: '🌿', plan: 'Premium', thumbnail: '/images/templates/salvia-eucalipto.jpg' },
+    { id: 'memorias', name: 'Memorias', category: 'boda', categories: ['boda'], categoryLabel: '#141414', slug: 'boda-memorias', icon: '🖤', plan: 'Pro', thumbnail: '/images/templates/memorias.jpg' },
     { id: 'olivo', name: 'Olivo Editorial', category: 'boda', categories: ['boda'], categoryLabel: '#6B7A2E', slug: 'boda-olivo', icon: '🫒', plan: 'Pro', thumbnail: '/images/templates/olivo.jpg' },
     { id: 'rosas', name: 'Rosas de Terciopelo', category: 'boda', categories: ['boda'], categoryLabel: '#7A2E3A', slug: 'boda-rosas', icon: '🌹', plan: 'Premium', thumbnail: '/images/templates/rosas.jpg' },
     { id: 'hacienda', name: 'Hacienda Bugambilia', category: 'boda', categories: ['boda'], categoryLabel: '#C4704F', slug: 'boda-hacienda', icon: '🌺', plan: 'Premium', thumbnail: '/images/templates/hacienda.jpg' },
@@ -1388,7 +1402,7 @@ export function isConciergeTemplate(themeIdOrSlug?: string | null): boolean {
  * Plantillas con parallax (y efectos animados): requieren plan Pro o superior.
  * El plan Clásica no las incluye.
  */
-export const PRO_ONLY_TEMPLATES = ['olivo', 'rosas', 'hacienda', 'astronauta', 'unicornio', 'castillo', 'arcoiris', 'convivio', 'juguetes', 'capibaras', 'perritos', 'mariposas', 'globos3d', 'piloto', 'babyshower', 'bomberos', 'policias', 'hadas', 'hadita', 'pase-abordar', 'sobre-marino', 'terciopelo-vino', 'azul-acuarela', 'editorial-bn', 'rosas-noche', 'salvia-eucalipto', 'malva-empolvado', 'dulcelandia', 'pueblo-papel', 'bordado-lujo', 'epoca-bonita', 'noche-velas', 'posada-mexicana', 'brindis-oro', 'globos-champana', 'noche-disco', 'cena-gala', 'cierre-brillante', 'perlas-champana'];
+export const PRO_ONLY_TEMPLATES = ['memorias', 'olivo', 'rosas', 'hacienda', 'astronauta', 'unicornio', 'castillo', 'arcoiris', 'convivio', 'juguetes', 'capibaras', 'perritos', 'mariposas', 'globos3d', 'piloto', 'babyshower', 'bomberos', 'policias', 'hadas', 'hadita', 'pase-abordar', 'sobre-marino', 'terciopelo-vino', 'azul-acuarela', 'editorial-bn', 'rosas-noche', 'salvia-eucalipto', 'malva-empolvado', 'dulcelandia', 'pueblo-papel', 'bordado-lujo', 'epoca-bonita', 'noche-velas', 'posada-mexicana', 'brindis-oro', 'globos-champana', 'noche-disco', 'cena-gala', 'cierre-brillante', 'perlas-champana'];
 
 export function isProOnlyTemplate(themeIdOrSlug?: string | null): boolean {
     if (!themeIdOrSlug) return false;

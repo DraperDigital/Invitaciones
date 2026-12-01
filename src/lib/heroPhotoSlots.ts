@@ -409,6 +409,15 @@ export const HERO_PHOTO_SLOTS: Record<string, HeroPhotoSlotDef> = {
         heroHelpText: 'Foto de la pareja con bordes de papel rasgado.',
         fields: ['hero_image_url', 'heroImage']
     },
+    'memorias': {
+        type: 'single',
+        photoCount: 1,
+        hasDecorativeImage: false,
+        isCircular: false,
+        heroLabel: 'Foto de portada',
+        heroHelpText: 'Una foto vertical de la pareja (se ve en blanco y negro). Las 3 primeras fotos de la galería salen entre secciones con borde de papel rasgado.',
+        fields: ['hero_image_url', 'heroImage']
+    },
     'olivo': {
         type: 'single',
         photoCount: 1,
