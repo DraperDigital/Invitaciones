@@ -4,7 +4,7 @@
 .cvp img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .cvp-back { display: none; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  .cvp--portrait .cvp-back { display: block; filter: var(--cvp-filter, saturate(1.05)) blur(34px) brightness(.7); scale: 1.2; }
+  .cvp.cvp--portrait img.cvp-back { display: block; filter: var(--cvp-filter, saturate(1.05)) blur(34px) brightness(.7); scale: 1.2; }
   .cvp--portrait .cvp-img { left: 50%; right: auto; width: auto; aspect-ratio: auto; max-width: 70%; translate: -50% 0; object-fit: cover;
     -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 }
