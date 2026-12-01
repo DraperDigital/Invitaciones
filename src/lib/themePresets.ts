@@ -686,6 +686,20 @@ export const THEME_PRESET_PROFILES: Record<string, ThemeProfile> = {
         heroBgColor: '#F5F1E8',
         typographyPreset: 'romantica'
     },
+    'relicario': {
+        label: 'Relicario',
+        desc: 'Relicario: XV años en blanco, negro y rosa con nombre en manuscrita, código de música, moño, Save the Date, relicario con fotos de niña, cuenta regresiva, itinerario ilustrado y dress code',
+        icon: '🖤',
+        primaryColor: '#141414',
+        accentColor: '#F2A7BE',
+        cardBgColor: '#FFFFFF',
+        sectionBgColor: '#FFFFFF',
+        textPrimary: '#111111',
+        textSecondary: '#6A6A6A',
+        heroTextColor: '#FFFFFF',
+        heroBgColor: '#141414',
+        typographyPreset: 'elegante'
+    },
     'lienzo': {
         label: 'Lienzo',
         desc: 'Lienzo: editorial en blanco con fotos en blanco y negro de esquinas redondeadas, monograma grande, nombres en manuscrita, programa del día y paleta de vestimenta',
@@ -1252,6 +1266,7 @@ export const CANONICAL_TEMPLATES: CanonicalTemplate[] = [
     { id: 'editorial-bn', name: 'Editorial B&N', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Editorial', slug: 'boda-editorial-bn', icon: '🖤', plan: 'Premium', thumbnail: '/images/templates/editorial-bn.jpg' },
     { id: 'rosas-noche', name: 'Rosas Blancas de Noche', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Noche', slug: 'boda-rosas-noche', icon: '🤍', plan: 'Premium', thumbnail: '/images/templates/rosas-noche.jpg' },
     { id: 'salvia-eucalipto', name: 'Verde Salvia', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Botánica', slug: 'boda-salvia-eucalipto', icon: '🌿', plan: 'Premium', thumbnail: '/images/templates/salvia-eucalipto.jpg' },
+    { id: 'relicario', name: 'Relicario', category: 'xv', categories: ['xv'], categoryLabel: '#141414', slug: 'xv-relicario', icon: '🖤', plan: 'Clásica', thumbnail: '/images/templates/relicario.jpg' },
     { id: 'lienzo', name: 'Lienzo', category: 'boda', categories: ['boda'], categoryLabel: '#161616', slug: 'boda-lienzo', icon: '🤍', plan: 'Clásica', thumbnail: '/images/templates/lienzo.jpg' },
     { id: 'monograma', name: 'Monograma & Vinilo', category: 'boda', categories: ['boda'], categoryLabel: '#1C1C1C', slug: 'boda-monograma', icon: '💿', plan: 'Pro', thumbnail: '/images/templates/monograma.jpg' },
     { id: 'memorias', name: 'Memorias', category: 'boda', categories: ['boda'], categoryLabel: '#141414', slug: 'boda-memorias', icon: '🖤', plan: 'Pro', thumbnail: '/images/templates/memorias.jpg' },

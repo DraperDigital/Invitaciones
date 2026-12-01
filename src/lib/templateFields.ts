@@ -5,7 +5,7 @@
  * ni en el editor general.
  */
 
-export type TemplateFieldType = 'text' | 'textarea' | 'url' | 'colors' | 'faq' | 'image' | 'video';
+export type TemplateFieldType = 'text' | 'textarea' | 'url' | 'color' | 'colors' | 'faq' | 'image' | 'video';
 
 export interface TemplateField {
     key: string;
@@ -26,6 +26,10 @@ export const TEMPLATE_FIELDS: Record<string, TemplateField[]> = {
         { key: 'instagram_text', label: 'Texto de Instagram', type: 'textarea' },
         { key: 'playlist_url', label: 'Liga de la playlist', type: 'url', placeholder: 'https://open.spotify.com/playlist/…', help: 'Si la dejas vacía, la sección de playlist no aparece.' },
         { key: 'playlist_text', label: 'Texto de la playlist', type: 'textarea' },
+    ],
+    relicario: [
+        { key: 'rl_accent', label: 'Color de acento (corazón y detalles)', type: 'color' },
+        { key: 'dress_palette', label: 'Paleta de colores de la vestimenta', type: 'colors' },
     ],
     lienzo: [
         { key: 'dress_palette', label: 'Paleta de colores de la vestimenta', type: 'colors' },

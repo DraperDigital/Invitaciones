@@ -96,6 +96,7 @@ export const THEME_DECORATIVE_FONTS: Record<string, string[]> = {
     'monos-rojos': ['Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,400', 'Cinzel:wght@500;700', 'Cormorant+Garamond:wght@400;500;600', 'Pinyon+Script', 'Montserrat:wght@200;400;500;600;700;800'],
     'mesa-nochevieja': ['Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,400', 'Cinzel:wght@500;700', 'Cormorant+Garamond:wght@400;500;600', 'Pinyon+Script', 'Montserrat:wght@200;400;500;600;700;800'],
     'classic-elegance-pro': ['Cinzel:wght@400;500', 'Pinyon+Script', 'Cormorant+Garamond:ital,wght@0,400;0,500;1,400'],
+    'relicario': ['Great+Vibes', 'Bodoni+Moda:wght@400;700', 'Jost:wght@300;400'],
     'lienzo': ['Jost:wght@200;300;400', 'Pinyon+Script', 'Cormorant+Garamond:wght@400;500'],
     'monograma': ['Cinzel:wght@400;500', 'Pinyon+Script', 'Cormorant+Garamond:ital,wght@0,400;0,500;1,400'],
     'memorias': ['Sacramento', 'Libre+Baskerville:wght@400;700'],
