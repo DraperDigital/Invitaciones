@@ -41,7 +41,6 @@ interface UserEventSummary {
   id: string;
   title: string;
   slug: string | null;
-  plan?: string | null;
   theme_config?: any;
 }
 
@@ -61,8 +60,8 @@ const formatDateShort = (iso?: string | null) => {
   return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-const isProOrAbove = (ev: { plan?: string | null; theme_config?: any }) => {
-  const p = (ev.plan || ev.theme_config?.plan || ev.theme_config?.plan_tier || '').toLowerCase();
+const isProOrAbove = (ev: { theme_config?: any }) => {
+  const p = (ev.theme_config?.plan || ev.theme_config?.plan_tier || '').toLowerCase();
   return p === 'pro' || p === 'personalized' || p === 'personalizado' || p === 'premium' || p === 'concierge';
 };
 
@@ -126,7 +125,7 @@ const GiftRegistryPage: React.FC = () => {
 
     if (isMockBackend) {
       const mockEvents: UserEventSummary[] = [
-        { id: 'mock-event-id', title: 'Boda Ana & Luis', slug: 'boda-ana-y-luis', plan: 'pro' },
+        { id: 'mock-event-id', title: 'Boda Ana & Luis', slug: 'boda-ana-y-luis', theme_config: { plan_tier: 'pro' } },
       ];
       setUserEvents(mockEvents);
       if (!eventId) setEventId(mockEvents[0].id);
@@ -139,7 +138,7 @@ const GiftRegistryPage: React.FC = () => {
       setLoadingEvents(true);
       const { data, error } = await supabase
         .from('events')
-        .select('id, title, slug, plan, theme_config')
+        .select('id, title, slug, theme_config')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 

@@ -100,16 +100,16 @@ export function useFeatureAccess(eventId: string | undefined, eventPlan?: 'clasi
                 try {
                     let resolvedPlan: string | null = eventPlan || null;
 
-                    // 1. Check the event's own plan column and theme_config
+                    // 1. Check the event's own theme_config (invitto.events has no dedicated `plan` column)
                     if (!resolvedPlan) {
                         const { data: eventData, error: eventError } = await supabase
                             .from('events')
-                            .select('plan, theme_config')
+                            .select('theme_config')
                             .eq('id', eventId)
                             .maybeSingle();
 
                         if (!eventError && eventData) {
-                            resolvedPlan = eventData.plan || eventData.theme_config?.plan || eventData.theme_config?.plan_tier || null;
+                            resolvedPlan = eventData.theme_config?.plan || eventData.theme_config?.plan_tier || null;
                         }
                     }
 

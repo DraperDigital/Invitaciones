@@ -237,10 +237,9 @@ begin
     and  es.status = 'active'
   limit 1;
 
-  -- 2. Plan en events.plan o events.theme_config->>'plan'
+  -- 2. Plan en events.theme_config->>'plan' / 'plan_tier' (invitto.events no tiene columna `plan`)
   if v_plan_id is null then
     select coalesce(
-      nullif(trim(e.plan), ''),
       nullif(trim(e.theme_config->>'plan'), ''),
       nullif(trim(e.theme_config->>'plan_tier'), '')
     )
@@ -263,7 +262,25 @@ begin
     end if;
   end if;
 
-  -- 3. Fallback a plan clásico (restrictivo por defecto)
+  -- 3. Plan del perfil del dueño (mismo orden que get_event_feature_access)
+  if v_plan_id is null then
+    select pl.id
+    into   v_plan_id
+    from   events e
+    join   profiles pr on pr.id = e.user_id
+    join   plans pl on pl.code = case lower(coalesce(pr.plan_tier, 'clasico'))
+      when 'classic'       then 'clasico'
+      when 'clasica'       then 'clasico'
+      when 'clásica'       then 'clasico'
+      when 'personalizado' then 'pro'
+      when 'personalized'  then 'pro'
+      else lower(coalesce(pr.plan_tier, 'clasico'))
+    end
+    where  e.id = p_event_id
+    limit 1;
+  end if;
+
+  -- 4. Fallback a plan clásico (restrictivo por defecto)
   if v_plan_id is null then
     select id into v_plan_id from plans where code = 'clasico' limit 1;
   end if;

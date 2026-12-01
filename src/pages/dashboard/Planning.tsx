@@ -150,12 +150,11 @@ const ShareButton: React.FC<{ planning: Planning; isDemo: boolean; toast: any }>
 interface PlanningUserEvent {
     id: string;
     title: string;
-    plan?: string | null;
     theme_config?: any;
 }
 
-const isEligibleForPlanning = (ev: { plan?: string | null; theme_config?: any }) => {
-    const p = (ev.plan || ev.theme_config?.plan || '').toLowerCase();
+const isEligibleForPlanning = (ev: { theme_config?: any }) => {
+    const p = (ev.theme_config?.plan || ev.theme_config?.plan_tier || '').toLowerCase();
     return p === 'pro' || p === 'personalized' || p === 'personalizado' || p === 'premium' || p === 'concierge';
 };
 
@@ -195,7 +194,7 @@ const PlanningPage: React.FC = () => {
         (async () => {
             const { data, error } = await supabase
                 .from('events')
-                .select('id, title, plan, theme_config')
+                .select('id, title, theme_config')
                 .eq('user_id', user.id)
                 .order('created_at', { ascending: false });
 
@@ -310,7 +309,7 @@ const PlanningPage: React.FC = () => {
 
         const eligible = userEvents.filter(isEligibleForPlanning);
         if (eligible.length === 0) {
-            return <UpgradeState planName={userEvents[0]?.plan || 'Clásica'} />;
+            return <UpgradeState planName={userEvents[0]?.theme_config?.plan || userEvents[0]?.theme_config?.plan_tier || 'Clásica'} />;
         }
 
         return (
