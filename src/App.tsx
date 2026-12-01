@@ -150,15 +150,17 @@ function AppRoutes() {
         <Route path="/baby-posada" element={<Navigate to="/i/boda-cinematica-motion-premium" replace />} />
         <Route path="/baby-posada-revelacion" element={<Navigate to="/i/boda-cinematica-motion-premium" replace />} />
         <Route path="/aviso-de-privacidad" element={<AvisoPrivacidadPage />} />
-        <Route path="/privacy-policy"      element={<Navigate to="/aviso-de-privacidad" replace />} />
+        <Route path="/privacy-policy"      element={<AvisoPrivacidadPage />} />
+        <Route path="/privacy"             element={<AvisoPrivacidadPage />} />
         <Route path="/terminos-y-condiciones" element={<Terms />} />
-        <Route path="/terminos"      element={<Navigate to="/terminos-y-condiciones" replace />} />
+        <Route path="/terminos"      element={<Terms />} />
+        <Route path="/terms"         element={<Terms />} />
         <Route path="/cookies"       element={<CookiesPolicyPage />} />
         <Route path="/politica-de-cookies" element={<Navigate to="/cookies" replace />} />
         <Route path="/nosotros"      element={<AboutPage />} />
-        <Route path="/about"         element={<Navigate to="/nosotros" replace />} />
+        <Route path="/about"         element={<AboutPage />} />
         <Route path="/contacto"      element={<ContactPage />} />
-        <Route path="/contact"       element={<Navigate to="/contacto" replace />} />
+        <Route path="/contact"       element={<ContactPage />} />
         <Route path="/concierge"     element={<Concierge />} />
         <Route path="/concierge-service" element={<ConciergeLanding />} />
         <Route path="/confirma"      element={<ConciergeLanding />} />

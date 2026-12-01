@@ -1778,14 +1778,14 @@ export default function HomePage() {
                         <div className="col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
                             <p className="text-xs font-bold uppercase tracking-widest text-white">Contacto y Legal</p>
                             <ul className="space-y-2 text-xs text-slate-400">
-                                <li><Link to="/nosotros" className="hover:text-white transition-colors">Nosotros</Link></li>
+                                <li><Link to="/about" className="hover:text-white transition-colors">Nosotros</Link></li>
                                 <li><Link to="/contacto" className="hover:text-white transition-colors">Contacto</Link></li>
                                 <li><a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">WhatsApp Soporte</a></li>
                                 <li><a href="tel:+525650314529" className="hover:text-white transition-colors">+52 56 5031 4529</a></li>
                                 <li><a href="mailto:soporte@invitto.com.mx" className="hover:text-white transition-colors">soporte@invitto.com.mx</a></li>
                                 <li><Link to="/login" className="hover:text-white transition-colors">Iniciar sesión</Link></li>
-                                <li><Link to="/terminos-y-condiciones" className="hover:text-white transition-colors">Términos y Condiciones</Link></li>
-                                <li><Link to="/aviso-de-privacidad" className="hover:text-white transition-colors">Aviso de Privacidad</Link></li>
+                                <li><Link to="/terms" className="hover:text-white transition-colors">Términos y Condiciones</Link></li>
+                                <li><Link to="/privacy-policy" className="hover:text-white transition-colors">Aviso de Privacidad</Link></li>
                                 <li><Link to="/cookies" className="hover:text-white transition-colors">Política de Cookies</Link></li>
                             </ul>
                         </div>
