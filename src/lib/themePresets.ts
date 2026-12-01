@@ -686,6 +686,20 @@ export const THEME_PRESET_PROFILES: Record<string, ThemeProfile> = {
         heroBgColor: '#F5F1E8',
         typographyPreset: 'romantica'
     },
+    'medianoche': {
+        label: 'Medianoche',
+        desc: 'Medianoche: boda azul noche y plata con boleto de apertura, marcos barrocos, calendario, línea de tiempo curva, medallón de cuenta regresiva y parallax; el azul se cambia desde el editor',
+        icon: '🌙',
+        primaryColor: '#13295C',
+        accentColor: '#C6CEDA',
+        cardBgColor: '#FFFFFF',
+        sectionBgColor: '#0B1A3D',
+        textPrimary: '#E9EDF6',
+        textSecondary: '#C9D0DE',
+        heroTextColor: '#FFFFFF',
+        heroBgColor: '#13295C',
+        typographyPreset: 'elegante'
+    },
     'relicario': {
         label: 'Relicario',
         desc: 'Relicario: XV años en blanco, negro y rosa con nombre en manuscrita, código de música, moño, Save the Date, relicario con fotos de niña, cuenta regresiva, itinerario ilustrado y dress code',
@@ -1266,6 +1280,7 @@ export const CANONICAL_TEMPLATES: CanonicalTemplate[] = [
     { id: 'editorial-bn', name: 'Editorial B&N', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Editorial', slug: 'boda-editorial-bn', icon: '🖤', plan: 'Premium', thumbnail: '/images/templates/editorial-bn.jpg' },
     { id: 'rosas-noche', name: 'Rosas Blancas de Noche', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Noche', slug: 'boda-rosas-noche', icon: '🤍', plan: 'Premium', thumbnail: '/images/templates/rosas-noche.jpg' },
     { id: 'salvia-eucalipto', name: 'Verde Salvia', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Botánica', slug: 'boda-salvia-eucalipto', icon: '🌿', plan: 'Premium', thumbnail: '/images/templates/salvia-eucalipto.jpg' },
+    { id: 'medianoche', name: 'Medianoche', category: 'boda', categories: ['boda'], categoryLabel: '#13295C', slug: 'boda-medianoche', icon: '🌙', plan: 'Premium', thumbnail: '/images/templates/medianoche.jpg' },
     { id: 'relicario', name: 'Relicario', category: 'xv', categories: ['xv'], categoryLabel: '#141414', slug: 'xv-relicario', icon: '🖤', plan: 'Clásica', thumbnail: '/images/templates/relicario.jpg' },
     { id: 'lienzo', name: 'Lienzo', category: 'boda', categories: ['boda'], categoryLabel: '#161616', slug: 'boda-lienzo', icon: '🤍', plan: 'Clásica', thumbnail: '/images/templates/lienzo.jpg' },
     { id: 'monograma', name: 'Monograma & Vinilo', category: 'boda', categories: ['boda'], categoryLabel: '#1C1C1C', slug: 'boda-monograma', icon: '💿', plan: 'Pro', thumbnail: '/images/templates/monograma.jpg' },
@@ -1448,7 +1463,7 @@ export function isConciergeTemplate(themeIdOrSlug?: string | null): boolean {
  * Plantillas con parallax (y efectos animados): requieren plan Pro o superior.
  * El plan Clásica no las incluye.
  */
-export const PRO_ONLY_TEMPLATES = ['monograma', 'memorias', 'olivo', 'rosas', 'hacienda', 'astronauta', 'unicornio', 'castillo', 'arcoiris', 'convivio', 'juguetes', 'capibaras', 'perritos', 'mariposas', 'globos3d', 'piloto', 'babyshower', 'bomberos', 'policias', 'hadas', 'hadita', 'pase-abordar', 'sobre-marino', 'terciopelo-vino', 'azul-acuarela', 'editorial-bn', 'rosas-noche', 'salvia-eucalipto', 'malva-empolvado', 'dulcelandia', 'pueblo-papel', 'bordado-lujo', 'epoca-bonita', 'noche-velas', 'posada-mexicana', 'brindis-oro', 'globos-champana', 'noche-disco', 'cena-gala', 'cierre-brillante', 'perlas-champana'];
+export const PRO_ONLY_TEMPLATES = ['medianoche', 'monograma', 'memorias', 'olivo', 'rosas', 'hacienda', 'astronauta', 'unicornio', 'castillo', 'arcoiris', 'convivio', 'juguetes', 'capibaras', 'perritos', 'mariposas', 'globos3d', 'piloto', 'babyshower', 'bomberos', 'policias', 'hadas', 'hadita', 'pase-abordar', 'sobre-marino', 'terciopelo-vino', 'azul-acuarela', 'editorial-bn', 'rosas-noche', 'salvia-eucalipto', 'malva-empolvado', 'dulcelandia', 'pueblo-papel', 'bordado-lujo', 'epoca-bonita', 'noche-velas', 'posada-mexicana', 'brindis-oro', 'globos-champana', 'noche-disco', 'cena-gala', 'cierre-brillante', 'perlas-champana'];
 
 export function isProOnlyTemplate(themeIdOrSlug?: string | null): boolean {
     if (!themeIdOrSlug) return false;

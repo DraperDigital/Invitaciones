@@ -415,6 +415,17 @@ PARALLAX_BY_THEME['dulce-espera'] = [
     ...sectionLayers('dulce-espera'),
 ];
 
+PARALLAX_BY_THEME.medianoche = [
+    { selector: '.mn-cover-bg', speed: 0.32, cssVar: '--py-bg', varOnly: true, max: 150 },
+    { selector: '.mn-cover-txt', speed: 0.16, max: 100 },
+    { selector: '.mn-stars--a', speed: 0.12, cssVar: '--py-art', varOnly: true, max: 120, fromTop: true },
+    { selector: '.mn-stars--b', speed: 0.24, cssVar: '--py-art', varOnly: true, max: 200, fromTop: true },
+    { selector: '.mn-ornate', speed: -0.05, cssVar: '--py-curl', varOnly: true, max: 16 },
+    { selector: '.mn-photo-1', speed: -0.06, max: 30 },
+    { selector: '.mn-photo-2', speed: 0.06, max: 30 },
+    { selector: '.mn-medal', speed: -0.07, max: 36 },
+];
+
 PARALLAX_BY_THEME['classic-elegance-pro'] = [
     { selector: '.cp-bg', speed: 0.32, cssVar: '--py-bg', varOnly: true, max: 150 },
     { selector: '.cp-content', speed: 0.14, max: 90 },
