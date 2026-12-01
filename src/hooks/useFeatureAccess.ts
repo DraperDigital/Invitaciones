@@ -17,7 +17,7 @@ function buildFallbackFeatures(planCode: string) {
         { code: 'show_gallery', status: 'enabled', upgrade_plan: null },
         { code: 'show_whatsapp_rsvp', status: 'enabled', upgrade_plan: null },
 
-        // Pro (8 adicionales -> 13)
+        // Pro (9 adicionales -> 14)
         { code: 'guest_dashboard', status: isPro ? 'enabled' : 'disabled', upgrade_plan: isPro ? null : 'Pro' },
         { code: 'reminders_automatic', status: isPro ? 'enabled' : 'disabled', upgrade_plan: isPro ? null : 'Pro' },
         { code: 'guest_import_excel', status: isPro ? 'enabled' : 'disabled', upgrade_plan: isPro ? null : 'Pro' },
@@ -26,10 +26,10 @@ function buildFallbackFeatures(planCode: string) {
         { code: 'access_control', status: isPro ? 'enabled' : 'disabled', upgrade_plan: isPro ? null : 'Pro' },
         { code: 'table_management', status: isPro ? 'enabled' : 'disabled', upgrade_plan: isPro ? null : 'Pro' },
         { code: 'background_music', status: isPro ? 'enabled' : 'disabled', upgrade_plan: isPro ? null : 'Pro' },
+        { code: 'event_planning', status: isPro ? 'enabled' : 'disabled', upgrade_plan: isPro ? null : 'Pro' },
 
-        // Premium (2 adicionales -> 15)
+        // Premium (1 adicional -> 15)
         { code: 'custom_domain', status: isPremium ? 'enabled' : 'disabled', upgrade_plan: isPremium ? null : 'Premium' },
-        { code: 'event_planning', status: isPremium ? 'enabled' : 'disabled', upgrade_plan: isPremium ? null : 'Premium' },
 
         // Concierge (2 adicionales -> 17)
         { code: 'smart_concierge', status: isConcierge ? 'enabled' : 'disabled', upgrade_plan: isConcierge ? null : 'Concierge' },

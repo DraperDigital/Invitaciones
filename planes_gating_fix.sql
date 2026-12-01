@@ -161,13 +161,13 @@ INSERT INTO plan_features (plan_id, feature_id)
 SELECT p.id, f.id FROM plans p, features f
 WHERE p.code = 'clasico' AND f.code IN ('show_details', 'show_countdown', 'show_map', 'show_gallery', 'show_whatsapp_rsvp');
 
--- Pro (13)
+-- Pro (14)
 INSERT INTO plan_features (plan_id, feature_id)
 SELECT p.id, f.id FROM plans p, features f
 WHERE p.code = 'pro' AND f.code IN (
   'show_details', 'show_countdown', 'show_map', 'show_gallery', 'show_whatsapp_rsvp',
   'guest_dashboard', 'reminders_automatic', 'guest_import_excel', 'metrics_dashboard',
-  'qr_passes', 'access_control', 'table_management', 'background_music'
+  'qr_passes', 'access_control', 'table_management', 'background_music', 'event_planning'
 );
 
 -- Premium (15)

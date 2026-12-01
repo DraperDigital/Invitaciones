@@ -241,7 +241,6 @@ function AppRoutes() {
 import ScrollToTop from './components/ScrollToTop';
 import FloatingWhatsAppButton from './components/FloatingWhatsAppButton';
 import ChristmasOverlay from './components/seasonal/ChristmasOverlay';
-const LaunchPromoPopup = React.lazy(() => import('./components/LaunchPromoPopup'));
 
 function RoutedApp() {
   const location = useLocation();
@@ -253,10 +252,6 @@ function RoutedApp() {
       <ErrorBoundary key={location.pathname} resetKey={location.pathname}>
         <AppRoutes />
       </ErrorBoundary>
-      {/* Launch promo popup — self-contained, only renders on public routes */}
-      <Suspense fallback={null}>
-        <LaunchPromoPopup />
-      </Suspense>
       {/* Botón flotante de WhatsApp — solo en páginas públicas */}
       <FloatingWhatsAppButton />
       {/* Cookie Consent Banner */}
