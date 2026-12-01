@@ -45,6 +45,7 @@ import OlivoHero from '../components/themes/OlivoHero';
 import MemoriasHero from '../components/themes/MemoriasHero';
 import LienzoHero from '../components/themes/LienzoHero';
 import RelicarioHero from '../components/themes/RelicarioHero';
+import MedianocheHero from '../components/themes/MedianocheHero';
 import { TemplateTextsProvider, T, useT } from '../lib/templateTexts';
 import MonogramaHero from '../components/themes/MonogramaHero';
 import NavidadLayeredHero from '../components/themes/NavidadLayeredHero';
@@ -711,6 +712,13 @@ export default function InvitationPage() {
             borderColor: '#D9D2C4', cardBorder: '#D9D2C4',
             accentOverride: '#1C1C1C', fontPreset: 'elegante',
             heroRadius: '0px', cardRadius: '2px',
+        },
+        'medianoche': {
+            sectionBg: '#0B1A3D', sectionBgAlt: '#0B1A3D', cardBg: '#FFFFFF',
+            textPrimary: '#E9EDF6', textSecondary: '#C9D0DE',
+            borderColor: '#C6CEDA', cardBorder: '#C6CEDA',
+            accentOverride: '#13295C', fontPreset: 'elegante',
+            heroRadius: '0px', cardRadius: '4px',
         },
         'relicario': {
             sectionBg: '#FFFFFF', sectionBgAlt: '#FFFFFF', cardBg: '#FFFFFF',
@@ -3436,6 +3444,9 @@ export default function InvitationPage() {
         }
         if (cfg.theme === 'monograma') {
             return <MonogramaHero key="hero" event={event} cfg={cfg} countdown={countdown} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
+        }
+        if (cfg.theme === 'medianoche') {
+            return <MedianocheHero key="hero" event={event} cfg={cfg} countdown={countdown} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
         }
         if (cfg.theme === 'relicario') {
             return <RelicarioHero key="hero" event={event} cfg={cfg} countdown={countdown} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
