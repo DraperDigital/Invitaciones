@@ -5,6 +5,9 @@ import * as Sentry from "@sentry/react";
 import './index.css'
 import App from './App.tsx'
 import { setupDeferredAnalytics } from './lib/analytics'
+import { registerInvittoWebMcpTools } from './lib/webmcp'
+
+registerInvittoWebMcpTools();
 
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,

@@ -1,18 +1,38 @@
+ErrorDocument 404 /404.html
+
+# Ensure Markdown and JSON discovery resources use proper MIME types
+AddType "text/markdown; charset=utf-8" .md
+AddType "application/json; charset=utf-8" .json
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
 
-  # Return real 404 for ai-catalog.json and missing json, xml, txt files
-  RewriteCond %{REQUEST_URI} ^/(\.well-known/)?ai-catalog\.json$ [NC,OR]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_URI} \.(json|xml|txt)$ [NC]
-  RewriteRule ^ - [R=404,L]
+  # 1. Content negotiation: serve Markdown when an agent requests Accept: text/markdown
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^$ /index.md [L]
 
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_FILENAME} !-l
-  RewriteRule . /index.html [L]
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^planes/?$ /pricing.md [L]
+
+  # 2. Serve existing static files (including /.well-known/mcp/server-card.json, /robots.txt, /sitemap.xml, /llms.txt, /index.md)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d [OR]
+  RewriteCond %{REQUEST_FILENAME} -l
+  RewriteRule ^ - [L]
+
+  # 3. Return real HTTP 404 for missing machine-readable or .well-known files
+  RewriteRule ^(\.well-known/|.*\.(json|xml|txt|md))$ - [R=404,L,NC]
+
+  # 4. Known SPA routes -> rewrite to /index.html (HTTP 200)
+  RewriteRule ^(ejemplos|planes|planes/(clasica|pro|premium|concierge)|faq|checkout|login|std|save-the-date|save-the-dates|aviso-de-privacidad|privacy-policy|terminos-y-condiciones|terminos|cookies|politica-de-cookies|nosotros|about|contacto|contact|concierge|concierge-service|confirma|invitto-confirma|one|corporativo|comparativas|blog|planeador|planeacion|carlos-y-frida|carlosyfrida|cecilia-70|boda-cinematica-motion-premium|baby-posada|baby-posada-revelacion)/?$ /index.html [L,NC]
+  RewriteRule ^(invitaciones-digitales-[a-z0-9-]+|guia-[a-z0-9-]+|planeador-de-(bodas|eventos)|invitto-vs-[a-z0-9-]+)/?$ /index.html [L,NC]
+  RewriteRule ^(i|std|preview|invitacion|blog|plan|planeador)/.+ /index.html [L,NC]
+  RewriteRule ^dashboard(/.*)?$ /index.html [L,NC]
+
+  # 5. Any unknown / missing URL returns a real HTTP 404 (never HTTP 200)
+  RewriteRule ^ - [R=404,L]
 </IfModule>
 
 # ── Browser Caching & Performance ───────────────────────────────────────────
@@ -24,6 +44,7 @@
 
   # HTML: Never cache SPA shell
   ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/markdown "access plus 0 seconds"
 
   # Hashed / Static Assets
   ExpiresByType text/css "access plus 1 year"
@@ -41,14 +62,34 @@
 </IfModule>
 
 <IfModule mod_headers.c>
-  # 1. HTML files: always revalidate so users receive new deploys instantly
+  # 1. HTML files: always revalidate + advertise agent resources via RFC 8288 Link headers
   <FilesMatch "\.(html|htm)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires 0
   </FilesMatch>
 
-  # 2. Hashed build assets in /assets/ (JS, CSS, chunked media): 1 year + immutable
+  <FilesMatch "^index\.html$">
+    Header always set Link "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/json\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    Header always append Vary "Accept"
+  </FilesMatch>
+
+  # 2. Markdown representations for AI agents
+  <FilesMatch "\.md$">
+    Header always set Content-Type "text/markdown; charset=utf-8"
+    Header always set Link "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/json\""
+    Header always append Vary "Accept"
+    Header always set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  # 3. MCP Server Card (SEP-1649)
+  <FilesMatch "server-card\.json$">
+    Header always set Content-Type "application/json; charset=utf-8"
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+
+  # 4. Hashed build assets in /assets/ (JS, CSS, chunked media): 1 year + immutable
   <FilesMatch "^.*-[a-zA-Z0-9_-]{8,}\.(js|css|woff2?|png|jpe?g|webp|svg)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
@@ -58,12 +99,12 @@
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
 
-  # 3. Unhashed media and public assets: 30 days (2592000 seconds)
+  # 5. Unhashed media and public assets: 30 days (2592000 seconds)
   <FilesMatch "\.(ico|jpe?g|png|gif|svg|webp|woff|woff2)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 
-  # 4. Security Headers (Hostinger)
+  # 6. Security Headers (Hostinger)
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"

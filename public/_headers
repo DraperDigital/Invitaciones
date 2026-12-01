@@ -1,18 +1,39 @@
 # Netlify Headers Configuration
 
-# 1. HTML files: no-cache
+# 1. HTML files: no-cache + RFC 8288 Link headers for AI agents
 /
   Cache-Control: no-cache, no-store, must-revalidate
+  Vary: Accept
+  Link: </llms.txt>; rel="describedby"; type="text/markdown", </index.md>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"
+
 /index.html
   Cache-Control: no-cache, no-store, must-revalidate
+  Vary: Accept
+  Link: </llms.txt>; rel="describedby"; type="text/markdown", </index.md>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"
+
 /*.html
   Cache-Control: no-cache, no-store, must-revalidate
 
-# 2. Hashed build assets: 1 year immutable
+# 2. Agent-readable Markdown & MCP Server Card
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Vary: Accept
+  Cache-Control: no-cache, must-revalidate
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/.well-known/mcp/server-card.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+# 3. Hashed build assets: 1 year immutable
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 3. Static files in /public without hash: 30 days (2592000s)
+# 4. Static files in /public without hash: 30 days (2592000s)
 /*.png
   Cache-Control: public, max-age=2592000
 /*.jpg

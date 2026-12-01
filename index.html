@@ -4,15 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="dEA9agZFo4kwem8d-_uXtbbTJuJZ-oZHtM542ywmLSM" />
-    <!-- Per-route <title>, <meta description>, canonical, OG tags and JSON-LD are
-         injected at runtime by <Seo /> (react-helmet-async).
-         Pre-rendering (todo: vite-plugin-prerender) will serialize per-route tags
-         into the HTML shipped from the CDN. -->
-
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
+
+    <!-- Agent & Machine-Readable Alternates -->
+    <link rel="alternate" type="text/markdown" href="https://invitto.com.mx/index.md" title="Invitto Markdown" />
+    <link rel="describedby" type="text/markdown" href="https://invitto.com.mx/llms.txt" title="Invitto llms.txt" />
 
     <!-- Preload local LCP hero image (Isabel & Rodrigo) with responsive srcset -->
     <link
@@ -34,50 +33,216 @@
       crossorigin
     />
 
-    <!-- Static Primary SEO Meta Tags (overridden by react-helmet-async on route change) -->
-    <title>Invitto · Invitaciones Digitales Inteligentes para Bodas, XV Años y Eventos</title>
-    <meta name="description" content="Crea tu invitación digital con confirmación de asistencia en tiempo real por WhatsApp, pases QR, mapas interactivos, mesa de regalos y música. Hecho en México." />
-    <link rel="canonical" href="https://invitto.com.mx/" />
+    <!-- Static Primary SEO Meta Tags (synchronized with react-helmet-async on route changes) -->
+    <title data-rh="true">Invitto · Invitaciones Digitales Inteligentes para Bodas, XV Años y Eventos</title>
+    <meta data-rh="true" name="description" content="Crea tu invitación digital con confirmación de asistencia en tiempo real por WhatsApp, pases QR, mapas interactivos, mesa de regalos y música. Hecho en México." />
+    <link data-rh="true" rel="canonical" href="https://invitto.com.mx/" />
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Invitto" />
+    <meta property="og:locale" content="es_MX" />
     <meta property="og:url" content="https://invitto.com.mx/" />
     <meta property="og:title" content="Invitto · Invitaciones Digitales Inteligentes" />
     <meta property="og:description" content="Deja de perseguir invitados. Confirmación de asistencia en tiempo real por WhatsApp, pases QR y mesas organizadas." />
-    <meta property="og:image" content="https://invitto.com.mx/og-image.png" />
+    <meta property="og:image" content="https://invitto.com.mx/logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Invitto · Invitaciones Digitales Inteligentes" />
     <meta name="twitter:description" content="Deja de perseguir invitados. Confirmación de asistencia en tiempo real por WhatsApp, pases QR y mesas organizadas." />
-    <meta name="twitter:image" content="https://invitto.com.mx/og-image.png" />
+    <meta name="twitter:image" content="https://invitto.com.mx/logo.png" />
 
-    <!-- Google tag (gtag.js) + Microsoft Clarity now load from src/lib/analytics.ts,
-         gated on cookie consent (invitto_cookie_consent === 'all') and called from
-         main.tsx after window `load`. Kept out of index.html so there's a single
-         source of truth for the tracker IDs and the consent check. -->
+    <!-- Static Structured Data (JSON-LD) directly readable by non-JS crawlers and AI agents -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["Organization", "LocalBusiness"],
+            "@id": "https://invitto.com.mx/#organization",
+            "name": "Invitto",
+            "legalName": "Invitto México",
+            "url": "https://invitto.com.mx/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://invitto.com.mx/logo.png"
+            },
+            "image": "https://invitto.com.mx/logo.png",
+            "description": "Plataforma mexicana de invitaciones digitales inteligentes con confirmación de asistencia (RSVP) en tiempo real por WhatsApp, pases QR y planeador de eventos.",
+            "email": "soporte@invitto.com.mx",
+            "telephone": "+52-56-5031-4529",
+            "priceRange": "$499 - $4,499 MXN",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "León",
+              "addressRegion": "Guanajuato",
+              "addressCountry": "MX"
+            },
+            "areaServed": {
+              "@type": "Country",
+              "name": "México"
+            },
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "telephone": "+52-56-5031-4529",
+                "email": "soporte@invitto.com.mx",
+                "contactType": "customer support",
+                "availableLanguage": ["Spanish"],
+                "areaServed": "MX"
+              }
+            ],
+            "sameAs": [
+              "https://www.instagram.com/invitto.mx/",
+              "https://www.facebook.com/invitto.mx/",
+              "https://www.tiktok.com/@invitto.mx",
+              "https://wa.me/5215650314529"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://invitto.com.mx/#website",
+            "name": "Invitto",
+            "url": "https://invitto.com.mx/",
+            "inLanguage": "es-MX",
+            "publisher": { "@id": "https://invitto.com.mx/#organization" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://invitto.com.mx/ejemplos?category={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://invitto.com.mx/#webpage",
+            "url": "https://invitto.com.mx/",
+            "name": "Invitto · Invitaciones Digitales Inteligentes para Bodas, XV Años y Eventos",
+            "description": "Crea tu invitación digital con confirmación de asistencia en tiempo real por WhatsApp, pases QR, mapas interactivos, mesa de regalos y música. Hecho en México.",
+            "isPartOf": { "@id": "https://invitto.com.mx/#website" },
+            "about": { "@id": "https://invitto.com.mx/#organization" },
+            "inLanguage": "es-MX"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://invitto.com.mx/#software",
+            "name": "Invitto",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Web",
+            "url": "https://invitto.com.mx/",
+            "description": "Plataforma web de invitaciones digitales con RSVP en tiempo real, pases QR y planeador de bodas y eventos en México.",
+            "offers": {
+              "@type": "AggregateOffer",
+              "priceCurrency": "MXN",
+              "lowPrice": "499",
+              "highPrice": "4499",
+              "offerCount": "4",
+              "availability": "https://schema.org/InStock"
+            },
+            "publisher": { "@id": "https://invitto.com.mx/#organization" }
+          },
+          {
+            "@type": "Product",
+            "@id": "https://invitto.com.mx/#product",
+            "name": "Invitto — Invitaciones Digitales con RSVP Inteligente",
+            "description": "Invitaciones digitales con confirmación en tiempo real por WhatsApp, pases QR y control de asistentes para bodas, XV años y eventos en México.",
+            "brand": { "@type": "Brand", "name": "Invitto" },
+            "offers": {
+              "@type": "AggregateOffer",
+              "priceCurrency": "MXN",
+              "lowPrice": "499",
+              "highPrice": "4499",
+              "offerCount": "4",
+              "price": "499",
+              "availability": "https://schema.org/InStock"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://invitto.com.mx/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "¿Cuánto cuestan las invitaciones digitales de Invitto?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Invitto ofrece 4 planes de pago único por evento en pesos mexicanos (MXN): Clásica ($499), Pro ($1,699), Premium ($2,499) y Concierge ($4,499). No hay suscripciones ni cobros recurrentes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Mis invitados necesitan descargar una app para ver la invitación o confirmar?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Las invitaciones funcionan 100% en el navegador de cualquier celular (Android o iPhone) mediante un enlace web que puedes compartir por WhatsApp."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Cómo funciona la confirmación de asistencia y los pases QR?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Cada invitado confirma desde la invitación web y tu panel se actualiza en tiempo real con confirmados, acompañantes y pases digitales con código QR para control de acceso el día del evento."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root">
-      <!-- SEO Fallback Content for Crawlers (Replaced by React on mount) -->
+      <!-- Static Semantic Fallback Content for Crawlers and Agents (replaced by React on mount) -->
       <div class="seo-fallback" style="position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden;">
-        <p class="seo-fallback-title"><strong>Invitto — Invitaciones Digitales Elegantes</strong></p>
-        <p>Crea, comparte y gestiona las invitaciones de tus eventos en minutos. Bodas, XV años, cumpleaños y bautizos con confirmación de asistencia (RSVP) integrada y pases digitales con código QR.</p>
-        
-        <p class="seo-fallback-section"><strong>Características principales de las invitaciones digitales</strong></p>
-        <ul>
-          <li><strong>Pases con código QR:</strong> Control de acceso ágil y seguro en la entrada de tu evento.</li>
-          <li><strong>Confirmación en tiempo real (RSVP):</strong> Tus invitados confirman su asistencia directamente en el sitio web y tu lista se actualiza al instante.</li>
-          <li><strong>Diseño moderno y premium:</strong> Plantillas interactivas elegantes, personalizadas con tu estilo, música de fondo, galería de fotos y más.</li>
-          <li><strong>Ubicación inteligente:</strong> Mapas integrados con Waze y Google Maps para guiar a tus invitados al salón de eventos o iglesia.</li>
-          <li><strong>Mesa de regalos:</strong> Comparte tus enlaces a Amazon, Liverpool o datos bancarios para lluvia de sobres.</li>
-        </ul>
+        <header>
+          <h1>Invitto — Invitaciones Digitales Inteligentes en México</h1>
+          <nav aria-label="Navegación principal">
+            <a href="/planes">Planes y precios</a>
+            <a href="/ejemplos">Catálogo de ejemplos</a>
+            <a href="/planeador-de-bodas">Planeador de bodas</a>
+            <a href="/invitaciones-digitales-de-boda">Guía de bodas</a>
+            <a href="/faq">Preguntas frecuentes</a>
+            <a href="/nosotros">Acerca de Invitto</a>
+            <a href="/contacto">Contacto</a>
+          </nav>
+        </header>
 
-        <p class="seo-fallback-section"><strong>Invitaciones digitales para todo tipo de eventos</strong></p>
-        <ul>
-          <li>Invitaciones digitales para Bodas</li>
-          <li>Invitaciones digitales para XV Años / Quinceañeras</li>
-          <li>Invitaciones digitales para Cumpleaños y Aniversarios</li>
-          <li>Invitaciones digitales para Bautizos y Primeras Comuniones</li>
-        </ul>
-        <a href="/planes">Crear mi invitación digital en Invitto</a>
+        <main>
+          <p>Crea, comparte y gestiona las invitaciones de tus eventos en minutos. Bodas, XV años, cumpleaños, bautizos y eventos privados con confirmación de asistencia (RSVP) en tiempo real, pases digitales con código QR y planeador de eventos. Pago único en MXN desde $499.</p>
+
+          <h2>Características principales</h2>
+          <ul>
+            <li><strong>Pases con código QR:</strong> Control de acceso ágil y seguro en la entrada de tu evento.</li>
+            <li><strong>Confirmación en tiempo real (RSVP):</strong> Tus invitados confirman su asistencia directamente en el sitio web y tu lista se actualiza al instante.</li>
+            <li><strong>Planeador de eventos:</strong> Presupuesto, proveedores, pagos y cronograma del Día B.</li>
+            <li><strong>Ubicación inteligente:</strong> Mapas integrados con Waze y Google Maps.</li>
+            <li><strong>Mesa de regalos:</strong> Comparte enlaces a Amazon, Liverpool o datos bancarios para lluvia de sobres.</li>
+          </ul>
+
+          <h2>Planes y precios (MXN, pago único)</h2>
+          <ul>
+            <li><a href="/planes/clasica">Plan Clásica — $499 MXN</a></li>
+            <li><a href="/planes/pro">Plan Pro — $1,699 MXN</a></li>
+            <li><a href="/planes/premium">Plan Premium — $2,499 MXN</a></li>
+            <li><a href="/planes/concierge">Plan Concierge — $4,499 MXN</a></li>
+          </ul>
+        </main>
+
+        <footer>
+          <p>Invitto México · León, Guanajuato, México</p>
+          <p>
+            Correo: <a href="mailto:soporte@invitto.com.mx">soporte@invitto.com.mx</a> ·
+            Teléfono: <a href="tel:+525650314529">+52 56 5031 4529</a> ·
+            <a href="https://wa.me/5215650314529">WhatsApp Soporte</a>
+          </p>
+          <nav aria-label="Enlaces legales y de negocio">
+            <a href="/nosotros">Nosotros</a>
+            <a href="/contacto">Contacto</a>
+            <a href="/terminos-y-condiciones">Términos y Condiciones</a>
+            <a href="/aviso-de-privacidad">Aviso de Privacidad</a>
+            <a href="/cookies">Política de Cookies</a>
+            <a href="/llms.txt">llms.txt</a>
+            <a href="/pricing.md">Precios en Markdown</a>
+          </nav>
+        </footer>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

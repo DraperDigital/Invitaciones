@@ -4,6 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>404 — Página no encontrada | Invitto</title>
+  <meta name="description" content="La página que buscas no existe en Invitto. Explora nuestras invitaciones digitales, planes o ejemplos." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://invitto.com.mx/404.html" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -20,6 +24,7 @@
     }
     h1 { font-size: 3rem; margin: 0 0 1rem; color: #DF3B94; }
     p { font-size: 1.1rem; color: #475569; max-width: 480px; margin: 0 1rem 1.5rem; }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
     a {
       display: inline-block;
       padding: 0.75rem 1.5rem;
@@ -29,12 +34,17 @@
       border-radius: 0.75rem;
       font-weight: 600;
     }
-    a:hover { background: #C52A7C; }
+    a.secondary { background: #F1F5F9; color: #222B38; }
+    a:hover { opacity: 0.9; }
   </style>
 </head>
 <body>
   <h1>404</h1>
   <p>El recurso que buscas no existe o ha cambiado de dirección.</p>
-  <a href="/">Volver al inicio</a>
+  <div class="actions">
+    <a href="/">Volver al inicio</a>
+    <a href="/ejemplos" class="secondary">Ver ejemplos</a>
+    <a href="/planes" class="secondary">Planes y precios</a>
+  </div>
 </body>
 </html>

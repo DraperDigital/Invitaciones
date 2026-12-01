@@ -1,0 +1,67 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card/v1.json",
+  "name": "invitto",
+  "title": "Invitto — Invitaciones Digitales Inteligentes",
+  "version": "1.0.0",
+  "description": "Plataforma mexicana de invitaciones digitales interactivas con RSVP en tiempo real, pases QR y planeador de eventos.",
+  "protocolVersion": "2025-03-26",
+  "endpoint": "https://invitto.com.mx/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://invitto.com.mx/mcp"
+  },
+  "homepageUrl": "https://invitto.com.mx/",
+  "documentationUrl": "https://invitto.com.mx/llms.txt",
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "search_templates",
+      "description": "Busca plantillas de invitaciones digitales de Invitto por categoría de evento y plan."
+    },
+    {
+      "name": "get_pricing_plans",
+      "description": "Consulta los planes de pago único en MXN de Invitto (Clásica, Pro, Premium y Concierge)."
+    },
+    {
+      "name": "get_contact_info",
+      "description": "Obtiene los canales oficiales de contacto y soporte de Invitto en México."
+    }
+  ],
+  "resources": [
+    {
+      "uri": "https://invitto.com.mx/llms.txt",
+      "name": "Invitto Overview (llms.txt)",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "https://invitto.com.mx/pricing.md",
+      "name": "Invitto Pricing (MXN)",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "https://invitto.com.mx/index.md",
+      "name": "Invitto Homepage (Markdown)",
+      "mimeType": "text/markdown"
+    }
+  ],
+  "authentication": {
+    "required": false,
+    "schemes": []
+  },
+  "contact": {
+    "email": "soporte@invitto.com.mx",
+    "telephone": "+52-56-5031-4529",
+    "url": "https://invitto.com.mx/contacto"
+  }
+}

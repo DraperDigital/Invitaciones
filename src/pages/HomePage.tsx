@@ -13,19 +13,69 @@ import { WHATSAPP_SUPPORT_URL } from '../lib/constants';
 const HOMEPAGE_JSONLD = [
     {
         '@context': 'https://schema.org',
-        '@type': 'Organization',
+        '@type': ['Organization', 'LocalBusiness'],
+        '@id': 'https://invitto.com.mx/#organization',
         name: 'Invitto',
-        url: 'https://invitto.com.mx',
+        legalName: 'Invitto México',
+        url: 'https://invitto.com.mx/',
         logo: 'https://invitto.com.mx/logo.png',
+        image: 'https://invitto.com.mx/logo.png',
         description: 'Invitaciones digitales con control de confirmaciones para bodas, XV años y eventos privados en México.',
+        email: 'soporte@invitto.com.mx',
+        telephone: '+52-56-5031-4529',
+        priceRange: '$499 - $4,499 MXN',
+        address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'León',
+            addressRegion: 'Guanajuato',
+            addressCountry: 'MX',
+        },
         areaServed: { '@type': 'Country', name: 'México' },
+        contactPoint: [
+            {
+                '@type': 'ContactPoint',
+                telephone: '+52-56-5031-4529',
+                email: 'soporte@invitto.com.mx',
+                contactType: 'customer support',
+                availableLanguage: ['Spanish'],
+                areaServed: 'MX',
+            },
+        ],
+        sameAs: [
+            'https://www.instagram.com/invitto.mx/',
+            'https://www.facebook.com/invitto.mx/',
+            'https://www.tiktok.com/@invitto.mx',
+            WHATSAPP_SUPPORT_URL,
+        ],
     },
     {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
+        '@id': 'https://invitto.com.mx/#website',
         name: 'Invitto',
-        url: 'https://invitto.com.mx',
+        url: 'https://invitto.com.mx/',
         inLanguage: 'es-MX',
+        publisher: { '@id': 'https://invitto.com.mx/#organization' },
+        potentialAction: {
+            '@type': 'SearchAction',
+            target: 'https://invitto.com.mx/ejemplos?category={search_term_string}',
+            'query-input': 'required name=search_term_string',
+        },
+    },
+    {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Invitto',
+        applicationCategory: 'LifestyleApplication',
+        operatingSystem: 'Web',
+        url: 'https://invitto.com.mx/',
+        offers: {
+            '@type': 'AggregateOffer',
+            priceCurrency: 'MXN',
+            lowPrice: '499',
+            highPrice: '4499',
+            offerCount: '4',
+        },
     },
     {
         '@context': 'https://schema.org',
@@ -1728,11 +1778,15 @@ export default function HomePage() {
                         <div className="col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
                             <p className="text-xs font-bold uppercase tracking-widest text-white">Contacto y Legal</p>
                             <ul className="space-y-2 text-xs text-slate-400">
+                                <li><Link to="/nosotros" className="hover:text-white transition-colors">Nosotros</Link></li>
+                                <li><Link to="/contacto" className="hover:text-white transition-colors">Contacto</Link></li>
                                 <li><a href={WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">WhatsApp Soporte</a></li>
+                                <li><a href="tel:+525650314529" className="hover:text-white transition-colors">+52 56 5031 4529</a></li>
                                 <li><a href="mailto:soporte@invitto.com.mx" className="hover:text-white transition-colors">soporte@invitto.com.mx</a></li>
                                 <li><Link to="/login" className="hover:text-white transition-colors">Iniciar sesión</Link></li>
-                                <li><Link to="/terminos-y-condiciones" className="hover:text-white transition-colors">Términos</Link></li>
-                                <li><Link to="/aviso-de-privacidad" className="hover:text-white transition-colors">Privacidad</Link></li>
+                                <li><Link to="/terminos-y-condiciones" className="hover:text-white transition-colors">Términos y Condiciones</Link></li>
+                                <li><Link to="/aviso-de-privacidad" className="hover:text-white transition-colors">Aviso de Privacidad</Link></li>
+                                <li><Link to="/cookies" className="hover:text-white transition-colors">Política de Cookies</Link></li>
                             </ul>
                         </div>
 

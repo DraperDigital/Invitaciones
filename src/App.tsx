@@ -46,6 +46,8 @@ const SettingsPage        = React.lazy(() => import('./pages/dashboard/SettingsP
 const AvisoPrivacidadPage  = React.lazy(() => import('./pages/AvisoPrivacidadPage'));
 const Terms               = React.lazy(() => import('./pages/Terms'));
 const CookiesPolicyPage   = React.lazy(() => import('./pages/CookiesPolicyPage'));
+const AboutPage           = React.lazy(() => import('./pages/AboutPage'));
+const ContactPage         = React.lazy(() => import('./pages/ContactPage'));
 const Concierge           = React.lazy(() => import('./pages/Concierge'));
 const ConciergeLanding    = React.lazy(() => import('./pages/ConciergeLanding'));
 const DesignEditor        = React.lazy(() => import('./pages/DesignEditor'));
@@ -148,10 +150,15 @@ function AppRoutes() {
         <Route path="/baby-posada" element={<Navigate to="/i/boda-cinematica-motion-premium" replace />} />
         <Route path="/baby-posada-revelacion" element={<Navigate to="/i/boda-cinematica-motion-premium" replace />} />
         <Route path="/aviso-de-privacidad" element={<AvisoPrivacidadPage />} />
+        <Route path="/privacy-policy"      element={<Navigate to="/aviso-de-privacidad" replace />} />
         <Route path="/terminos-y-condiciones" element={<Terms />} />
         <Route path="/terminos"      element={<Navigate to="/terminos-y-condiciones" replace />} />
         <Route path="/cookies"       element={<CookiesPolicyPage />} />
         <Route path="/politica-de-cookies" element={<Navigate to="/cookies" replace />} />
+        <Route path="/nosotros"      element={<AboutPage />} />
+        <Route path="/about"         element={<Navigate to="/nosotros" replace />} />
+        <Route path="/contacto"      element={<ContactPage />} />
+        <Route path="/contact"       element={<Navigate to="/contacto" replace />} />
         <Route path="/concierge"     element={<Concierge />} />
         <Route path="/concierge-service" element={<ConciergeLanding />} />
         <Route path="/confirma"      element={<ConciergeLanding />} />
