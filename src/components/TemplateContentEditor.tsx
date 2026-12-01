@@ -107,7 +107,7 @@ export default function TemplateContentEditor({ theme, eventId, values, onValues
                     </div>
                     {shown.map((t) => {
                         const changed = Object.prototype.hasOwnProperty.call(texts, t.key);
-                        const long = t.label.length > 60;
+                        const long = t.label.length > 60 || t.label.includes('\n');
                         return (
                             <div key={t.key} className="space-y-1">
                                 <div className="flex items-center justify-between">
