@@ -4074,6 +4074,7 @@ export const MOCK_EVENTS: Event[] = [
             hashtag: '#AnaYCarlos2026',
             countdown: true,
             backgroundMusic: true,
+            music_url: '/sounds/boda-demo.mp3',
             message: 'Con la bendición de Dios y nuestros padres, queremos compartir con ustedes el día más importante de nuestras vidas.'
         },
         slug: 'boda-ana-y-carlos-premium',

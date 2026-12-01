@@ -1,6 +1,16 @@
+import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { Edit2 } from 'lucide-react';
 import { getHeroBackgroundStyle } from '../../lib/heroImagePosition';
+import './ClassicPremium.css';
+
+/**
+ * Clásica Atemporal Premium — negro y oro.
+ * Portada a pantalla completa con parallax, polvo dorado, marco art déco, monograma con laureles,
+ * nombres en oro con brillo, cuenta regresiva en placas y botón de música.
+ * Las secciones de abajo se visten en ClassicPremium.css (texturas, ornamentos y tarjetas).
+ */
 
 interface Props {
     event: any;
@@ -12,134 +22,128 @@ interface Props {
     onEditHero?: () => void;
 }
 
-export default function ClassicEleganceProHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEditHero: _onEditHero }: Props) {
-    const eventDate = new Date(event.date_time || Date.now());
-    const gold = cfg.accent_color || cfg.accentColor || '#D4AF37';
-    const heroBg = cfg.heroBgColor || cfg.hero_bg_color || '#0A0A0A';
-    const heroText = cfg.hero_text_color || cfg.heroTextColor || '#F5D76E';
+/* Polvo dorado: posiciones fijas (sin aleatorio en cada render) */
+const DUST = Array.from({ length: 26 }, (_, i) => ({
+    left: (i * 37) % 100,
+    delay: (i * 0.73) % 9,
+    dur: 9 + ((i * 1.7) % 7),
+    size: 2 + (i % 3),
+}));
 
-    const getInitials = () => {
-        if (!event?.title) return 'E & W';
-        const parts = event.title.split(/ y | & | Y | e | E /i);
-        if (parts.length >= 2) return `${parts[0].trim()[0]} & ${parts[1].trim()[0]}`;
-        return event.title.slice(0, 3).toUpperCase();
-    };
+const Corner = ({ className }: { className: string }) => (
+    <svg className={className} viewBox="0 0 80 80" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
+        <path d="M2 78V2h76" />
+        <path d="M8 78V8h70" opacity=".55" />
+        <path d="M2 22c10 0 20-10 20-20M14 2l6 6-6 6-6-6z" />
+    </svg>
+);
+
+const Laurel = () => (
+    <svg className="cp-laurel" viewBox="0 0 220 120" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" aria-hidden="true">
+        <path d="M110 112C70 110 40 84 34 40" />
+        <path d="M110 112c40-2 70-28 76-72" />
+        {Array.from({ length: 7 }).map((_, i) => {
+            const t = i / 7;
+            const xl = 34 + t * 60, yl = 40 + Math.pow(t, 0.8) * 66;
+            const xr = 220 - xl;
+            return (
+                <g key={i}>
+                    <ellipse cx={xl} cy={yl} rx="9" ry="3.4" transform={`rotate(${-60 + t * 70} ${xl} ${yl})`} />
+                    <ellipse cx={xr} cy={yl} rx="9" ry="3.4" transform={`rotate(${60 - t * 70} ${xr} ${yl})`} />
+                </g>
+            );
+        })}
+    </svg>
+);
+
+export default function ClassicEleganceProHero({ event, cfg, countdown, heroImageUrl, scrollToSection, onEditHero }: Props) {
+    const eventDate = new Date(event?.date_time || Date.now());
+    const valid = !isNaN(eventDate.getTime());
+    const title: string = event?.title || 'Eleanor & William';
+    const parts = title.split(/\s+(?:&|y|Y|e|E)\s+/);
+    const nameA = (parts[0] || title).trim();
+    const nameB = parts.length > 1 ? parts.slice(1).join(' & ').trim() : '';
+    const iniA = (nameA[0] || '').toUpperCase();
+    const iniB = (nameB[0] || '').toUpperCase();
+    const logo = cfg.decorative_image_url || cfg.decorativeImage;
+    const hasMusic = !!(cfg.music_url || cfg.musicUrl);
+    const [playing, setPlaying] = useState(false);
+
+    useEffect(() => {
+        if (!hasMusic) return;
+        const iv = window.setInterval(() => {
+            const b = document.querySelector<HTMLButtonElement>('button[aria-label*="música de fondo"]');
+            setPlaying(!!b && (b.getAttribute('aria-label') || '').startsWith('Pausar'));
+        }, 600);
+        return () => window.clearInterval(iv);
+    }, [hasMusic]);
+    const toggleMusic = () => document.querySelector<HTMLButtonElement>('button[aria-label*="música de fondo"]')?.click();
+
+    const showCount = cfg.showCountdown !== false && countdown && (countdown.days > 0 || countdown.hours > 0 || countdown.minutes > 0 || countdown.seconds > 0);
 
     return (
-        <section id="hero" className="w-full relative overflow-hidden select-none" style={{ backgroundColor: heroBg }}>
+        <section id="hero" className="cp-hero select-none">
+            {onEditHero && <button type="button" onClick={onEditHero} className="cp-edit" aria-label="Editar portada"><Edit2 className="h-4 w-4" /></button>}
 
-            {/* ── Full-screen hero image ── */}
-            <div
-                className="relative w-full flex flex-col overflow-hidden"
-                style={{ minHeight: '95vh' }}
-            >
-                {/* Background photo (or fallback gradient) — separate layer so zoom/position never affects the content */}
-                <div
-                    className="absolute inset-0"
-                    style={heroImageUrl
-                        ? getHeroBackgroundStyle(cfg, heroImageUrl)
-                        : { background: `linear-gradient(135deg, #141414 0%, #1a1208 50%, ${heroBg} 100%)` }}
-                />
+            <div className="cp-bg">
+                <div className="cp-bg-img" style={heroImageUrl ? getHeroBackgroundStyle(cfg, heroImageUrl) : { background: 'linear-gradient(135deg,#141414,#1a1208 50%,#0a0a0a)' }} />
+            </div>
+            <div className="cp-shade" />
+            <div className="cp-dust" aria-hidden="true">
+                {DUST.map((d, i) => <i key={i} style={{ left: `${d.left}%`, animationDelay: `${d.delay}s`, animationDuration: `${d.dur}s`, width: d.size, height: d.size }} />)}
+            </div>
 
-                {/* Multi-layer overlay: bottom heavy black, subtle top vignette */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20" />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent" />
+            <div className="cp-frame" aria-hidden="true">
+                <Corner className="cp-corner cp-corner--tl" /><Corner className="cp-corner cp-corner--tr" />
+                <Corner className="cp-corner cp-corner--bl" /><Corner className="cp-corner cp-corner--br" />
+            </div>
 
-                {/* ── Top nav bar ── */}
-                <header className="relative z-20 w-full pt-8 pb-5 px-6 flex items-center justify-between border-b"
-                    style={{ borderColor: `${gold}30` }}>
-                    {/* Left nav */}
-                    <nav className="hidden sm:flex gap-6 text-[10px] uppercase tracking-[0.3em] font-sans font-semibold"
-                        style={{ color: `${gold}CC` }}>
-                        <button onClick={() => scrollToSection('location')} className="hover:text-white transition-colors">Eventos</button>
-                        <button onClick={() => scrollToSection('itinerary')} className="hover:text-white transition-colors">Itinerario</button>
-                    </nav>
-
-                    {/* Center monogram / logo */}
-                    <div className="flex flex-col items-center">
-                        {(cfg.decorative_image_url || cfg.decorativeImage) ? (
-                            <img
-                                src={cfg.decorative_image_url || cfg.decorativeImage}
-                                alt="Logo o Monograma"
-                                className="h-9 sm:h-12 w-auto max-w-[140px] object-contain"
-                            />
-                        ) : (
-                            <>
-                                <svg width="28" height="14" viewBox="0 0 40 20" fill="none" stroke={gold} strokeWidth="1.2">
-                                    <path d="M20 2 L25 10 L35 4 L30 18 L10 18 L5 4 L15 10 Z" />
-                                    <circle cx="20" cy="2" r="1.5" fill={gold} />
-                                </svg>
-                                <span className="text-base sm:text-lg font-serif tracking-[0.3em] font-light mt-1"
-                                    style={{ color: gold }}>
-                                    {getInitials()}
-                                </span>
-                            </>
-                        )}
+            <header className="cp-top">
+                {logo ? <img src={logo} alt="Monograma" className="cp-logo" /> : (
+                    <div className="cp-crest">
+                        <Laurel />
+                        <span className="cp-crest-ini">{iniA}<em>&amp;</em>{iniB}</span>
                     </div>
+                )}
+            </header>
 
-                    {/* Right nav */}
-                    <nav className="hidden sm:flex gap-6 text-[10px] uppercase tracking-[0.3em] font-sans font-semibold"
-                        style={{ color: `${gold}CC` }}>
-                        <button onClick={() => scrollToSection('rsvp')} className="hover:text-white transition-colors">RSVP</button>
-                        <button onClick={() => scrollToSection('hotels')} className="hover:text-white transition-colors">Hoteles</button>
-                    </nav>
-                </header>
+            <div className="cp-content">
+                <p className="cp-kicker">{cfg.subtitle || 'Nuestra boda'}</p>
+                <h1 className="cp-names">
+                    <span className="cp-foil">{nameA}</span>
+                    {nameB && <span className="cp-amp">&amp;</span>}
+                    {nameB && <span className="cp-foil">{nameB}</span>}
+                </h1>
+                <div className="cp-date">
+                    <span className="cp-rule" />
+                    <span>{valid ? format(eventDate, "dd · MMMM · yyyy", { locale: es }).toUpperCase() : ''}</span>
+                    <span className="cp-rule" />
+                </div>
+                {event?.venue_name && <p className="cp-venue">{event.venue_name}</p>}
 
-                {/* ── Bottom content block ── */}
-                <div className="relative z-10 mt-auto pb-12 sm:pb-16 px-6 text-center text-white max-w-2xl mx-auto w-full">
-
-                    {/* Tagline */}
-                    <p className="text-[10px] sm:text-xs uppercase tracking-[0.5em] font-sans font-semibold mb-5 opacity-80"
-                        style={{ color: gold }}>
-                        {cfg.subtitle || 'Nuestra Boda'}
-                    </p>
-
-                    {/* Title */}
-                    <h1 className="font-serif font-light leading-tight mb-5 break-normal hyphens-none"
-                        style={{
-                            fontSize: 'clamp(1.75rem, 6vw, 4.5rem)',
-                            color: heroText,
-                        }}>
-                        {event?.title || 'ELEANOR & WILLIAM'}
-                    </h1>
-
-                    {/* Date + venue */}
-                    <div className="inline-flex items-center gap-3 mb-8 px-5 py-2 border text-xs font-sans tracking-[0.25em] uppercase"
-                        style={{ borderColor: `${gold}40`, color: `${gold}EE` }}>
-                        <span>{format(eventDate, "dd 'de' MMMM, yyyy", { locale: es }).toUpperCase()}</span>
-                        <span className="opacity-40">|</span>
-                        <span>{event?.venue_name || 'Lugar del Evento'}</span>
-                    </div>
-
-                    {/* ── Countdown ── */}
-                    {cfg.showCountdown !== false && (
-                        <div className="border-t border-b py-5" style={{ borderColor: `${gold}35` }}>
-                            <div className="theme-classicpro-countdown flex justify-center gap-4 sm:gap-12 font-serif">
-                                {[
-                                    { label: 'Días',  value: countdown.days },
-                                    { label: 'Hrs',   value: countdown.hours },
-                                    { label: 'Min',   value: countdown.minutes },
-                                    { label: 'Seg',   value: countdown.seconds },
-                                ].map(item => (
-                                    <div key={item.label} className="text-center">
-                                        <span className="block text-3xl sm:text-4xl font-serif font-light"
-                                            style={{ color: heroText }}>
-                                            {String(item.value).padStart(2, '0')}
-                                        </span>
-                                        <span className="text-[9px] uppercase tracking-[0.3em] font-sans font-semibold opacity-50">
-                                            {item.label}
-                                        </span>
-                                    </div>
-                                ))}
+                {showCount && (
+                    <div className="cp-count">
+                        {[{ l: 'Días', v: countdown.days }, { l: 'Horas', v: countdown.hours }, { l: 'Min', v: countdown.minutes }, { l: 'Seg', v: countdown.seconds }].map((it) => (
+                            <div key={it.l} className="cp-plate">
+                                <b>{String(Math.max(0, it.v || 0)).padStart(2, '0')}</b>
+                                <span>{it.l}</span>
                             </div>
-                        </div>
+                        ))}
+                    </div>
+                )}
+
+                <div className="cp-actions">
+                    <button type="button" className="cp-btn" onClick={() => scrollToSection('rsvp')}>Confirmar asistencia</button>
+                    {hasMusic && (
+                        <button type="button" className={`cp-music ${playing ? 'is-on' : ''}`} onClick={toggleMusic} aria-label={playing ? 'Pausar nuestra canción' : 'Escuchar nuestra canción'}>
+                            <span className="cp-eq"><i /><i /><i /><i /></span>
+                            {playing ? 'Sonando' : 'Nuestra canción'}
+                        </button>
                     )}
                 </div>
-
-                {/* Bottom gold line accent */}
-                <div className="absolute bottom-0 left-0 right-0 h-0.5"
-                    style={{ background: `linear-gradient(to right, transparent, ${gold}, transparent)` }} />
             </div>
+
+            <button type="button" className="cp-scroll" onClick={() => window.scrollTo({ top: window.innerHeight * 0.95, behavior: 'smooth' })} aria-label="Bajar"><span /></button>
         </section>
     );
 }
