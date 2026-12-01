@@ -44,6 +44,7 @@ import HaciendaHero, { STORY_THEMES, storyAsset } from '../components/themes/Hac
 import OlivoHero from '../components/themes/OlivoHero';
 import MemoriasHero from '../components/themes/MemoriasHero';
 import LienzoHero from '../components/themes/LienzoHero';
+import RelicarioHero from '../components/themes/RelicarioHero';
 import { TemplateTextsProvider, T, useT } from '../lib/templateTexts';
 import MonogramaHero from '../components/themes/MonogramaHero';
 import NavidadLayeredHero from '../components/themes/NavidadLayeredHero';
@@ -710,6 +711,13 @@ export default function InvitationPage() {
             borderColor: '#D9D2C4', cardBorder: '#D9D2C4',
             accentOverride: '#1C1C1C', fontPreset: 'elegante',
             heroRadius: '0px', cardRadius: '2px',
+        },
+        'relicario': {
+            sectionBg: '#FFFFFF', sectionBgAlt: '#FFFFFF', cardBg: '#FFFFFF',
+            textPrimary: '#111111', textSecondary: '#6A6A6A',
+            borderColor: '#111111', cardBorder: '#111111',
+            accentOverride: '#141414', fontPreset: 'elegante',
+            heroRadius: '0px', cardRadius: '18px',
         },
         'lienzo': {
             sectionBg: '#FFFFFF', sectionBgAlt: '#FAFAFA', cardBg: '#FAFAFA',
@@ -3428,6 +3436,9 @@ export default function InvitationPage() {
         }
         if (cfg.theme === 'monograma') {
             return <MonogramaHero key="hero" event={event} cfg={cfg} countdown={countdown} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
+        }
+        if (cfg.theme === 'relicario') {
+            return <RelicarioHero key="hero" event={event} cfg={cfg} countdown={countdown} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
         }
         if (cfg.theme === 'lienzo') {
             return <LienzoHero key="hero" event={event} cfg={cfg} countdown={countdown} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;

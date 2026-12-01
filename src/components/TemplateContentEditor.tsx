@@ -54,6 +54,13 @@ export default function TemplateContentEditor({ theme, eventId, values, onValues
                             <label className={labelCls}>{f.label}</label>
                             {f.type === 'textarea' && <textarea rows={3} value={values[f.key] || ''} placeholder={f.placeholder} onChange={(e) => set(f.key, e.target.value)} className={inputCls} />}
                             {(f.type === 'text' || f.type === 'url') && <input type={f.type === 'url' ? 'url' : 'text'} value={values[f.key] || ''} placeholder={f.placeholder} onChange={(e) => set(f.key, e.target.value)} className={inputCls} />}
+                            {f.type === 'color' && (
+                                <div className="flex items-center gap-2">
+                                    <input type="color" value={values[f.key] || '#000000'} onChange={(e) => set(f.key, e.target.value)} className="h-9 w-9 rounded-full border border-stone-200 cursor-pointer" />
+                                    <input value={values[f.key] || ''} placeholder="Color de la plantilla" onChange={(e) => set(f.key, e.target.value)} className={inputCls} />
+                                    {values[f.key] && <button type="button" onClick={() => set(f.key, '')} className="text-[11px] text-stone-500 hover:text-red-500 whitespace-nowrap">Original</button>}
+                                </div>
+                            )}
                             {f.type === 'colors' && (
                                 <div className="flex flex-wrap items-center gap-2">
                                     {(values[f.key] || []).map((c: string, i: number) => (

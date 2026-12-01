@@ -409,6 +409,15 @@ export const HERO_PHOTO_SLOTS: Record<string, HeroPhotoSlotDef> = {
         heroHelpText: 'Foto de la pareja con bordes de papel rasgado.',
         fields: ['hero_image_url', 'heroImage']
     },
+    'relicario': {
+        type: 'single',
+        photoCount: 1,
+        hasDecorativeImage: false,
+        isCircular: false,
+        heroLabel: 'Foto de portada',
+        heroHelpText: 'Foto vertical de la quinceañera. Las 2 primeras fotos de la galería van dentro del relicario de corazón (ideal: fotos de cuando era niña).',
+        fields: ['hero_image_url', 'heroImage']
+    },
     'lienzo': {
         type: 'single',
         photoCount: 1,
