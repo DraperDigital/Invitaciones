@@ -697,10 +697,10 @@ export default function EventDetails() {
                                 <Link to={`/dashboard/edit/${event.id}`} className="px-4 h-10 bg-white border border-stone-200 text-stone-600 hover:text-emerald-600 hover:border-emerald-600 rounded-xl text-[8px] uppercase font-black tracking-widest shadow-sm flex items-center justify-center gap-2 transition-all">
                                     <FileType className="h-3.5 w-3.5" /> <span className="xs:inline">Editar Info</span>
                                 </Link>
-                                <Link to={`/i/${event.slug || event.id}?t=admin`} className="px-4 h-10 bg-white border border-stone-200 text-stone-600 hover:text-[#BD7474] hover:border-[#BD7474] rounded-xl text-[8px] uppercase font-black tracking-widest shadow-sm flex items-center justify-center gap-2 transition-all" title="Editar diseño en vivo">
+                                <Link to={`/i/${event.slug || event.id}?edit=1`} className="px-4 h-10 bg-white border border-stone-200 text-stone-600 hover:text-[#BD7474] hover:border-[#BD7474] rounded-xl text-[8px] uppercase font-black tracking-widest shadow-sm flex items-center justify-center gap-2 transition-all" title="Editar diseño en vivo">
                                     <Palette className="h-3.5 w-3.5" /> <span className="xs:inline">Diseño en Vivo</span>
                                 </Link>
-                                <Link to={`/i/${event.slug || event.id}?t=admin`} target="_blank" className="px-4 h-10 bg-white border border-stone-200 text-stone-600 hover:text-[#1B2E1D] hover:border-[#1B2E1D] rounded-xl text-[8px] uppercase font-black tracking-widest shadow-sm flex items-center justify-center gap-2 transition-all">
+                                <Link to={`/i/${event.slug || event.id}`} target="_blank" rel="noopener noreferrer" className="px-4 h-10 bg-white border border-stone-200 text-stone-600 hover:text-[#1B2E1D] hover:border-[#1B2E1D] rounded-xl text-[8px] uppercase font-black tracking-widest shadow-sm flex items-center justify-center gap-2 transition-all">
                                     <Eye className="h-3.5 w-3.5" /> <span className="xs:inline">Ver</span>
                                 </Link>
                             </div>

@@ -265,7 +265,7 @@ const DashboardHome: React.FC = () => {
                                                     <Calendar className="h-3.5 w-3.5 text-amber-600" /> STD
                                                 </Link>
                                             )}
-                                            <Link to={`/i/${event.slug || event.id}?t=admin`} className="text-slate-500 font-bold hover:text-[#DF3B94] flex items-center gap-1 text-[10px] uppercase tracking-wider" title="Editar diseño en vivo">
+                                            <Link to={`/i/${event.slug || event.id}?edit=1`} className="text-slate-500 font-bold hover:text-[#DF3B94] flex items-center gap-1 text-[10px] uppercase tracking-wider" title="Editar diseño en vivo">
                                                 <Palette className="h-3.5 w-3.5 text-[#DF3B94]" /> Diseño
                                             </Link>
                                             <Link to={`/dashboard/events/${event.id}`} className="text-[#DF3B94] font-bold hover:underline flex items-center gap-1">

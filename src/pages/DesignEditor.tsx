@@ -1069,7 +1069,7 @@ export default function DesignEditor() {
                         </div>
                     </div>
                     <Link
-                        to={`/i/${event?.slug || event?.id || id}?t=admin`}
+                        to={`/i/${event?.slug || event?.id || id}?edit=1`}
                         className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#DF3B94] hover:bg-[#c22e7d] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md hover:shadow-lg transition-all shrink-0 hover:scale-[1.02] active:scale-95"
                     >
                         <Eye className="h-4 w-4" />
@@ -2968,7 +2968,7 @@ export default function DesignEditor() {
 
             {/* Live Preview Button */}
             <div className="flex justify-center pt-8 border-t border-stone-200">
-                <Link to={`/preview/${event?.slug || id}?t=admin`} target="_blank" className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#DF3B94] hover:text-[#222B38] transition-colors border-b border-[#DF3B94]/30 pb-1">
+                <Link to={`/preview/${event?.slug || id}?edit=1`} target="_blank" className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#DF3B94] hover:text-[#222B38] transition-colors border-b border-[#DF3B94]/30 pb-1">
                     Ver Plantilla de Ejemplo Completa →
                 </Link>
             </div>

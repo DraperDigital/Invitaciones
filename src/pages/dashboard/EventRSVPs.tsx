@@ -1226,7 +1226,7 @@ const EventRSVPs: React.FC = () => {
                             </Link>
 
                             <Link 
-                                to={`/i/${event.slug || event.id}?t=admin`} 
+                                to={`/i/${event.slug || event.id}`} 
                                 target="_blank" 
                                 rel="noopener noreferrer"
                                 className="h-11 min-h-[44px] px-2.5 sm:px-3 bg-white hover:bg-stone-50 border border-stone-200 hover:border-[#222B38] text-stone-700 rounded-xl text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap"

@@ -157,6 +157,8 @@ export default function InvitationPage() {
 
     // RSVP Status tracking
     const [rsvpSuccess, setRsvpSuccess] = useState(false);
+    const [rsvpIsPreview, setRsvpIsPreview] = useState(false);
+    const [confirmedGuestToken, setConfirmedGuestToken] = useState<string | null>(null);
     const [buzonAnim, setBuzonAnim] = useState(false);
     const [rsvpChoice, setRsvpChoice] = useState<'yes' | 'no' | null>(null);
     const [confirmaSettings, setConfirmaSettings] = useState<{ enabled: boolean; business_number: string } | null>(null);
@@ -165,6 +167,9 @@ export default function InvitationPage() {
     const [whatsappOptIn, setWhatsappOptIn] = useState(true);
     const [envelopeOpened, setEnvelopeOpened] = useState(false);
     const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+    const isMockEventId = (id?: string | null) =>
+        Boolean(id && (id.startsWith('mock-') || id.startsWith('demo-') || id.startsWith('evt-')));
 
     const baseSlug = slug?.replace(/-pro$|-premium$/, '');
     const currentVersion = slug?.endsWith('-premium') ? 'premium' : slug?.endsWith('-pro') ? 'pro' : 'classic';
@@ -175,12 +180,16 @@ export default function InvitationPage() {
 
     const isCanonicalDemoSlug = Boolean(
         (demoIndex !== -1) ||
-        (baseSlug && DEMO_BASE_SLUGS.includes(baseSlug))
+        (baseSlug && DEMO_BASE_SLUGS.includes(baseSlug)) ||
+        slug === 'boda-cinematica-motion-premium'
     );
 
     // ÚNICAMENTE es demo si corresponde a un slug oficial del catálogo de ejemplos
-    // y NUNCA si es un evento real de usuario o modo admin / creador
-    const isDemo = !isAdminMode && rawToken !== 'admin' && (rawToken === 'token-preview' || isCanonicalDemoSlug);
+    // (o token-preview explícito) y NUNCA si se cargó un evento real desde la base de datos
+    const isDemo = !isAdminMode && rawToken !== 'admin' && (
+        rawToken === 'token-preview' ||
+        (isCanonicalDemoSlug && (!event || isMockEventId(event.id)))
+    );
 
     // Disponibilidad de WhatsApp: Add-on Confirma por WhatsApp o plan Concierge
     const isWhatsAppAvailable = Boolean(
@@ -199,6 +208,17 @@ export default function InvitationPage() {
     // ── Theme name — derived from event config ──
     const themeName = event?.theme_config?.theme || 'classic';
     const isOwner = Boolean(user && event && user.id === event.user_id);
+
+    useEffect(() => {
+        if (!event || !user) return;
+        const ownerMatch = user.id === event.user_id;
+        const isGuestPreview = searchParams.get('preview') === 'guest';
+        const wantsAdmin = rawToken === 'admin' || searchParams.get('edit') === '1' || (ownerMatch && !guestToken);
+        if (wantsAdmin && ownerMatch && !isGuestPreview) {
+            setIsAdminMode(true);
+        }
+    }, [user, event, rawToken, guestToken, searchParams]);
+
     const checkoutIntent = syncCheckoutIntent(event?.id, searchParams);
     const publishCta = event ? getPublishCta(checkoutIntent, event.id, themeName) : null;
 
@@ -1385,11 +1405,30 @@ export default function InvitationPage() {
 
     const fetchEventAndGuest = async () => {
         setLoading(true);
+        setNotFound(false);
+        setEvent(null);
+        setGuest(null);
+        setRsvpSuccess(false);
+        setRsvpChoice(null);
+        setRsvpIsPreview(false);
+        setConfirmedGuestToken(null);
+        setError(null);
 
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug || '');
-        const decodedSlug = decodeURIComponent(slug || '');
-        const encodedSlug = encodeURIComponent(decodedSlug);
+        const normalizedSlug = (slug || '').trim();
+        let decodedSlug = normalizedSlug;
+        try {
+            decodedSlug = decodeURIComponent(normalizedSlug);
+        } catch {
+            decodedSlug = normalizedSlug;
+        }
 
+        if (!normalizedSlug) {
+            setNotFound(true);
+            setLoading(false);
+            return;
+        }
+
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(normalizedSlug);
         const isWizardPreview = searchParams.get('wizard_preview') === '1';
         const categoryParam = searchParams.get('category');
 
@@ -1398,43 +1437,51 @@ export default function InvitationPage() {
             return applyCategoryDemoOverlay(withWiz, categoryParam);
         };
 
-        // Fast-path: Check for mock demo events directly to load instantly without network latency
-        const mockMatch = MOCK_EVENTS.find(e => e.slug === slug || e.slug === decodedSlug || e.slug === encodedSlug || e.id === slug || (slug?.includes('cecilia') && (e.slug === 'cecilia-70' || e.slug === 'cumpleaños-cecilia-h2657')));
-        const isOfficialTemplateSlug = CANONICAL_TEMPLATES.some(t => t.slug === slug || t.slug === decodedSlug);
-        if (mockMatch && (isWizardPreview || !import.meta.env.VITE_SUPABASE_URL || isOfficialTemplateSlug || slug?.endsWith('-premium') || slug?.endsWith('-pro') || slug?.startsWith('cumple-') || slug?.startsWith('boda-') || slug?.startsWith('xv-') || slug?.startsWith('bautizo-') || slug?.startsWith('navidad-') || slug?.startsWith('posada-') || slug?.startsWith('fin-') || slug?.startsWith('graduacion-') || slug?.startsWith('baby-') || slug?.startsWith('gender-') || slug?.startsWith('dulce-espera-'))) {
-            setEvent(prepareDemoEvent(mockMatch));
+        // Solo permitir mocks para slugs EXACTOS del catálogo oficial de ejemplos (cero búsqueda difusa ni prefijos)
+        const isOfficialShowcaseSlug = (candidate: string): boolean => {
+            if (!candidate) return false;
+            if (candidate === 'boda-cinematica-motion-premium') return true;
+            if (CANONICAL_TEMPLATES.some(t => t.slug === candidate)) return true;
+            const candidateBase = candidate.replace(/-pro$|-premium$/, '');
+            return DEMO_BASE_SLUGS.includes(candidateBase);
+        };
+
+        const exactShowcaseMock = isOfficialShowcaseSlug(decodedSlug)
+            ? MOCK_EVENTS.find(e => e.slug === decodedSlug)
+            : undefined;
+
+        // Fast-path ÚNICAMENTE para vistas previas explícitas de plantillas del catálogo oficial o sin Supabase configurado
+        if (exactShowcaseMock && (isWizardPreview || rawToken === 'token-preview' || !import.meta.env.VITE_SUPABASE_URL)) {
+            setEvent(prepareDemoEvent(exactShowcaseMock));
             if (guestToken) {
                 const mockGuest = MOCK_GUESTS.find(g => g.guest_token === guestToken);
                 setGuest(mockGuest || null);
             }
-            if (rawToken === 'admin') setIsAdminMode(true);
             setLoading(false);
             return;
         }
 
         if (!import.meta.env.VITE_SUPABASE_URL) {
-            setEvent(mockMatch ? prepareDemoEvent(mockMatch) : null);
-            if (guestToken && mockMatch) {
-                const mockGuest = MOCK_GUESTS.find(g => g.guest_token === guestToken);
-                setGuest(mockGuest || null);
-            }
-            if (rawToken === 'admin') setIsAdminMode(true);
+            setNotFound(true);
             setLoading(false);
             return;
         }
 
-        const query = supabase.from('events').select('*');
+        // Fuente única de verdad: resolución exacta por id (UUID) o slug exacto en events
+        const baseQuery = supabase.from('events').select('*');
+        const slugCandidates = Array.from(new Set([normalizedSlug, decodedSlug].filter(Boolean)));
         const { data: eventData, error: eventError } = await (
             isUuid
-                ? query.eq('id', slug)
-                : query.or(`slug.eq."${slug}",slug.eq."${decodedSlug}",slug.eq."${encodedSlug}"`)
+                ? baseQuery.eq('id', normalizedSlug)
+                : slugCandidates.length === 1
+                    ? baseQuery.eq('slug', slugCandidates[0])
+                    : baseQuery.in('slug', slugCandidates)
         ).maybeSingle();
 
         if (eventError || !eventData) {
-            // FALLBACK TO MOCK_EVENTS FOR EXAMPLES SHOWCASE
-            const mockEventFallback = MOCK_EVENTS.find(e => e.slug === slug || e.slug === decodedSlug || e.slug === encodedSlug || e.id === slug || (slug?.includes('cecilia') && (e.slug === 'cecilia-70' || e.slug === 'cumpleaños-cecilia-h2657')));
-            if (mockEventFallback) {
-                setEvent(prepareDemoEvent(mockEventFallback));
+            // Fallback a MOCK_EVENTS ÚNICAMENTE si es un slug exacto del catálogo oficial de ejemplos
+            if (exactShowcaseMock) {
+                setEvent(prepareDemoEvent(exactShowcaseMock));
                 if (guestToken) {
                     const mockGuest = MOCK_GUESTS.find(g => g.guest_token === guestToken);
                     setGuest(mockGuest || null);
@@ -1443,7 +1490,8 @@ export default function InvitationPage() {
                 return;
             }
 
-            console.error('Event not found');
+            console.error('Event not found for slug:', decodedSlug, eventError || '');
+            setEvent(null);
             setNotFound(true);
             setLoading(false);
             return;
@@ -1485,12 +1533,12 @@ export default function InvitationPage() {
         if (guestToken) {
             try {
                 // Validar si el token parece un UUID válido antes de consultar al RPC
-                const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(guestToken);
+                const isTokenUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(guestToken);
                 
-                if (isUuid) {
+                if (isTokenUuid) {
                     const { data, error: rpcError } = await supabase.rpc('get_guest_by_token', {
                         p_token: guestToken,
-                        p_slug: slug
+                        p_slug: eventData.slug
                     });
 
                     if (!rpcError && data && data.guest) {
@@ -1522,6 +1570,8 @@ export default function InvitationPage() {
                             }
                             if (rsvpData.status === 'yes' || rsvpData.status === 'no') {
                                 setRsvpChoice(rsvpData.status as 'yes' | 'no');
+                                setConfirmedGuestToken(guestData.guest_token || guestData.id || null);
+                                setRsvpIsPreview(false);
                                 setRsvpSuccess(true);
                             }
                         }
@@ -1546,15 +1596,27 @@ export default function InvitationPage() {
 
     const handleRsvp = async (status: 'yes' | 'no', customReason?: string) => {
         if (!event) {
-            setError('No se pudo cargar el evento. Recarga la página e intenta de nuevo.');
+            setError('No pudimos registrar tu confirmación, intenta de nuevo o contacta al anfitrión.');
             return;
         }
 
         let cleanedName = guestName.trim();
+        const isPreviewToken = Boolean(
+            rawToken === 'admin' ||
+            rawToken === 'preview' ||
+            rawToken === 'token-preview' ||
+            guestToken === 'admin' ||
+            guestToken === 'preview' ||
+            guestToken === 'token-preview' ||
+            searchParams.get('wizard_preview') === '1' ||
+            searchParams.get('preview') === 'true' ||
+            searchParams.get('preview') === 'draft'
+        );
+
         if (!cleanedName) {
             if (guest?.name) {
                 cleanedName = guest.name.trim();
-            } else if (rawToken === 'token-preview' || isDemo) {
+            } else if (isDemo || isPreviewToken) {
                 cleanedName = 'Invitado de Ejemplo';
                 setGuestName('Invitado de Ejemplo');
             } else {
@@ -1573,39 +1635,37 @@ export default function InvitationPage() {
             const finalMessage = status === 'no'
                 ? (finalReason ? `[Declinó] ${finalReason}` : 'Declinó asistencia')
                 : (detailNote || 'Registro Directo');
-            
+
             // Priorizar el ID real del invitado cargado para evitar confusiones de tokens antiguos
             const activeToken = guest?.id || guestToken;
+            // Fuente única de verdad: siempre usar el slug real del evento cargado
+            const resolvedSlug = event.slug;
 
             console.log('Submit RSVP Debug:', {
-                slug,
+                slug: resolvedSlug,
                 status,
                 token: activeToken,
                 totalPlusOnes,
                 finalMessage
             });
 
-            // Detectar modo preview / demo para simular éxito sin tocar base de datos
+            // Detectar modo preview / demo SOLO para tokens/modos reales de vista previa
             const isPreviewRsvp = Boolean(
                 isDemo ||
+                isPreviewToken ||
                 activeToken === 'admin' ||
+                activeToken === 'preview' ||
                 activeToken === 'token-preview' ||
-                rawToken === 'admin' ||
-                rawToken === 'token-preview' ||
-                guestToken === 'admin' ||
-                guestToken === 'token-preview' ||
                 activeToken?.startsWith('token-') ||
                 guest?.id?.startsWith('guest-') ||
-                event?.id?.startsWith('mock-') ||
-                event?.id?.startsWith('demo-') ||
-                event?.id?.startsWith('evt-') ||
-                searchParams.get('wizard_preview') === '1' ||
-                searchParams.get('preview') === 'true'
+                isMockEventId(event?.id)
             );
 
             if (isPreviewRsvp) {
                 console.log('Preview / Demo RSVP simulation: bypassing database RPC', { status, activeToken });
                 setRsvpChoice(status);
+                setRsvpIsPreview(true);
+                setConfirmedGuestToken(null);
                 setRsvpSuccess(true);
                 setShowDeclineModal(false);
                 if (guest) {
@@ -1617,11 +1677,18 @@ export default function InvitationPage() {
                 return;
             }
 
+            if (!resolvedSlug) {
+                console.error('Missing event.slug for RSVP persistence', { eventId: event.id });
+                throw new Error('missing_event_slug');
+            }
+
+            let rpcData: any = null;
+
             if (activeToken) {
-                // Confirmación con token (RPC Bypass RLS)
-                const { error: rpcErr } = await supabase.rpc('submit_rsvp_by_token', {
+                // Confirmación con token personal (RPC Bypass RLS)
+                const { data, error: rpcErr } = await supabase.rpc('submit_rsvp_by_token', {
                     p_token: activeToken,
-                    p_slug: slug,
+                    p_slug: resolvedSlug,
                     p_status: status,
                     p_plus_ones: totalPlusOnes,
                     p_dietary: null,
@@ -1631,21 +1698,11 @@ export default function InvitationPage() {
                     console.error('RPC Submit Error:', rpcErr);
                     throw rpcErr;
                 }
-
-                if (guest?.id) {
-                    supabase
-                        .from('guests')
-                        .update({
-                            whatsapp_opt_in: (status === 'yes' && isWhatsAppRsvpVisible) ? whatsappOptIn : false,
-                            decline_reason: status === 'no' ? (finalReason || null) : null
-                        })
-                        .eq('id', guest.id)
-                        .then(() => {}, () => {});
-                }
+                rpcData = data;
             } else {
-                // Registro por nombre público (RPC Bypass RLS)
-                const { error: rpcErr } = await supabase.rpc('register_rsvp_by_name', {
-                    p_slug: slug,
+                // Registro público por nombre (RPC Bypass RLS)
+                const { data, error: rpcErr } = await supabase.rpc('register_rsvp_by_name', {
+                    p_slug: resolvedSlug,
                     p_name: cleanedName,
                     p_status: status,
                     p_plus_ones: totalPlusOnes
@@ -1654,31 +1711,72 @@ export default function InvitationPage() {
                     console.error('RPC Register Error:', rpcErr);
                     throw rpcErr;
                 }
+                rpcData = data;
             }
 
-            // Solo si llegamos aquí, marcamos como éxito
+            // Verificar persistencia real: el RPC debe devolver una fila/objeto válido con guest_id o token
+            const parsedRpc = typeof rpcData === 'string'
+                ? (() => { try { return JSON.parse(rpcData); } catch { return null; } })()
+                : rpcData;
+            const rpcRecord = Array.isArray(parsedRpc) ? parsedRpc[0] : parsedRpc;
+            const savedGuestId: string | null =
+                rpcRecord && typeof rpcRecord === 'object'
+                    ? (rpcRecord.guest_token || rpcRecord.guest_id || rpcRecord.id || rpcRecord.guest?.guest_token || rpcRecord.guest?.id || null)
+                    : null;
+            const isPersisted = Boolean(
+                rpcRecord &&
+                typeof rpcRecord === 'object' &&
+                rpcRecord.success !== false &&
+                typeof savedGuestId === 'string' &&
+                savedGuestId.trim().length > 0
+            );
+
+            if (!isPersisted || !savedGuestId) {
+                console.error('RPC RSVP did not confirm database persistence:', { rpcData, resolvedSlug, activeToken });
+                throw new Error('unconfirmed_persistence');
+            }
+
+            if (activeToken && guest?.id) {
+                supabase
+                    .from('guests')
+                    .update({
+                        whatsapp_opt_in: (status === 'yes' && isWhatsAppRsvpVisible) ? whatsappOptIn : false,
+                        decline_reason: status === 'no' ? (finalReason || null) : null
+                    })
+                    .eq('id', guest.id)
+                    .then(() => {}, () => {});
+            }
+
+            // Solo si la base confirmó el registro con un ID/token real, marcamos éxito y derivamos el pase QR
+            const verifiedPassToken = guest?.guest_token || savedGuestId.trim();
+            setConfirmedGuestToken(verifiedPassToken);
+            setRsvpIsPreview(false);
             setRsvpChoice(status);
             setRsvpSuccess(true);
+            setShowDeclineModal(false);
 
             const eventCategoria = event?.event_type || 'evento';
-            const eventSlug = slug || event?.slug || '';
 
             if (typeof window !== 'undefined' && (window as any).fbq) {
                 (window as any).fbq('trackCustom', 'InvitadoConfirmo', {
                     categoria: eventCategoria,
-                    slug: eventSlug
+                    slug: resolvedSlug
                 });
             }
             trackEvent('InvitadoConfirmo', {
                 categoria: eventCategoria,
-                slug: eventSlug,
+                slug: resolvedSlug,
                 status: status,
                 plus_ones: totalPlusOnes
             });
         } catch (err: any) {
             console.error('RSVP Full Error:', err);
-            const dbErrorMsg = err.message || err.details || 'Error de red';
-            setError(`Error al procesar: ${dbErrorMsg}. Por favor reintenta.`);
+            const friendlyError = 'No pudimos registrar tu confirmación, intenta de nuevo o contacta al anfitrión.';
+            setRsvpSuccess(false);
+            setRsvpIsPreview(false);
+            setConfirmedGuestToken(null);
+            setError(friendlyError);
+            toast.error(friendlyError);
         } finally {
             setSubmitting(false);
         }
@@ -3974,7 +4072,9 @@ export default function InvitationPage() {
 
     const renderRSVP = () => {
         const isConfirmaActive = isWhatsAppAvailable;
-        const guestRefToken = guest?.guest_token || guestToken || guest?.id || '';
+        const resolvedEventSlug = event?.slug || slug || '';
+        const verifiedPassToken = !rsvpIsPreview ? (confirmedGuestToken || guest?.guest_token || guest?.id || null) : null;
+        const guestRefToken = verifiedPassToken || guest?.guest_token || guest?.id || '';
         const rawBusinessNumber = (confirmaSettings?.business_number || event?.theme_config?.confirma_number || '').trim();
         const cleanBusinessNumber = rawBusinessNumber.replace(/\D/g, '') || '525512345678';
         const eventTitle = event?.title || 'el evento';
@@ -4035,9 +4135,15 @@ export default function InvitationPage() {
                         {rsvpSuccess ? (
                             <div className="animate-fade-in flex flex-col items-center lg:items-start text-center lg:text-left space-y-6">
                                 <div className={`h-16 w-16 rounded-full flex items-center justify-center shadow-sm border ${
-                                    rsvpChoice === 'yes' ? 'bg-green-50 border-green-100' : 'bg-[var(--section-bg-alt)] border-[var(--border-color)]'
+                                    rsvpIsPreview
+                                        ? 'bg-amber-50 border-amber-200'
+                                        : rsvpChoice === 'yes'
+                                            ? 'bg-green-50 border-green-100'
+                                            : 'bg-[var(--section-bg-alt)] border-[var(--border-color)]'
                                 }`}>
-                                    {rsvpChoice === 'yes' ? (
+                                    {rsvpIsPreview ? (
+                                        <Eye className="h-8 w-8 text-amber-600" />
+                                    ) : rsvpChoice === 'yes' ? (
                                         <CheckCircle2 className="h-8 w-8 text-green-500" />
                                     ) : (
                                         <X className="h-8 w-8 text-[var(--text-secondary)]" />
@@ -4046,23 +4152,27 @@ export default function InvitationPage() {
 
                                 <div>
                                     <h2 className="text-3xl font-serif text-[var(--text-primary)] mb-1">
-                                        {rsvpChoice === 'yes' ? '¡Confirmado!' : '¡Anotado!'}
+                                        {rsvpIsPreview
+                                            ? 'Vista previa — no se guarda'
+                                            : (rsvpChoice === 'yes' ? '¡Confirmado!' : '¡Anotado!')}
                                     </h2>
                                     <p className="text-[var(--text-secondary)] text-sm">
-                                        {rsvpChoice === 'yes' 
-                                            ? `Gracias ${guestName || 'por confirmar'}. Tu respuesta ha sido registrada.`
-                                            : `Lamentamos que no puedas acompañarnos, ${guestName || ''}. Se ha registrado tu respuesta.`}
+                                        {rsvpIsPreview
+                                            ? 'Esta es una simulación en modo vista previa. Tu respuesta no se registró en la base de datos.'
+                                            : rsvpChoice === 'yes'
+                                                ? `Gracias ${guestName || 'por confirmar'}. Tu respuesta ha sido registrada.`
+                                                : `Lamentamos que no puedas acompañarnos, ${guestName || ''}. Se ha registrado tu respuesta.`}
                                     </p>
                                 </div>
 
-                                {rsvpChoice === 'yes' && (
+                                {!rsvpIsPreview && rsvpChoice === 'yes' && verifiedPassToken && (
                                     <div className="lg:hidden w-full flex flex-col items-center gap-6">
                                         <div ref={qrCardRef} className="bg-[var(--section-bg-alt)] border border-[var(--border-color)] rounded-2xl p-6 flex flex-col items-center gap-4 w-full max-w-xs">
                                             <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)]">Tu pase de entrada</p>
                                             <div className="bg-[var(--section-bg)] p-3 rounded-xl shadow-sm">
                                                 <QRCodeCanvas
                                                     ref={qrCanvasRef}
-                                                    value={`${window.location.origin}/i/${slug}?t=${guestToken || guest?.id}`}
+                                                    value={`${window.location.origin}/i/${resolvedEventSlug}?t=${verifiedPassToken}`}
                                                     size={180}
                                                     level="M"
                                                     includeMargin={false}
@@ -4105,9 +4215,9 @@ export default function InvitationPage() {
                                     </div>
                                 )}
 
-                                {!guestToken && (
-                                    <button onClick={() => setRsvpSuccess(false)} className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-300 hover:text-[var(--text-secondary)] transition-colors pt-4">
-                                        MODIFICAR RESPUESTA
+                                {(rsvpIsPreview || !guestToken) && (
+                                    <button onClick={() => { setRsvpSuccess(false); setRsvpIsPreview(false); }} className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400 hover:text-[var(--text-secondary)] transition-colors pt-4 cursor-pointer">
+                                        {rsvpIsPreview ? 'PROBAR DE NUEVO' : 'MODIFICAR RESPUESTA'}
                                     </button>
                                 )}
                             </div>
@@ -4217,14 +4327,14 @@ export default function InvitationPage() {
                     </div>
 
                     <div className="hidden lg:flex flex-col items-center justify-center w-full max-w-md mx-auto">
-                        {rsvpSuccess && rsvpChoice === 'yes' ? (
+                        {rsvpSuccess && !rsvpIsPreview && rsvpChoice === 'yes' && verifiedPassToken ? (
                             <div className="w-full flex flex-col items-center gap-8">
                                 <div ref={qrCardDesktopRef} className="bg-[var(--section-bg)] border border-[var(--border-color)] rounded-[2rem] p-8 flex flex-col items-center gap-4 w-full shadow-2xl">
                                     <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-accent">Tu Pase de Entrada</p>
                                     <div className="bg-[var(--section-bg-alt)] p-4 rounded-2xl shadow-inner border border-[var(--card-border)]">
                                         <QRCodeCanvas
-                                            id={`qr-desktop-${guest?.id}`}
-                                            value={`${window.location.origin}/i/${slug}?t=${guestToken || guest?.id}`}
+                                            id={`qr-desktop-${verifiedPassToken}`}
+                                            value={`${window.location.origin}/i/${resolvedEventSlug}?t=${verifiedPassToken}`}
                                             size={200}
                                             level="H"
                                             fgColor={primaryColor}
@@ -4258,9 +4368,19 @@ export default function InvitationPage() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="bg-gradient-to-br from-[var(--section-bg-alt)] to-[var(--card-bg)] border border-[var(--border-color)] rounded-[2rem] p-12 flex flex-col items-center text-center gap-6 w-full shadow-2xl relative overflow-hidden opacity-50">
-                                <Shield className="h-10 w-10 text-[var(--text-secondary)]" />
-                                <h4 className="font-serif text-3xl text-[var(--text-primary)]">Pase de Acceso</h4>
+                            <div className="bg-gradient-to-br from-[var(--section-bg-alt)] to-[var(--card-bg)] border border-[var(--border-color)] rounded-[2rem] p-12 flex flex-col items-center text-center gap-6 w-full shadow-2xl relative overflow-hidden opacity-60">
+                                {rsvpSuccess && rsvpIsPreview ? (
+                                    <>
+                                        <Eye className="h-10 w-10 text-amber-600" />
+                                        <h4 className="font-serif text-2xl text-[var(--text-primary)]">Vista previa — no se guarda</h4>
+                                        <p className="text-xs text-[var(--text-secondary)]">El código QR se genera únicamente cuando una confirmación real se guarda.</p>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Shield className="h-10 w-10 text-[var(--text-secondary)]" />
+                                        <h4 className="font-serif text-3xl text-[var(--text-primary)]">Pase de Acceso</h4>
+                                    </>
+                                )}
                             </div>
                         )}
                     </div>
@@ -4350,9 +4470,15 @@ export default function InvitationPage() {
                         {rsvpSuccess ? (
                             <div className="animate-fade-in flex flex-col items-center text-center space-y-6 pt-2">
                                 <div className={`h-16 w-16 rounded-full flex items-center justify-center shadow-sm border ${
-                                    rsvpChoice === 'yes' ? 'bg-green-50 border-green-100' : 'bg-[var(--section-bg-alt)] border-[var(--border-color)]'
+                                    rsvpIsPreview
+                                        ? 'bg-amber-50 border-amber-200'
+                                        : rsvpChoice === 'yes'
+                                            ? 'bg-green-50 border-green-100'
+                                            : 'bg-[var(--section-bg-alt)] border-[var(--border-color)]'
                                 }`}>
-                                    {rsvpChoice === 'yes' ? (
+                                    {rsvpIsPreview ? (
+                                        <Eye className="h-8 w-8 text-amber-600" />
+                                    ) : rsvpChoice === 'yes' ? (
                                         <CheckCircle2 className="h-8 w-8 text-green-500" />
                                     ) : (
                                         <X className="h-8 w-8 text-[var(--text-secondary)]" />
@@ -4361,22 +4487,26 @@ export default function InvitationPage() {
 
                                 <div>
                                     <h2 className="text-3xl font-serif text-[var(--text-primary)] mb-1">
-                                        {rsvpChoice === 'yes' ? '¡Confirmado!' : '¡Anotado!'}
+                                        {rsvpIsPreview
+                                            ? 'Vista previa — no se guarda'
+                                            : (rsvpChoice === 'yes' ? '¡Confirmado!' : '¡Anotado!')}
                                     </h2>
                                     <p className="text-[var(--text-secondary)] text-sm">
-                                        {rsvpChoice === 'yes' 
-                                            ? `Gracias ${guestName || 'por confirmar'}. Tu respuesta ha sido registrada.`
-                                            : `Lamentamos que no puedas acompañarnos, ${guestName || ''}. Se ha registrado tu respuesta.`}
+                                        {rsvpIsPreview
+                                            ? 'Esta es una simulación en modo vista previa. Tu respuesta no se registró en la base de datos.'
+                                            : rsvpChoice === 'yes'
+                                                ? `Gracias ${guestName || 'por confirmar'}. Tu respuesta ha sido registrada.`
+                                                : `Lamentamos que no puedas acompañarnos, ${guestName || ''}. Se ha registrado tu respuesta.`}
                                     </p>
                                 </div>
 
-                                {rsvpChoice === 'yes' && (
+                                {!rsvpIsPreview && rsvpChoice === 'yes' && verifiedPassToken && (
                                     <div className="w-full flex flex-col items-center gap-6">
                                         <div ref={qrCardModalRef} className="bg-[var(--section-bg-alt)] border border-[var(--border-color)] rounded-2xl p-6 flex flex-col items-center gap-4 w-full max-w-xs shadow-md">
                                             <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-[var(--text-secondary)]">Tu pase de entrada</p>
                                             <div className="bg-white p-3 rounded-xl shadow-sm border border-stone-100">
                                                 <QRCodeCanvas
-                                                    value={`${window.location.origin}/i/${slug}?t=${guestToken || guest?.id}`}
+                                                    value={`${window.location.origin}/i/${resolvedEventSlug}?t=${verifiedPassToken}`}
                                                     size={180}
                                                     level="M"
                                                     includeMargin={false}
@@ -4419,9 +4549,9 @@ export default function InvitationPage() {
                                     </div>
                                 )}
 
-                                {!guestToken && (
-                                    <button onClick={() => setRsvpSuccess(false)} className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400 hover:text-[var(--text-secondary)] transition-colors pt-2 cursor-pointer">
-                                        MODIFICAR RESPUESTA
+                                {(rsvpIsPreview || !guestToken) && (
+                                    <button onClick={() => { setRsvpSuccess(false); setRsvpIsPreview(false); }} className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400 hover:text-[var(--text-secondary)] transition-colors pt-2 cursor-pointer">
+                                        {rsvpIsPreview ? 'PROBAR DE NUEVO' : 'MODIFICAR RESPUESTA'}
                                     </button>
                                 )}
                             </div>

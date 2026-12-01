@@ -207,7 +207,7 @@ export default function Dashboard() {
                                     Gestionar
                                 </Link>
                                 <Link 
-                                    to={`/i/${event.slug || event.id}?t=admin`} 
+                                    to={`/i/${event.slug || event.id}?edit=1`} 
                                     className="py-2.5 px-3 bg-[#DF3B94]/10 border border-[#DF3B94]/20 text-[#DF3B94] rounded-xl text-center text-xs font-bold uppercase tracking-wider hover:bg-[#DF3B94] hover:text-white transition-all flex items-center gap-1.5"
                                     title="Personalizar y editar diseño en vivo"
                                 >
