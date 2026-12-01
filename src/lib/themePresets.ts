@@ -686,6 +686,20 @@ export const THEME_PRESET_PROFILES: Record<string, ThemeProfile> = {
         heroBgColor: '#F5F1E8',
         typographyPreset: 'romantica'
     },
+    'lienzo': {
+        label: 'Lienzo',
+        desc: 'Lienzo: editorial en blanco con fotos en blanco y negro de esquinas redondeadas, monograma grande, nombres en manuscrita, programa del día y paleta de vestimenta',
+        icon: '🤍',
+        primaryColor: '#161616',
+        accentColor: '#161616',
+        cardBgColor: '#FAFAFA',
+        sectionBgColor: '#FFFFFF',
+        textPrimary: '#161616',
+        textSecondary: '#5F5F5F',
+        heroTextColor: '#161616',
+        heroBgColor: '#FFFFFF',
+        typographyPreset: 'moderna'
+    },
     'monograma': {
         label: 'Monograma & Vinilo',
         desc: 'Monograma & Vinilo: apertura con relieve y lacre, portada en blanco y negro con monograma, vinilo que gira con la música, historia en instantáneas, línea de tiempo y parallax',
@@ -1238,6 +1252,7 @@ export const CANONICAL_TEMPLATES: CanonicalTemplate[] = [
     { id: 'editorial-bn', name: 'Editorial B&N', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Editorial', slug: 'boda-editorial-bn', icon: '🖤', plan: 'Premium', thumbnail: '/images/templates/editorial-bn.jpg' },
     { id: 'rosas-noche', name: 'Rosas Blancas de Noche', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Noche', slug: 'boda-rosas-noche', icon: '🤍', plan: 'Premium', thumbnail: '/images/templates/rosas-noche.jpg' },
     { id: 'salvia-eucalipto', name: 'Verde Salvia', category: 'boda', categories: ['boda'], categoryLabel: 'Boda / Botánica', slug: 'boda-salvia-eucalipto', icon: '🌿', plan: 'Premium', thumbnail: '/images/templates/salvia-eucalipto.jpg' },
+    { id: 'lienzo', name: 'Lienzo', category: 'boda', categories: ['boda'], categoryLabel: '#161616', slug: 'boda-lienzo', icon: '🤍', plan: 'Clásica', thumbnail: '/images/templates/lienzo.jpg' },
     { id: 'monograma', name: 'Monograma & Vinilo', category: 'boda', categories: ['boda'], categoryLabel: '#1C1C1C', slug: 'boda-monograma', icon: '💿', plan: 'Pro', thumbnail: '/images/templates/monograma.jpg' },
     { id: 'memorias', name: 'Memorias', category: 'boda', categories: ['boda'], categoryLabel: '#141414', slug: 'boda-memorias', icon: '🖤', plan: 'Pro', thumbnail: '/images/templates/memorias.jpg' },
     { id: 'olivo', name: 'Olivo Editorial', category: 'boda', categories: ['boda'], categoryLabel: '#6B7A2E', slug: 'boda-olivo', icon: '🫒', plan: 'Pro', thumbnail: '/images/templates/olivo.jpg' },
