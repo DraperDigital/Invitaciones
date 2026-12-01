@@ -5,6 +5,7 @@ import { Edit2 } from 'lucide-react';
 import { T, useT } from '../../lib/templateTexts';
 import { ICONS, pickIcon } from './lineIcons';
 import './Relicario.css';
+import CoverPhoto from './CoverPhoto';
 
 /**
  * Plantilla "Relicario" (XV años, plan Clásica). Blanco y negro con un acento rosa editable:
@@ -128,7 +129,7 @@ export default function RelicarioHero({ event, cfg, countdown, heroImageUrl, scr
 
             {/* Portada */}
             <div className="rl-cover">
-                {heroImageUrl && <img className="rl-cover-img" src={heroImageUrl} alt={name} />}
+                {heroImageUrl && <CoverPhoto src={heroImageUrl} alt={name} imgClassName="rl-cover-img" />}
                 <div className="rl-cover-fade" />
                 <h1 className="rl-name">{name}</h1>
                 <div className="rl-cover-txt">

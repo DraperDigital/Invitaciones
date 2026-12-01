@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { getHeroBackgroundStyle } from '../../lib/heroImagePosition';
 import './ClassicPremium.css';
+import CoverPhoto from './CoverPhoto';
 import { T, useT } from '../../lib/templateTexts';
 
 /**
@@ -88,7 +89,9 @@ export default function ClassicEleganceProHero({ event, cfg, countdown, heroImag
             {onEditHero && <button type="button" onClick={onEditHero} className="cp-edit" aria-label="Editar portada"><Edit2 className="h-4 w-4" /></button>}
 
             <div className="cp-bg">
-                <div className="cp-bg-img" style={heroImageUrl ? getHeroBackgroundStyle(cfg, heroImageUrl) : { background: 'linear-gradient(135deg,#141414,#1a1208 50%,#0a0a0a)' }} />
+                {heroImageUrl
+                    ? <CoverPhoto className="cp-bg-img" src={heroImageUrl} alt={title} position={getHeroBackgroundStyle(cfg, heroImageUrl).backgroundPosition as string} />
+                    : <div className="cp-bg-img" style={{ background: 'linear-gradient(135deg,#141414,#1a1208 50%,#0a0a0a)' }} />}
             </div>
             <div className="cp-shade" />
             <div className="cp-dust" aria-hidden="true">

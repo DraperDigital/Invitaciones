@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import { ICONS, pickIcon } from './lineIcons';
 import './Monograma.css';
+import CoverPhoto from './CoverPhoto';
 import { T, useT } from '../../lib/templateTexts';
 
 /**
@@ -146,7 +147,7 @@ export default function MonogramaHero({ event, cfg, countdown, heroImageUrl, onE
 
             {/* Portada */}
             <div className="mo-cover">
-                {heroImageUrl && <div className="mo-cover-bg"><img src={heroImageUrl} alt={title} /></div>}
+                {heroImageUrl && <div className="mo-cover-bg"><CoverPhoto src={heroImageUrl} alt={title} /></div>}
                 <div className="mo-cover-shade" />
                 <div className="mo-cover-txt">
                     <Monogram a={iniA} b={iniB} big />
