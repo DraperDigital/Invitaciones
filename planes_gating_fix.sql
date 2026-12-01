@@ -142,6 +142,7 @@ INSERT INTO features (code, name, description, category, ui_group, is_active) VA
   ('access_control', 'Control de Acceso (Check-in)', 'Herramienta de escaneo QR en puerta para staff.', 'security', 'pro', true),
   ('table_management', 'Control de Mesas', 'Organizador de acomodo de invitados por mesas.', 'management', 'pro', true),
   ('background_music', 'Música de Fondo', 'Reproducción automática de música de fondo (biblioteca, mp3 o enlace).', 'invitation', 'pro', true),
+  ('gift_registry', 'Mesa de Regalos', 'Registro de regalos por enlace con apartado anti-duplicados, dirección privada y agradecimientos.', 'invitation', 'pro', true),
   ('custom_domain', 'Dominio Propio', 'URL personalizada (.com) para tu invitación.', 'branding', 'premium', true),
   ('event_planning', 'Planeador de Eventos', 'Presupuesto, directorio de proveedores, contratos y Día B.', 'management', 'premium', true),
   ('smart_concierge', 'Asistente IA Concierge', 'Atención automática con IA y dudas frecuentes.', 'ai', 'concierge', true),
@@ -161,33 +162,34 @@ INSERT INTO plan_features (plan_id, feature_id)
 SELECT p.id, f.id FROM plans p, features f
 WHERE p.code = 'clasico' AND f.code IN ('show_details', 'show_countdown', 'show_map', 'show_gallery', 'show_whatsapp_rsvp');
 
--- Pro (14)
+-- Pro (15)
 INSERT INTO plan_features (plan_id, feature_id)
 SELECT p.id, f.id FROM plans p, features f
 WHERE p.code = 'pro' AND f.code IN (
   'show_details', 'show_countdown', 'show_map', 'show_gallery', 'show_whatsapp_rsvp',
   'guest_dashboard', 'reminders_automatic', 'guest_import_excel', 'metrics_dashboard',
-  'qr_passes', 'access_control', 'table_management', 'background_music', 'event_planning'
+  'qr_passes', 'access_control', 'table_management', 'background_music', 'event_planning',
+  'gift_registry'
 );
 
--- Premium (15)
+-- Premium (16)
 INSERT INTO plan_features (plan_id, feature_id)
 SELECT p.id, f.id FROM plans p, features f
 WHERE p.code = 'premium' AND f.code IN (
   'show_details', 'show_countdown', 'show_map', 'show_gallery', 'show_whatsapp_rsvp',
   'guest_dashboard', 'reminders_automatic', 'guest_import_excel', 'metrics_dashboard',
   'qr_passes', 'access_control', 'table_management', 'background_music',
-  'custom_domain', 'event_planning'
+  'custom_domain', 'event_planning', 'gift_registry'
 );
 
--- Concierge (17)
+-- Concierge (18)
 INSERT INTO plan_features (plan_id, feature_id)
 SELECT p.id, f.id FROM plans p, features f
 WHERE p.code = 'concierge' AND f.code IN (
   'show_details', 'show_countdown', 'show_map', 'show_gallery', 'show_whatsapp_rsvp',
   'guest_dashboard', 'reminders_automatic', 'guest_import_excel', 'metrics_dashboard',
   'qr_passes', 'access_control', 'table_management', 'background_music',
-  'custom_domain', 'event_planning',
+  'custom_domain', 'event_planning', 'gift_registry',
   'smart_concierge', 'confirma_whatsapp'
 );
 

@@ -130,3 +130,88 @@ export type FeatureAccessResponse = {
         upgrade_plan?: string;
     }>;
 };
+
+export type ShippingAddress = {
+    ship_to_name: string | null;
+    ship_street: string | null;
+    ship_colonia: string | null;
+    ship_zip: string | null;
+    ship_city: string | null;
+    ship_state: string | null;
+    ship_references: string | null;
+};
+
+export type GiftRegistry = ShippingAddress & {
+    id: string;
+    event_id: string;
+    is_visible: boolean;
+    welcome_message: string | null;
+    created_at: string;
+    updated_at: string;
+};
+
+export type RegistryGift = {
+    id: string;
+    registry_id: string;
+    title: string;
+    store_name: string | null;
+    store_url: string | null;
+    image_url: string | null;
+    price_mxn: number | null;
+    quantity: number;
+    sort_order: number;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
+};
+
+export type RegistryReservationStatus = 'reserved' | 'purchased';
+
+export type RegistryReservation = {
+    id: string;
+    gift_id: string;
+    guest_id: string | null;
+    guest_name: string;
+    guest_contact: string | null;
+    status: RegistryReservationStatus;
+    reservation_token: string;
+    thanked: boolean;
+    thanked_at: string | null;
+    created_at: string;
+};
+
+export type PublicRegistryGift = {
+    id: string;
+    title: string;
+    store_name: string | null;
+    store_url: string | null;
+    image_url: string | null;
+    price_mxn: number | null;
+    quantity: number;
+    sort_order: number;
+    reserved_count: number;
+    purchased_count: number;
+    available_count: number;
+    is_available: boolean;
+};
+
+export type PublicRegistryPayload = {
+    registry: {
+        id: string;
+        event_id: string;
+        is_visible: boolean;
+        welcome_message: string | null;
+        has_shipping_address: boolean;
+    };
+    gifts: PublicRegistryGift[];
+};
+
+export type ReserveGiftResponse = {
+    success: boolean;
+    reservation_id: string;
+    reservation_token: string;
+    gift_id: string;
+    guest_name: string;
+    status: RegistryReservationStatus;
+    has_shipping_address: boolean;
+};

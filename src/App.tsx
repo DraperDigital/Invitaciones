@@ -42,6 +42,7 @@ const DashboardHome       = React.lazy(() => import('./pages/dashboard/Dashboard
 const EventRSVPs          = React.lazy(() => import('./pages/dashboard/EventRSVPs'));
 const CheckIn             = React.lazy(() => import('./pages/dashboard/CheckIn'));
 const Planning            = React.lazy(() => import('./pages/dashboard/Planning'));
+const GiftRegistry        = React.lazy(() => import('./pages/dashboard/GiftRegistry'));
 const SharedPlan          = React.lazy(() => import('./pages/SharedPlan'));
 const SettingsPage        = React.lazy(() => import('./pages/dashboard/SettingsPage'));
 const AvisoPrivacidadPage  = React.lazy(() => import('./pages/AvisoPrivacidadPage'));
@@ -233,6 +234,8 @@ function AppRoutes() {
           <Route path="checkin/:eventId"      element={<CheckIn />} />
           <Route path="planeacion"            element={<Planning />} />
           <Route path="planeacion/:id"        element={<Planning />} />
+          <Route path="mesa-de-regalos"       element={<GiftRegistry />} />
+          <Route path="mesa-de-regalos/:id"   element={<GiftRegistry />} />
           <Route path="planeador"             element={<Navigate to="/dashboard/planeacion/demo" replace />} />
           <Route path="planeador/:id"         element={<Navigate to="/dashboard/planeacion/demo" replace />} />
           <Route path="new"                   element={<EventWizard />} />

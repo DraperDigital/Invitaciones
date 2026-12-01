@@ -5,11 +5,12 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Gift, CheckCircle2, Clock, Heart, Music, Camera, ArrowRight, ArrowLeft, Shirt, Users as UsersIcon, Mail, Home, Calendar, Hotel, Download, Settings, Eye, EyeOff, Shield, Activity, X, Wine, Utensils, PartyPopper, Moon, GraduationCap, Crown, Cake, Baby, Church, ChevronUp, ChevronDown, Edit2, Smartphone, Monitor, Palette, ChevronLeft, ChevronRight, LayoutGrid, Check, Lock, MapPin, TreePine } from 'lucide-react';
-import type { Event, Guest } from '../types/database.types';
+import type { Event, Guest, PublicRegistryPayload } from '../types/database.types';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import PhotoGallery from '../components/invitation/PhotoGallery';
 import InvitationMusicPlayer from '../components/invitation/InvitationMusicPlayer';
+import PublicGiftRegistrySection from '../components/invitation/PublicGiftRegistrySection';
 import { MOCK_EVENTS, MOCK_GUESTS } from '../lib/mockData';
 import { QRCodeCanvas } from 'qrcode.react';
 import { toPng } from 'html-to-image';
@@ -167,6 +168,7 @@ export default function InvitationPage() {
     const [buzonAnim, setBuzonAnim] = useState(false);
     const [rsvpChoice, setRsvpChoice] = useState<'yes' | 'no' | null>(null);
     const [confirmaSettings, setConfirmaSettings] = useState<{ enabled: boolean; business_number: string } | null>(null);
+    const [publicRegistry, setPublicRegistry] = useState<PublicRegistryPayload | null>(null);
     const [showDeclineModal, setShowDeclineModal] = useState(false);
     const [declineReason, setDeclineReason] = useState('');
     const [whatsappOptIn, setWhatsappOptIn] = useState(true);
@@ -1429,10 +1431,26 @@ export default function InvitationPage() {
         return () => window.removeEventListener('message', handleMessage);
     }, []);
 
+    const refreshPublicRegistry = useCallback(async () => {
+        const exactSlug = eventRef.current?.slug;
+        if (!exactSlug || !import.meta.env.VITE_SUPABASE_URL) return;
+        try {
+            const { data, error: regErr } = await supabase.rpc('get_public_registry', { p_slug: exactSlug });
+            if (!regErr && data && (data as PublicRegistryPayload)?.registry?.is_visible) {
+                setPublicRegistry(data as PublicRegistryPayload);
+            } else {
+                setPublicRegistry(null);
+            }
+        } catch {
+            // keep existing state on transient error
+        }
+    }, []);
+
     const fetchEventAndGuest = async () => {
         setLoading(true);
         setNotFound(false);
         setEvent(null);
+        setPublicRegistry(null);
         setGuest(null);
         setRsvpSuccess(false);
         setRsvpChoice(null);
@@ -1538,6 +1556,23 @@ export default function InvitationPage() {
                         console.warn('Could not fetch confirma_settings:', e);
                     }
                 );
+
+            if (eventData.slug) {
+                supabase
+                    .rpc('get_public_registry', { p_slug: eventData.slug })
+                    .then(
+                        ({ data, error: regErr }) => {
+                            if (!regErr && data && (data as PublicRegistryPayload)?.registry?.is_visible) {
+                                setPublicRegistry(data as PublicRegistryPayload);
+                            } else {
+                                setPublicRegistry(null);
+                            }
+                        },
+                        () => {
+                            setPublicRegistry(null);
+                        }
+                    );
+            }
         }
 
         const isOwner = Boolean(user && user.id === eventData.user_id);
@@ -4727,10 +4762,39 @@ export default function InvitationPage() {
         );
     };
 
+    const isRegistryPreviewMode = Boolean(
+        isDemo ||
+        rawToken === 'admin' ||
+        rawToken === 'preview' ||
+        rawToken === 'token-preview' ||
+        searchParams.get('preview') === 'true' ||
+        searchParams.get('wizard') === 'true' ||
+        isMockEventId(event?.id)
+    );
+
     const renderGifts = () => {
-        // Si el usuario desactivó regalos o eligió "Su presencia es el mejor regalo"
-        if (cfg?.showGifts === false || cfg?.show_gifts === false || cfg?.gift_registry_type === 'none') {
+        const hasInteractiveRegistry = Boolean(publicRegistry?.registry?.is_visible);
+
+        // Si el usuario desactivó regalos legacy y tampoco tiene mesa interactiva visible
+        const hideLegacyGifts =
+            cfg?.showGifts === false || cfg?.show_gifts === false || cfg?.gift_registry_type === 'none';
+
+        if (hideLegacyGifts && !hasInteractiveRegistry) {
             return null;
+        }
+
+        if (hideLegacyGifts && hasInteractiveRegistry && publicRegistry) {
+            return (
+                <PublicGiftRegistrySection
+                    key="gifts"
+                    data={publicRegistry}
+                    defaultGuestName={guest?.name}
+                    guestToken={guestToken}
+                    isPreviewMode={isRegistryPreviewMode}
+                    sectionStyle={invertedPanelStyle}
+                    onRefresh={refreshPublicRegistry}
+                />
+            );
         }
 
         const isCashOnly = cfg?.gift_registry_type === 'cash';
@@ -4758,6 +4822,42 @@ export default function InvitationPage() {
             { store: 'Liverpool', link: 'https://liverpool.com.mx' },
             { store: 'Amazon', link: 'https://amazon.com.mx' }
         ] : []));
+
+        // Si hay Mesa de Regalos interactiva visible, mostrarla primero (y conservar Lluvia de Sobres / tiendas legacy si existen)
+        if (hasInteractiveRegistry && publicRegistry) {
+            const hasCashDetails = !isRegistryOnly && Boolean(cfg?.bank_name || cfg?.bank_clabe || cfg?.bank_beneficiary);
+            return (
+                <div key="gifts" id="gifts">
+                    <PublicGiftRegistrySection
+                        data={publicRegistry}
+                        defaultGuestName={guest?.name}
+                        guestToken={guestToken}
+                        isPreviewMode={isRegistryPreviewMode}
+                        sectionStyle={invertedPanelStyle}
+                        onRefresh={refreshPublicRegistry}
+                    />
+                    {hasCashDetails && (
+                        <section className="pb-20 bg-[var(--section-bg-alt)]" style={invertedPanelStyle}>
+                            <div className="max-w-3xl mx-auto px-6">
+                                <div className="bg-[var(--card-bg)] border border-[var(--card-border)] shadow-lg rounded-3xl p-6 sm:p-10 text-center">
+                                    <p className="text-sm uppercase tracking-wider text-[var(--text-secondary)] mb-3">
+                                        {cfg?.cash_gift_title || t("lluvia_de_sobres", "Lluvia de Sobres")}
+                                    </p>
+                                    <p className="text-[var(--text-secondary)] max-w-md mx-auto text-sm whitespace-pre-line">
+                                        {cfg?.cash_gift_message || cfg?.cashGiftMessage || t("si_prefieres_hacernos_un_obsequio_en_efect", "Si prefieres hacernos un obsequio en efectivo, te lo agradeceremos mucho")}
+                                    </p>
+                                    <div className="mt-6 p-4 rounded-2xl bg-[var(--section-bg)] border border-[var(--card-border)] text-xs text-[var(--text-primary)] max-w-sm mx-auto space-y-1.5 text-left">
+                                        {cfg.bank_name && <p><span className="font-bold text-accent"><T k="banco">Banco:</T></span> {cfg.bank_name}</p>}
+                                        {cfg.bank_clabe && <p><span className="font-bold text-accent"><T k="clabe">CLABE:</T></span> {cfg.bank_clabe}</p>}
+                                        {cfg.bank_beneficiary && <p><span className="font-bold text-accent"><T k="beneficiario">Beneficiario:</T></span> {cfg.bank_beneficiary}</p>}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    )}
+                </div>
+            );
+        }
 
         return (
             <section id="gifts" key="gifts" className="py-24 bg-[var(--section-bg-alt)]" style={invertedPanelStyle}>
@@ -5809,6 +5909,17 @@ export default function InvitationPage() {
                                     </ScrollReveal>
                                 );
                             })}
+                            {/* Si la mesa interactiva está visible pero el layout del evento no incluía el slot 'gifts', mostrarla antes del footer */}
+                            {publicRegistry?.registry?.is_visible && !sectionQueue.some(s => s.id === 'gifts') && (
+                                <PublicGiftRegistrySection
+                                    data={publicRegistry}
+                                    defaultGuestName={guest?.name}
+                                    guestToken={guestToken}
+                                    isPreviewMode={isRegistryPreviewMode}
+                                    sectionStyle={invertedPanelStyle}
+                                    onRefresh={refreshPublicRegistry}
+                                />
+                            )}
                             {/* El footer SIEMPRE y sin excepción va al final absoluto de la página */}
                             {renderFooter()}
                         </div>
