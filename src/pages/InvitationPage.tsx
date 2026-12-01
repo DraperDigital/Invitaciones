@@ -5208,13 +5208,26 @@ export default function InvitationPage() {
                     </Link>
 
                     {/* Barra Inferior Flotante */}
-                    <div className="fixed bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-[999] flex flex-col sm:flex-row items-center gap-2 p-2 sm:p-2 bg-stone-950/95 sm:bg-stone-950/90 backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-all max-w-[96vw] w-[calc(100vw-24px)] sm:w-auto">
+                    <div className="fixed bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-[999] flex flex-col sm:flex-row items-center gap-2 p-2 pt-3.5 sm:p-2 bg-stone-950/95 sm:bg-stone-950/90 backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.55)] transition-all max-w-[96vw] w-[calc(100vw-24px)] sm:w-auto">
+                        {/* Badge flotante del plan en móvil */}
+                        {(() => {
+                            const badge = planCatalogBadge(currentDemo.plan);
+                            return (
+                                <span
+                                    className={`sm:hidden absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 inline-flex items-center px-3 py-1 rounded-full text-[10px] uppercase tracking-widest font-bold backdrop-blur-md border shadow-lg whitespace-nowrap pointer-events-none ${badge.classes}`}
+                                    title={badge.label}
+                                >
+                                    {badge.label}
+                                </span>
+                            );
+                        })()}
+
                         {/* Fila de controles de navegación (en móvil superior, en desktop en línea) */}
                         <div className="flex items-center justify-between sm:justify-start gap-1 sm:gap-2 w-full sm:w-auto">
                             {/* Botón Flecha Anterior */}
                             <Link
                                 to={`/i/${prevDemo.slug}?t=token-preview&category=${activeCategory}`}
-                                className="flex items-center justify-center gap-1 px-2.5 sm:px-2.5 py-2 sm:py-2 min-h-[44px] sm:min-h-0 rounded-full text-xs font-semibold text-stone-200 hover:text-white hover:bg-white/10 transition-colors no-underline shrink-0"
+                                className="flex items-center justify-center gap-1 px-2 sm:px-2.5 py-2 sm:py-2 min-h-[44px] sm:min-h-0 rounded-full text-xs font-semibold text-stone-200 hover:text-white hover:bg-white/10 transition-colors no-underline shrink-0"
                                 title={`Ejemplo anterior de ${currentCategoryObj?.name}: ${prevDemo.name}`}
                             >
                                 <ChevronLeft className="h-4 w-4 shrink-0" />
@@ -5237,7 +5250,7 @@ export default function InvitationPage() {
                                     title="Filtrar por categoría (Bodas, Infantiles, XV, etc.)"
                                 >
                                     <span className="text-xs sm:text-sm">{currentCategoryObj?.emoji}</span>
-                                    <span className="inline max-w-[90px] sm:max-w-[90px] truncate">{currentCategoryObj?.name}</span>
+                                    <span className="inline max-w-[85px] sm:max-w-[90px] truncate">{currentCategoryObj?.name}</span>
                                     <ChevronDown className={`h-3 w-3 text-stone-400 transition-transform ${showCategoryMenu ? 'rotate-180 text-white' : ''}`} />
                                 </button>
 
@@ -5296,11 +5309,11 @@ export default function InvitationPage() {
                                     setShowTemplateMenu(prev => !prev);
                                     setShowCategoryMenu(false);
                                 }}
-                                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2 min-h-[44px] sm:min-h-0 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/10 hover:border-white/25 active:scale-95 shrink-0"
+                                className="flex flex-1 sm:flex-initial min-w-0 items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2 min-h-[44px] sm:min-h-0 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/10 hover:border-white/25 active:scale-95 sm:shrink-0"
                                 title={`Explorar las ${effectiveDemos.length} plantillas de ${currentCategoryObj?.name}`}
                             >
                                 <span className="text-sm shrink-0">{currentDemo.icon}</span>
-                                <span className="max-w-[70px] xs:max-w-[100px] sm:max-w-[130px] truncate">{currentDemo.name}</span>
+                                <span className="sm:max-w-[130px] truncate">{currentDemo.name}</span>
                                 {(() => {
                                     const badge = planCatalogBadge(currentDemo.plan);
                                     return (
@@ -5319,58 +5332,79 @@ export default function InvitationPage() {
                             {/* Botón Flecha Siguiente */}
                             <Link
                                 to={`/i/${nextDemo.slug}?t=token-preview&category=${activeCategory}`}
-                                className="flex items-center justify-center gap-1 px-2.5 sm:px-2.5 py-2 sm:py-2 min-h-[44px] sm:min-h-0 rounded-full text-xs font-semibold text-stone-200 hover:text-white hover:bg-white/10 transition-colors no-underline shrink-0"
+                                className="flex items-center justify-center gap-1 px-2 sm:px-2.5 py-2 sm:py-2 min-h-[44px] sm:min-h-0 rounded-full text-xs font-semibold text-stone-200 hover:text-white hover:bg-white/10 transition-colors no-underline shrink-0"
                                 title={`Siguiente ejemplo de ${currentCategoryObj?.name}: ${nextDemo.name}`}
                             >
                                 <span className="hidden md:inline">Siguiente</span>
                                 <ChevronRight className="h-4 w-4 shrink-0" />
                             </Link>
 
-                            <div className="h-4 w-px bg-white/20 mx-0.5 sm:mx-1 shrink-0" />
+                            <div className="hidden sm:block h-4 w-px bg-white/20 mx-0.5 sm:mx-1 shrink-0" />
 
-                            {/* Botón Galería de Ejemplos */}
+                            {/* Botón Galería de Ejemplos (Desktop) */}
                             <Link 
                                 to={`/ejemplos${activeCategory !== 'todas' ? `?category=${activeCategory}` : ''}`} 
                                 title="Ver galería completa de ejemplos" 
-                                className="no-underline flex items-center justify-center p-2 rounded-full text-stone-300 hover:text-white hover:bg-white/10 transition-all shrink-0"
+                                className="no-underline hidden sm:flex items-center justify-center p-2 rounded-full text-stone-300 hover:text-white hover:bg-white/10 transition-all shrink-0"
                             >
                                 <LayoutGrid className="h-4 w-4" />
                             </Link>
 
-                            {/* Botón Inicio */}
+                            {/* Botón Inicio (Desktop) */}
                             <Link 
                                 to="/" 
                                 title="Ir a inicio" 
-                                className="no-underline flex items-center justify-center p-2 rounded-full text-stone-300 hover:text-white hover:bg-white/10 transition-all shrink-0"
+                                className="no-underline hidden sm:flex items-center justify-center p-2 rounded-full text-stone-300 hover:text-white hover:bg-white/10 transition-all shrink-0"
                             >
                                 <Home className="h-4 w-4" />
                             </Link>
                         </div>
 
-                        {/* Botón Principal: Usar esta plantilla (En móvil: fila completa; En desktop: en línea) */}
-                        <Link 
-                            to={buildCreateUrl(cfg.theme || currentDemo.id || 'classic', event?.event_type || currentDemo.category || (activeCategory !== 'todas' ? activeCategory : '') || 'wedding')} 
-                            onClick={() => {
-                                const eventCategoria = event?.event_type || currentDemo.category || (activeCategory !== 'todas' ? activeCategory : '') || 'wedding';
-                                const eventSlug = slug || event?.slug || '';
-                                if (typeof window !== 'undefined' && (window as any).fbq) {
-                                    (window as any).fbq('trackCustom', 'ClicMarcaAgua', {
+                        {/* Fila inferior móvil: Catálogo + Inicio + CTA principal (En desktop: solo CTA en línea) */}
+                        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                            <Link 
+                                to={`/ejemplos${activeCategory !== 'todas' ? `?category=${activeCategory}` : ''}`} 
+                                title="Ver galería completa de ejemplos" 
+                                aria-label="Ver catálogo de plantillas"
+                                className="no-underline sm:hidden flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white border border-white/10 transition-all shrink-0 active:scale-95"
+                            >
+                                <LayoutGrid className="h-4 w-4" />
+                            </Link>
+
+                            <Link 
+                                to="/" 
+                                title="Ir a inicio" 
+                                aria-label="Ir a inicio"
+                                className="no-underline sm:hidden flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white border border-white/10 transition-all shrink-0 active:scale-95"
+                            >
+                                <Home className="h-4 w-4" />
+                            </Link>
+
+                            {/* Botón Principal: Usar esta plantilla */}
+                            <Link 
+                                to={buildCreateUrl(cfg.theme || currentDemo.id || 'classic', event?.event_type || currentDemo.category || (activeCategory !== 'todas' ? activeCategory : '') || 'wedding')} 
+                                onClick={() => {
+                                    const eventCategoria = event?.event_type || currentDemo.category || (activeCategory !== 'todas' ? activeCategory : '') || 'wedding';
+                                    const eventSlug = slug || event?.slug || '';
+                                    if (typeof window !== 'undefined' && (window as any).fbq) {
+                                        (window as any).fbq('trackCustom', 'ClicMarcaAgua', {
+                                            categoria: eventCategoria,
+                                            slug: eventSlug
+                                        });
+                                    }
+                                    trackEvent('ClicMarcaAgua', {
                                         categoria: eventCategoria,
-                                        slug: eventSlug
+                                        slug: eventSlug,
+                                        item_name: cfg.theme || currentDemo.id || 'classic'
                                     });
-                                }
-                                trackEvent('ClicMarcaAgua', {
-                                    categoria: eventCategoria,
-                                    slug: eventSlug,
-                                    item_name: cfg.theme || currentDemo.id || 'classic'
-                                });
-                            }}
-                            className="w-full sm:w-auto min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-bold bg-[#DF3B94] hover:bg-[#C52A7C] text-white shadow-lg flex items-center justify-center gap-1.5 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer whitespace-nowrap no-underline shrink-0"
-                        >
-                            <span className="sm:hidden">Usar esta plantilla</span>
-                            <span className="hidden sm:inline">Quiero esta plantilla</span>
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
-                        </Link>
+                                }}
+                                className="flex-1 sm:flex-initial sm:w-auto min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-bold bg-[#DF3B94] hover:bg-[#C52A7C] text-white shadow-lg flex items-center justify-center gap-1.5 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer whitespace-nowrap no-underline shrink-0"
+                            >
+                                <span className="sm:hidden">Usar esta plantilla</span>
+                                <span className="hidden sm:inline">Quiero esta plantilla</span>
+                                <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                            </Link>
+                        </div>
                     </div>
 
                     {/* Menú Lateral / Drawer para Seleccionar el Modelo a Ver */}
