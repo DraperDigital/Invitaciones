@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { HeartHandshake, PartyPopper, GraduationCap, Cake, Baby, Church, LayoutGrid, ArrowRight, Droplet, HelpCircle, Calendar, TreePine, Wine } from 'lucide-react';
 import Seo from '../components/Seo';
-import { CANONICAL_TEMPLATES } from '../lib/themePresets';
+import { CANONICAL_TEMPLATES, planCatalogBadge } from '../lib/themePresets';
 import { STD_TEMPLATES, SAVE_THE_DATE_PRICE } from '../lib/saveTheDate';
 
 const categories = [
@@ -228,15 +228,16 @@ export default function ExamplesPage() {
                                                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
                                                 
                                                 {/* Plan Badge */}
-                                                <div className="absolute top-4 right-4 z-10">
-                                                    <span className={`px-3 py-1 rounded-full text-[10px] uppercase tracking-widest font-bold backdrop-blur-md border ${
-                                                        tpl.plan.toLowerCase().includes('premium') || tpl.plan.toLowerCase().includes('pro')
-                                                            ? 'bg-slate-900/90 text-[#F5B837] border-[#F5B837]/30'
-                                                            : 'bg-slate-900/80 text-slate-100 border-white/20'
-                                                    }`}>
-                                                        {tpl.plan.toLowerCase().includes('plan') ? tpl.plan : `Plan ${tpl.plan}`}
-                                                    </span>
-                                                </div>
+                                                {(() => {
+                                                    const badge = planCatalogBadge(tpl.plan);
+                                                    return (
+                                                        <div className="absolute top-4 right-4 z-10">
+                                                            <span className={`px-3 py-1 rounded-full text-[10px] uppercase tracking-widest font-bold backdrop-blur-md border ${badge.classes}`}>
+                                                                {badge.label}
+                                                            </span>
+                                                        </div>
+                                                    );
+                                                })()}
 
                                                 {/* Hover Button */}
                                                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">

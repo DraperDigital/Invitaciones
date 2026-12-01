@@ -72,7 +72,7 @@ import {
     COLOR_OVERRIDE_KEYS,
     type ColorPalette
 } from '../lib/colorPalettes';
-import { THEME_PRESET_PROFILES, CANONICAL_TEMPLATES, EVENT_CATEGORY_LABELS, normalizeEventCategory, getTemplatesForCategory, isConciergeTemplate, CONCIERGE_PLAN_URL } from '../lib/themePresets';
+import { THEME_PRESET_PROFILES, CANONICAL_TEMPLATES, EVENT_CATEGORY_LABELS, normalizeEventCategory, getTemplatesForCategory, isConciergeTemplate, CONCIERGE_PLAN_URL, planCatalogBadge } from '../lib/themePresets';
 import { loadGoogleFonts, TYPOGRAPHY_PRESET_FONTS, THEME_DECORATIVE_FONTS } from '../lib/loadFonts';
 import { getHeroImageStyle } from '../lib/heroImagePosition';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -5301,6 +5301,17 @@ export default function InvitationPage() {
                             >
                                 <span className="text-sm shrink-0">{currentDemo.icon}</span>
                                 <span className="max-w-[70px] xs:max-w-[100px] sm:max-w-[130px] truncate">{currentDemo.name}</span>
+                                {(() => {
+                                    const badge = planCatalogBadge(currentDemo.plan);
+                                    return (
+                                        <span
+                                            className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[9px] uppercase tracking-widest font-bold backdrop-blur-md border shrink-0 leading-tight ${badge.classes}`}
+                                            title={badge.label}
+                                        >
+                                            {badge.label}
+                                        </span>
+                                    );
+                                })()}
                                 <span className="text-[10px] text-stone-400 font-mono hidden sm:inline">({activeFilteredIndex + 1}/{effectiveDemos.length})</span>
                                 <ChevronDown className={`h-3.5 w-3.5 text-stone-400 transition-transform shrink-0 ${showTemplateMenu ? 'rotate-180' : ''}`} />
                             </button>
@@ -5441,13 +5452,23 @@ export default function InvitationPage() {
                                                 </div>
 
                                                 <div className="flex-1 min-w-0">
-                                                    <div className="flex items-center justify-between gap-1">
+                                                    <div className="flex items-center justify-between gap-1.5">
                                                         <h4 className={`text-xs font-bold truncate ${isCurrent ? 'text-[#DF3B94]' : 'text-white'}`}>
                                                             {tpl.name}
                                                         </h4>
-                                                        <span className="text-[9px] font-mono text-stone-400 bg-black/40 px-1.5 py-0.5 rounded">
-                                                            #{idx + 1}
-                                                        </span>
+                                                        <div className="flex items-center gap-1 shrink-0">
+                                                            {(() => {
+                                                                const badge = planCatalogBadge(tpl.plan);
+                                                                return (
+                                                                    <span className={`px-2 py-0.5 rounded-full text-[9px] uppercase tracking-wider font-bold border leading-tight ${badge.classes}`}>
+                                                                        {badge.label}
+                                                                    </span>
+                                                                );
+                                                            })()}
+                                                            <span className="text-[9px] font-mono text-stone-400 bg-black/40 px-1.5 py-0.5 rounded">
+                                                                #{idx + 1}
+                                                            </span>
+                                                        </div>
                                                     </div>
                                                     <p className="text-[10px] text-stone-400 mt-0.5 truncate">{tpl.categoryLabel}</p>
                                                     

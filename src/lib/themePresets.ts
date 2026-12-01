@@ -1443,4 +1443,25 @@ export function getTemplateRequiredPlan(themeIdOrSlug?: string | null): 'clasico
     return 'premium';
 }
 
+export interface CatalogPlanBadge {
+    label: string;
+    classes: string;
+}
+
+/**
+ * Helper compartido para badges de plan del catálogo (/ejemplos y selector flotante de plantillas).
+ * Usa el campo `plan` tal cual viene en CANONICAL_TEMPLATES sin colapsar Pro → Premium.
+ */
+export function planCatalogBadge(plan?: string | null): CatalogPlanBadge {
+    const raw = (plan || 'Clásica').trim();
+    const lower = raw.toLowerCase();
+    const isHighlight = lower.includes('pro') || lower.includes('premium');
+    return {
+        label: lower.includes('plan') ? raw : `Plan ${raw}`,
+        classes: isHighlight
+            ? 'bg-slate-900/90 text-[#F5B837] border-[#F5B837]/30'
+            : 'bg-slate-900/80 text-slate-100 border-white/20',
+    };
+}
+
 
