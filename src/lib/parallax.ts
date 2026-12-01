@@ -415,6 +415,13 @@ PARALLAX_BY_THEME['dulce-espera'] = [
     ...sectionLayers('dulce-espera'),
 ];
 
+PARALLAX_BY_THEME['classic-elegance-pro'] = [
+    { selector: '.cp-bg', speed: 0.32, cssVar: '--py-bg', varOnly: true, max: 150 },
+    { selector: '.cp-content', speed: 0.14, max: 90 },
+    { selector: '.cp-top', speed: 0.22, max: 110 },
+    { selector: '.theme-classic-elegance-pro .invitation-content section:not(#hero)', speed: 0.25, cssVar: '--py-art', varOnly: true, max: 70, fromTop: true },
+];
+
 PARALLAX_BY_THEME.monograma = [
     { selector: '.mo-cover-bg img', speed: 0.3, cssVar: '--py-bg', varOnly: true, max: 140 },
     { selector: '.mo-cover-txt', speed: 0.18, max: 120 },

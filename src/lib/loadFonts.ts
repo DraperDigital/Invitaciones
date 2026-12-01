@@ -95,6 +95,7 @@ export const THEME_DECORATIVE_FONTS: Record<string, string[]> = {
     'brillo-oro': ['Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,400', 'Cinzel:wght@500;700', 'Cormorant+Garamond:wght@400;500;600', 'Pinyon+Script', 'Montserrat:wght@200;400;500;600;700;800'],
     'monos-rojos': ['Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,400', 'Cinzel:wght@500;700', 'Cormorant+Garamond:wght@400;500;600', 'Pinyon+Script', 'Montserrat:wght@200;400;500;600;700;800'],
     'mesa-nochevieja': ['Bodoni+Moda:ital,wght@0,400;0,500;0,700;1,400', 'Cinzel:wght@500;700', 'Cormorant+Garamond:wght@400;500;600', 'Pinyon+Script', 'Montserrat:wght@200;400;500;600;700;800'],
+    'classic-elegance-pro': ['Cinzel:wght@400;500', 'Pinyon+Script', 'Cormorant+Garamond:ital,wght@0,400;0,500;1,400'],
     'monograma': ['Cinzel:wght@400;500', 'Pinyon+Script', 'Cormorant+Garamond:ital,wght@0,400;0,500;1,400'],
     'memorias': ['Sacramento', 'Libre+Baskerville:wght@400;700'],
     'olivo': ['Playfair+Display:ital,wght@0,400;0,500;1,400', 'Pinyon+Script', 'Courier+Prime:wght@400;700'],
