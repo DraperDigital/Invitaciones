@@ -5,6 +5,7 @@ import { Edit2 } from 'lucide-react';
 import { T, useT } from '../../lib/templateTexts';
 import { ICONS, pickIcon } from './lineIcons';
 import './Medianoche.css';
+import CoverPhoto from './CoverPhoto';
 
 /**
  * Plantilla "Medianoche" (boda, Premium). Azul noche (editable) con plata:
@@ -144,7 +145,7 @@ export default function MedianocheHero({ event, cfg, countdown, heroImageUrl, sc
 
             {/* Portada */}
             <div className="mn-cover">
-                <div className="mn-cover-bg">{heroImageUrl && <img src={heroImageUrl} alt={title} />}</div>
+                <div className="mn-cover-bg">{heroImageUrl && <CoverPhoto src={heroImageUrl} alt={title} />}</div>
                 <div className="mn-cover-tint" />
                 <div className="mn-cover-txt">
                     <div className="mn-crest" aria-hidden="true">

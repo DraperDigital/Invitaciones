@@ -46,8 +46,8 @@
 
 /* Portada */
 .mn-cover { position: relative; z-index: 1; height: 100svh; min-height: 600px; max-height: 1000px; overflow: hidden; }
-.mn-cover-bg { position: absolute; inset: -12% 0; translate: 0 var(--py-bg, 0px); }
-.mn-cover-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: grayscale(1) contrast(1.1) brightness(.9); }
+.mn-cover-bg { --cvp-filter: grayscale(1); position: absolute; inset: -12% 0; translate: 0 var(--py-bg, 0px); }
+.mn-cover-bg img { object-position: center 30%; filter: grayscale(1) contrast(1.1) brightness(.9); }
 .mn-cover-tint { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--mn-blue) 55%, transparent) 0%, color-mix(in srgb, var(--mn-blue) 35%, transparent) 40%, color-mix(in srgb, var(--mn-deep) 92%, transparent) 86%, var(--mn-blue) 100%); mix-blend-mode: normal; }
 .mn-cover-tint::before { content: ''; position: absolute; inset: 0; background: var(--mn-blue); mix-blend-mode: color; opacity: .75; }
 .mn-cover-txt { position: absolute; left: 0; right: 0; bottom: 8%; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 0 20px; }

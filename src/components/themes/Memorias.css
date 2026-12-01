@@ -3,7 +3,7 @@
   --mm-paper: #f6f4ef; --mm-ink: #141414; --mm-soft: #5b5b58; --mm-grey: #cfcfcb;
   --mm-paper-bg: #f6f4ef;
 }
-.mm { position: relative; color: var(--mm-ink); background: var(--mm-paper-bg); overflow: hidden; text-align: center; font-family: 'Libre Baskerville', Georgia, serif; }
+.mm { --cvp-filter: grayscale(1); position: relative; color: var(--mm-ink); background: var(--mm-paper-bg); overflow: hidden; text-align: center; font-family: 'Libre Baskerville', Georgia, serif; }
 .mm img { max-width: none; }
 .mm-edit { position: absolute; z-index: 6; top: 14px; left: 14px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--mm-ink); }
 

@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Edit2 } from 'lucide-react';
 import './Memorias.css';
+import CoverPhoto from './CoverPhoto';
 import { ICONS, pickIcon } from './lineIcons';
 import { T, useT } from '../../lib/templateTexts';
 
@@ -89,7 +90,7 @@ export default function MemoriasHero({ event, cfg, countdown, heroImageUrl, onEd
 
             {/* Portada */}
             <div className="mm-cover">
-                {heroImageUrl && <img className="mm-cover-img" src={heroImageUrl} alt={title} />}
+                {heroImageUrl && <CoverPhoto src={heroImageUrl} alt={title} imgClassName="mm-cover-img" />}
                 <div className="mm-cover-shade" />
                 <div className="mm-cover-txt">
                     <p className="mm-caps"><T k="nos_casamos">Nos casamos</T></p>
