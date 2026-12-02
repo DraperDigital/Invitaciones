@@ -7,6 +7,7 @@ import type { SectionId } from '../lib/sectionRegistry';
 import { getDefaultClosingMessage } from '../lib/sectionRegistry';
 import { getHeroImageStyle } from '../lib/heroImagePosition';
 import { getHeroPhotoSlot, getHeroSaveFields } from '../lib/heroPhotoSlots';
+import { resolveShowHeroPhoto } from '../lib/themePresets';
 import TemplateContentEditor from './TemplateContentEditor';
 import { TEMPLATE_FIELDS } from '../lib/templateFields';
 
@@ -46,6 +47,7 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
     const [showClosingMessage, setShowClosingMessage] = useState<boolean>(cfg.show_closing_message === true || cfg.showClosingMessage === true);
     const [dateTime, setDateTime] = useState(event.date_time ? new Date(event.date_time).toISOString().slice(0, 16) : '');
     const [heroImageUrl, setHeroImageUrl] = useState(cfg.hero_image_url || cfg.heroImage || cfg.floral_avatar_url || '');
+    const [showHeroPhoto, setShowHeroPhoto] = useState<boolean>(() => resolveShowHeroPhoto(cfg, event?.event_type));
     const [heroImagePositionY, setHeroImagePositionY] = useState(Number(cfg.hero_image_position_y ?? 50));
     const [heroImageZoom, setHeroImageZoom] = useState(Number(cfg.hero_image_zoom ?? 1));
     const [uploadingHero, setUploadingHero] = useState(false);
@@ -180,6 +182,7 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
         setChildName(cfg.child_name || cfg.childName || '');
         setAge(cfg.age || cfg.turning_age || '');
         setHeroImageUrl(cfg.hero_image_url || cfg.heroImage || cfg.floral_avatar_url || '');
+        setShowHeroPhoto(resolveShowHeroPhoto(cfg, event?.event_type));
         setHeroImagePositionY(Number(cfg.hero_image_position_y ?? 50));
         setHeroImageZoom(Number(cfg.hero_image_zoom ?? 1));
         setDecorativeImageUrl(cfg.decorative_image_url || cfg.decorativeImage || '');
@@ -267,6 +270,7 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
             const publicUrl = urlData.publicUrl + '?t=' + Date.now();
             setHeroImageUrl(publicUrl);
             setFloralAvatarUrl(publicUrl);
+            setShowHeroPhoto(true);
             toast.success('¡Foto de portada subida con éxito!');
         } catch (err: any) {
             console.error('Error uploading hero image:', err);
@@ -393,6 +397,8 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
 
                 const heroThemeConfigPatch: Record<string, any> = {
                     ...photoFields,
+                    showHeroPhoto,
+                    show_hero_photo: showHeroPhoto,
                     subtitle,
                     child_name: childName,
                     childName: childName,
@@ -555,8 +561,38 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
                 <div className="overflow-y-auto max-h-[70vh] p-6 space-y-6 bg-white">
                 {sectionId === 'hero' && (
                     <div className="space-y-5">
+                        {/* ── Toggle Mostrar foto de portada (por evento, default oculta en Navidad/Posada/Año Nuevo) ── */}
+                        {heroSlot.type !== 'none' && (
+                            <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-stone-200 bg-stone-50/80">
+                                <div className="min-w-0">
+                                    <p className="text-xs font-bold text-[#222B38]">Mostrar foto de portada</p>
+                                    <p className="text-[11px] text-stone-500 mt-0.5">
+                                        {showHeroPhoto
+                                            ? 'La foto principal se muestra en la portada de tu invitación.'
+                                            : 'La foto de portada está oculta; activa este interruptor si quieres mostrarla.'}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={showHeroPhoto}
+                                    aria-label="Mostrar foto de portada"
+                                    onClick={() => setShowHeroPhoto((v) => !v)}
+                                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                                        showHeroPhoto ? 'bg-[#DF3B94]' : 'bg-stone-300'
+                                    }`}
+                                >
+                                    <span
+                                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
+                                            showHeroPhoto ? 'translate-x-6' : 'translate-x-1'
+                                        }`}
+                                    />
+                                </button>
+                            </div>
+                        )}
+
                         {/* ── 1. Controles de Foto según el Mapa de la Plantilla Actual ── */}
-                        {isCollageTheme && (
+                        {showHeroPhoto && isCollageTheme && (
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between">
                                     <div>
@@ -707,7 +743,7 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
                             </div>
                         )}
 
-                        {heroSlot.type === 'circle' && (
+                        {showHeroPhoto && heroSlot.type === 'circle' && (
                             <div className="space-y-3">
                                 <label className="text-[10px] uppercase font-black tracking-widest text-stone-700 flex items-center justify-between">
                                     <span>{heroSlot.heroLabel}</span>
@@ -831,7 +867,7 @@ export default function InlineSectionEditor({ sectionId, event, onClose, onUpdat
                             </div>
                         )}
 
-                        {(heroSlot.type === 'single' || heroSlot.type === 'single_with_decorative') && (
+                        {showHeroPhoto && (heroSlot.type === 'single' || heroSlot.type === 'single_with_decorative') && (
                             <div className="space-y-2">
                                 <label className="text-[10px] uppercase font-black tracking-widest text-stone-500 flex items-center justify-between">
                                     <span>{heroSlot.heroLabel}</span>

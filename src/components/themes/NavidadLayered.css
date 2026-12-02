@@ -50,6 +50,8 @@
 
 @media (min-width: 900px) {
   .nv-inner { flex-direction: row; justify-content: center; align-items: center; gap: 70px; min-height: 100svh; padding: var(--nv-pad-d, 90px 48px 120px); }
+  .nv--no-photo .nv-inner { gap: 48px; }
+  .nv--no-photo.nv--no-count .nv-inner { flex-direction: column; gap: 28px; }
   .nv-card { max-width: 420px; }
   .nv-title span { font-size: 3.8rem; }
 }

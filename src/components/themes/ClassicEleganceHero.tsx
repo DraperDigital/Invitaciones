@@ -102,6 +102,7 @@ export default function ClassicEleganceHero({ event, cfg, countdown, heroImageUr
                 </div>
 
                 {/* Framed Couple Photo */}
+                {cfg.show_hero_photo !== false && cfg.showHeroPhoto !== false && (
                 <div 
                     onClick={onEditHero}
                     className={`relative mx-auto max-w-sm sm:max-w-md p-3 bg-white border-2 border-[#C5A059] shadow-2xl rounded-sm mb-14 group/frame ${
@@ -124,6 +125,7 @@ export default function ClassicEleganceHero({ event, cfg, countdown, heroImageUr
                         )}
                     </div>
                 </div>
+                )}
 
                 {/* ── 3. Countdown Section ── */}
                 {(cfg.showCountdown !== false) && (

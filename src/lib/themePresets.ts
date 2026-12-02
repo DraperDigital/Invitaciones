@@ -1509,4 +1509,54 @@ export function planCatalogBadge(plan?: string | null): CatalogPlanBadge {
     };
 }
 
+/**
+ * Categorías de plantilla donde la foto de portada (usualmente de pareja) viene oculta
+ * por defecto porque son eventos familiares/festivos (Navidad, Posada, Año Nuevo).
+ * El anfitrión siempre puede encenderla o apagarla manualmente por evento.
+ */
+const HIDE_HERO_PHOTO_DEFAULT_CATEGORIES = new Set(['navidad', 'fin_de_ano']);
+
+export function getDefaultShowHeroPhoto(
+    themeId?: string | null,
+    eventType?: string | null
+): boolean {
+    const tpl = themeId
+        ? CANONICAL_TEMPLATES.find((t) => t.id === themeId)
+        : undefined;
+
+    if (tpl) {
+        if (HIDE_HERO_PHOTO_DEFAULT_CATEGORIES.has(tpl.category)) {
+            return false;
+        }
+        const label = (tpl.categoryLabel || '').toLowerCase();
+        if (label.includes('navidad') || label.includes('posada') || label.includes('fin de año') || label.includes('año nuevo')) {
+            return false;
+        }
+        return true;
+    }
+
+    if (eventType) {
+        const normalized = normalizeEventCategory(eventType);
+        if (HIDE_HERO_PHOTO_DEFAULT_CATEGORIES.has(normalized)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * Resuelve si la foto de portada debe mostrarse para un evento concreto:
+ * 1. Respeta la preferencia explícita guardada en `theme_config` (`show_hero_photo` / `showHeroPhoto`).
+ * 2. Si no se ha guardado aún, aplica el default según la categoría de la plantilla en `CANONICAL_TEMPLATES`.
+ */
+export function resolveShowHeroPhoto(
+    cfg?: Record<string, any> | null,
+    eventType?: string | null
+): boolean {
+    if (typeof cfg?.show_hero_photo === 'boolean') return cfg.show_hero_photo;
+    if (typeof cfg?.showHeroPhoto === 'boolean') return cfg.showHeroPhoto;
+    return getDefaultShowHeroPhoto(cfg?.theme, eventType);
+}
+
 

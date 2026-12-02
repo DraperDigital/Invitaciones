@@ -78,7 +78,7 @@ import {
     COLOR_OVERRIDE_KEYS,
     type ColorPalette
 } from '../lib/colorPalettes';
-import { THEME_PRESET_PROFILES, CANONICAL_TEMPLATES, EVENT_CATEGORY_LABELS, normalizeEventCategory, getTemplatesForCategory, isConciergeTemplate, CONCIERGE_PLAN_URL, planCatalogBadge } from '../lib/themePresets';
+import { THEME_PRESET_PROFILES, CANONICAL_TEMPLATES, EVENT_CATEGORY_LABELS, normalizeEventCategory, getTemplatesForCategory, isConciergeTemplate, CONCIERGE_PLAN_URL, planCatalogBadge, resolveShowHeroPhoto } from '../lib/themePresets';
 import { loadGoogleFonts, TYPOGRAPHY_PRESET_FONTS, THEME_DECORATIVE_FONTS } from '../lib/loadFonts';
 import { getHeroImageStyle } from '../lib/heroImagePosition';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -994,7 +994,8 @@ export default function InvitationPage() {
         showChambelanes:  'show_chambelanes',
         showHotels:       'show_hotels',
         showGuestWelcome: 'show_guest_welcome',
-        showEnvelope:     'show_envelope'
+        showEnvelope:     'show_envelope',
+        showHeroPhoto:    'show_hero_photo'
     };
 
     const handleUpdateFeature = async (keyOrUpdates: string | Record<string, any>, value?: any) => {
@@ -2084,7 +2085,9 @@ export default function InvitationPage() {
         '--accent-contrast': '#1A1A1A',
     } as React.CSSProperties) : undefined;
     const heroTextColor = cfg.hero_text_color || cfg.heroTextColor || '#ffffff';
-    const heroImageUrl = cfg.hero_image_url || cfg.heroImage || null;
+    const showHeroPhoto = resolveShowHeroPhoto(cfg, event?.event_type);
+    const heroImageUrl = showHeroPhoto ? (cfg.hero_image_url || cfg.heroImage || null) : null;
+    const heroCfg = showHeroPhoto ? cfg : { ...cfg, showHeroPhoto: false, show_hero_photo: false };
     const heroBgColor  = cfg.heroBgColor || cfg.hero_bg_color || '#1B2E1D';
     const subtitle = cfg.subtitle || '';
     const welcomeMessage = cfg.welcome_message || null;
@@ -3443,10 +3446,10 @@ export default function InvitationPage() {
             return <ClassicEleganceProHero key="hero" event={event} cfg={cfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
         }
         if (cfg.theme === 'classic-elegance' || cfg.theme === 'classic' || !cfg.theme) {
-            return <ClassicEleganceHero key="hero" event={event} cfg={cfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
+            return <ClassicEleganceHero key="hero" event={event} cfg={heroCfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
         }
         if (cfg.theme === 'floral-symmetry') {
-            return <FloralSymmetryHero key="hero" event={event} cfg={cfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
+            return <FloralSymmetryHero key="hero" event={event} cfg={heroCfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
         }
         if (cfg.theme === 'astronauta') {
             return <AstronautaHero key="hero" event={event} cfg={cfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
@@ -3517,7 +3520,7 @@ export default function InvitationPage() {
             return <NavidadLayeredHero key="hero" theme={cfg.theme} event={event} cfg={cfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
         }
         if (cfg.theme === 'pase-abordar' || cfg.theme === 'sobre-marino' || cfg.theme === 'terciopelo-vino' || cfg.theme === 'azul-acuarela' || cfg.theme === 'editorial-bn' || cfg.theme === 'rosas-noche' || cfg.theme === 'salvia-eucalipto' || cfg.theme === 'malva-empolvado') {
-            return <WeddingLayeredHero key="hero" theme={cfg.theme} event={event} cfg={cfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
+            return <WeddingLayeredHero key="hero" theme={cfg.theme} event={event} cfg={heroCfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;
         }
         if (cfg.theme === 'anturio-vino') {
             return <AnturioVinoHero key="hero" event={event} cfg={cfg} countdown={countdown} labels={labels} heroImageUrl={heroImageUrl} scrollToSection={scrollToSection} onEditHero={isAdminMode ? () => setEditingSection('hero') : undefined} />;

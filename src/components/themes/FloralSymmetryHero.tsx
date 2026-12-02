@@ -144,6 +144,7 @@ export default function FloralSymmetryHero({ event, cfg, heroImageUrl, scrollToS
                 <div className="max-w-3xl mx-auto space-y-10">
                     
                     {/* Circular Avatar */}
+                    {cfg.show_hero_photo !== false && cfg.showHeroPhoto !== false && (
                     <div 
                         onClick={onEditHero}
                         className={`mx-auto w-40 h-40 sm:w-56 sm:h-56 rounded-full overflow-hidden border-4 shadow-xl animate-in zoom-in duration-1000 relative group/avatar ${
@@ -160,6 +161,7 @@ export default function FloralSymmetryHero({ event, cfg, heroImageUrl, scrollToS
                             </div>
                         )}
                     </div>
+                    )}
 
                     {/* Titles */}
                     <div className="space-y-4">

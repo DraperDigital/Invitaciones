@@ -64,6 +64,7 @@ function Countdown({ countdown, title }: { countdown: any; title: string }) {
 }
 
 function Photo({ cls, heroImageUrl, cfg, onEditHero }: { cls: string; heroImageUrl: string | null; cfg: any; onEditHero?: () => void }) {
+    if (cfg?.show_hero_photo === false || cfg?.showHeroPhoto === false) return null;
     return (
         <div className={`${cls} ${onEditHero ? 'is-editable' : ''}`} onClick={onEditHero}
             title={onEditHero ? 'Haz clic para cambiar foto de portada' : undefined}>

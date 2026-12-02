@@ -311,7 +311,7 @@ export default function NavidadLayeredHero({ theme, event, cfg, countdown, label
         && (countdown.days > 0 || countdown.hours > 0 || countdown.minutes > 0);
 
     return (
-        <section id="hero" className={`nv nv--${theme} ${shown ? 'is-shown' : ''}`}>
+        <section id="hero" className={`nv nv--${theme} ${shown ? 'is-shown' : ''} ${!heroImageUrl ? 'nv--no-photo' : ''} ${!showCountdown ? 'nv--no-count' : ''}`}>
             {conf.layers.filter((l) => !l.inCard).map((l) => (
                 <img key={l.k} className={`nv-l nv-l--${l.k}`} src={l.src} alt="" aria-hidden="true" />
             ))}
