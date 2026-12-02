@@ -55,7 +55,7 @@ serve(async (req) => {
 
     const body = await req.json()
     // NUNCA aceptamos 'amount' desde el cliente; se calcula estrictamente en el servidor
-    const { sessionId, planId, eventId, origin, email, fbp, fbc, coupon, utm, name, phone, waOk, addon } = body
+    const { sessionId, planId, eventId, origin, eventSourceUrl, email, fbp, fbc, coupon, utm, name, phone, waOk, addon } = body
     // Datos para Vendora (mide ventas por anuncio y manda a quien acepte al CRM de WhatsApp)
     const corto = (v: unknown, n = 100) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
     const utmIn = utm && typeof utm === 'object' ? utm as Record<string, unknown> : {}
@@ -68,6 +68,20 @@ serve(async (req) => {
     if (corto(phone, 30)) vendora.telefono = corto(phone, 30)
     if (waOk === true) vendora.wa_ok = '1'
 
+    // Señales del navegador para Meta Conversions API (CAPI) en el webhook de Stripe
+    const rawForwardedFor = req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || ''
+    const clientIp = corto(rawForwardedFor.split(',')[0], 64)
+    const clientUa = corto(req.headers.get('user-agent'), 450)
+    const cleanOrigin = corto(origin, 200)
+    const cleanSourceUrl = corto(eventSourceUrl || (cleanOrigin ? `${cleanOrigin}/checkout` : ''), 450)
+    const capiMeta: Record<string, string> = {}
+    if (fbp) capiMeta.fbp = corto(String(fbp), 200)
+    if (fbc) capiMeta.fbc = corto(String(fbc), 300)
+    if (clientIp) capiMeta.client_ip = clientIp
+    if (clientUa) capiMeta.client_ua = clientUa
+    if (cleanOrigin) capiMeta.source_origin = cleanOrigin
+    if (cleanSourceUrl) capiMeta.event_source_url = cleanSourceUrl
+
     // Consultar el estado de una sesión de Stripe
     if (sessionId) {
       const session = await stripe.checkout.sessions.retrieve(sessionId)
@@ -78,6 +92,7 @@ serve(async (req) => {
           status: session.status,
           amount_total: session.amount_total,
           planId: session.metadata?.planId,
+          addon: session.metadata?.addon,
           eventId: session.metadata?.eventId,
         }),
         {
@@ -129,7 +144,7 @@ serve(async (req) => {
           quantity: 1,
         }],
         mode: 'payment',
-        success_url: `${origin}/dashboard/design/${eventId}?std=success`,
+        success_url: `${origin}/dashboard/design/${eventId}?std=success&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/dashboard/design/${eventId}?std=canceled`,
         client_reference_id: eventId,
         metadata: {
@@ -137,8 +152,7 @@ serve(async (req) => {
           eventId: eventId,
           producto: 'Save the Date',
           ...vendora,
-          ...(fbp ? { fbp: String(fbp) } : {}),
-          ...(fbc ? { fbc: String(fbc) } : {}),
+          ...capiMeta,
         },
       })
       return new Response(JSON.stringify({ url: stdSession.url }), {
@@ -265,10 +279,9 @@ serve(async (req) => {
         eventId: eventId,
         producto: planConfig.name,
         ...vendora,
+        ...capiMeta,
         ...(cleanCoupon ? { coupon: cleanCoupon } : {}),
         ...(cleanCoupon ? { amount: String(finalPrice) } : {}),
-        ...(fbp ? { fbp: String(fbp) } : {}),
-        ...(fbc ? { fbc: String(fbc) } : {}),
       }
     })
 

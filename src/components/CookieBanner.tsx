@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Cookie, X } from 'lucide-react';
-import { initAnalytics } from '../lib/analytics';
+import { updateAnalyticsConsent } from '../lib/analytics';
 
 export const EVENTO_CONSENTIMIENTO_COOKIES = 'invitto:consentimiento-cookies';
 
@@ -75,9 +75,7 @@ export default function CookieBanner() {
         } catch {
             // Manejar posibles excepciones de storage
         }
-        if (choice === 'all') {
-            initAnalytics();
-        }
+        updateAnalyticsConsent(choice);
         setIsVisible(false);
         // Avisa a otros elementos flotantes (p. ej. la burbuja de WhatsApp) que ya pueden aparecer.
         window.dispatchEvent(new Event(EVENTO_CONSENTIMIENTO_COOKIES));

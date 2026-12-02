@@ -15,6 +15,27 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
   db: { schema: dbSchema }
 });
 
+const META_PIXEL_ID = Deno.env.get('META_PIXEL_ID') || '2108628290018190';
+const META_GRAPH_VERSION = 'v22.0';
+
+async function sha256Hex(value: string): Promise<string> {
+  const msgBuffer = new TextEncoder().encode(value);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function isProductionOrigin(origin?: string | null): boolean {
+  if (!origin) return true; // Sesiones anteriores sin metadata source_origin
+  try {
+    const hostname = new URL(origin).hostname.toLowerCase();
+    return hostname === 'invitto.com.mx' || hostname.endsWith('.invitto.com.mx');
+  } catch {
+    return false;
+  }
+}
+
 serve(async (req) => {
   const signature = req.headers.get('stripe-signature')
 
@@ -44,6 +65,7 @@ serve(async (req) => {
       
       const eventId = session.metadata?.eventId
       const planId = session.metadata?.planId
+      let eventOwnerUserId: string | undefined = undefined
 
       // EXTRA: Save the Date pagado → solo se marca en el evento (no cambia el plan)
       if (eventId && session.metadata?.addon === 'save_the_date') {
@@ -164,6 +186,7 @@ serve(async (req) => {
 
           // Update user's profile plan tier
           if (eventData.user_id) {
+            eventOwnerUserId = String(eventData.user_id);
             const { error: profileUpdateError } = await supabase
               .from('profiles')
               .update({ plan_tier: planId })
@@ -197,64 +220,108 @@ serve(async (req) => {
         console.log(`Successfully upgraded event ${eventId} to plan ${planId}`);
       }
 
-      // Meta Conversions API (CAPI) - Purchase event from server
+      // Meta Conversions API (CAPI) - Purchase event from server (deduplicated via purchase_<session.id>)
       try {
-        const metaCapiToken = Deno.env.get('META_CAPI_TOKEN');
-        if (metaCapiToken) {
-          const rawEmail = session.customer_details?.email || session.customer_email;
-          let hashedEmail: string | undefined = undefined;
+        const sourceOrigin = session.metadata?.source_origin;
+        if (!isProductionOrigin(sourceOrigin)) {
+          console.log(`Meta CAPI skipped for non-production origin: ${sourceOrigin}`);
+        } else {
+          const metaCapiToken =
+            Deno.env.get('META_CAPI_TOKEN') ||
+            Deno.env.get('META_CONVERSIONS_API_TOKEN') ||
+            Deno.env.get('FB_CAPI_TOKEN');
 
-          if (rawEmail && typeof rawEmail === 'string' && rawEmail.trim()) {
-            const msgBuffer = new TextEncoder().encode(rawEmail.trim().toLowerCase());
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            hashedEmail = Array.from(new Uint8Array(hashBuffer))
-              .map((b) => b.toString(16).padStart(2, '0'))
-              .join('');
-          }
-
-          const userData: Record<string, any> = {};
-          if (hashedEmail) {
-            userData.em = [hashedEmail];
-          }
-          if (session.metadata?.fbp) {
-            userData.fbp = session.metadata.fbp;
-          }
-          if (session.metadata?.fbc) {
-            userData.fbc = session.metadata.fbc;
-          }
-
-          const capiPayload = {
-            data: [
-              {
-                event_name: 'Purchase',
-                event_time: Math.floor(Date.now() / 1000),
-                event_id: 'purchase_' + session.id,
-                action_source: 'website',
-                event_source_url: 'https://invitto.com.mx/checkout',
-                user_data: userData,
-                custom_data: {
-                  value: (session.amount_total || 0) / 100,
-                  currency: 'MXN',
-                  content_name: session.metadata?.planId || session.metadata?.addon,
-                },
-              },
-            ],
-          };
-
-          const metaRes = await fetch(
-            `https://graph.facebook.com/v21.0/2108628290018190/events?access_token=${metaCapiToken}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(capiPayload),
-            }
-          );
-
-          const metaJson = await metaRes.json();
-          if (!metaRes.ok) {
-            console.error('Meta CAPI error response:', metaJson);
+          if (!metaCapiToken) {
+            console.error(
+              'Meta CAPI ERROR: META_CAPI_TOKEN no está configurado en las variables de entorno de stripe-webhook. El evento Purchase NO se envió a Meta.'
+            );
           } else {
-            console.log('Meta CAPI purchase event recorded:', metaJson);
+            const rawEmail = session.customer_details?.email || session.customer_email;
+            const rawPhone = session.metadata?.telefono || session.customer_details?.phone;
+            const rawName = session.metadata?.nombre || session.customer_details?.name;
+
+            const userData: Record<string, unknown> = {
+              // Meta CAPI requiere client_user_agent cuando action_source === 'website'
+              client_user_agent:
+                session.metadata?.client_ua ||
+                'Mozilla/5.0 (compatible; InvittoCheckout/1.0; +https://invitto.com.mx)',
+            };
+
+            if (session.metadata?.client_ip) {
+              userData.client_ip_address = session.metadata.client_ip;
+            }
+            if (rawEmail && typeof rawEmail === 'string' && rawEmail.trim()) {
+              userData.em = [await sha256Hex(rawEmail.trim().toLowerCase())];
+            }
+            if (rawPhone && typeof rawPhone === 'string') {
+              const digits = rawPhone.replace(/\D/g, '');
+              if (digits.length >= 10) {
+                const normalizedPhone = digits.length === 10 ? `52${digits}` : digits;
+                userData.ph = [await sha256Hex(normalizedPhone)];
+              }
+            }
+            if (rawName && typeof rawName === 'string' && rawName.trim()) {
+              const firstName = rawName.trim().toLowerCase().split(/\s+/)[0];
+              if (firstName) {
+                userData.fn = [await sha256Hex(firstName)];
+              }
+            }
+            if (eventOwnerUserId) {
+              userData.external_id = [await sha256Hex(eventOwnerUserId)];
+            }
+            if (session.metadata?.fbp) {
+              userData.fbp = session.metadata.fbp;
+            }
+            if (session.metadata?.fbc) {
+              userData.fbc = session.metadata.fbc;
+            }
+
+            const itemCode = session.metadata?.planId || session.metadata?.addon || 'plan';
+            const eventSourceUrl =
+              session.metadata?.event_source_url || 'https://invitto.com.mx/checkout';
+            const testEventCode = Deno.env.get('META_CAPI_TEST_EVENT_CODE');
+
+            const capiPayload: Record<string, unknown> = {
+              data: [
+                {
+                  event_name: 'Purchase',
+                  event_time: Math.floor(Date.now() / 1000),
+                  event_id: `purchase_${session.id}`,
+                  action_source: 'website',
+                  event_source_url: eventSourceUrl,
+                  user_data: userData,
+                  custom_data: {
+                    value: (session.amount_total || 0) / 100,
+                    currency: 'MXN',
+                    content_ids: [itemCode],
+                    content_type: 'product',
+                    num_items: 1,
+                    content_name: itemCode,
+                    order_id: session.id,
+                  },
+                },
+              ],
+            };
+
+            if (testEventCode && testEventCode.trim()) {
+              capiPayload.test_event_code = testEventCode.trim();
+            }
+
+            const metaRes = await fetch(
+              `https://graph.facebook.com/${META_GRAPH_VERSION}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(metaCapiToken.trim())}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(capiPayload),
+              }
+            );
+
+            const metaJson = await metaRes.json();
+            if (!metaRes.ok) {
+              console.error('Meta CAPI HTTP error:', metaRes.status, JSON.stringify(metaJson));
+            } else {
+              console.log('Meta CAPI Purchase recorded:', JSON.stringify(metaJson));
+            }
           }
         }
       } catch (metaErr: any) {

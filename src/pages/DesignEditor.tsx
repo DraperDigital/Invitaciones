@@ -8,7 +8,7 @@ import { useFeatureAccess } from '../hooks/useFeatureAccess';
 import { DEFAULT_SECTION_ORDER, type SectionId } from '../lib/sectionRegistry';
 import CelebrationModal from '../components/CelebrationModal';
 import FeedbackRatingWidget from '../components/FeedbackRatingWidget';
-import { trackEvent } from '../lib/analytics';
+import { getMetaBrowserIdentifiers, trackEvent } from '../lib/analytics';
 import { THEME_PRESET_PROFILES, EVENT_CATEGORY_LABELS, normalizeEventCategory, getTemplatesForCategory, isConciergeTemplate, isProOnlyTemplate } from '../lib/themePresets';
 import { STD_TEMPLATES, SAVE_THE_DATE_PRICE, DEFAULT_STD_TEMPLATE } from '../lib/saveTheDate';
 import { loadGoogleFonts, ALL_TYPOGRAPHY_PRESET_FONTS } from '../lib/loadFonts';
@@ -409,9 +409,10 @@ export default function DesignEditor() {
     const logoInputRef = useRef<HTMLInputElement>(null);
     const purchaseTrackedRef = useRef(false);
 
-    // Fire purchase event once when user lands from successful checkout
+    // Fire purchase event once when user lands from successful Stripe checkout (plan upgrade or Save the Date addon)
     useEffect(() => {
-        if (!showCelebration || purchaseTrackedRef.current) return;
+        const isPaidReturn = showCelebration || searchParams.get('std') === 'success';
+        if (!isPaidReturn || purchaseTrackedRef.current) return;
 
         const sessionId = searchParams.get('session_id');
 
@@ -444,21 +445,22 @@ export default function DesignEditor() {
                     return;
                 }
 
-                // Pago confirmado con tarjeta
+                // Pago confirmado con tarjeta — mismo eventID ('purchase_' + sessionId) que el webhook CAPI
                 purchaseTrackedRef.current = true;
                 const paidValue = typeof data.amount_total === 'number' ? data.amount_total / 100 : 499;
-                const planCode = data.planId || config.plan || 'clasico';
+                const itemCode = data.planId || data.addon || config.plan || 'clasico';
+                const dedupEventId = `purchase_${sessionId}`;
 
                 trackEvent('purchase', {
                     value: paidValue,
                     currency: 'MXN',
+                    content_ids: [itemCode],
+                    content_type: 'product',
+                    num_items: 1,
+                    content_name: itemCode,
                     transaction_id: sessionId,
-                    event_id: 'purchase_' + sessionId,
-                    content_name: planCode,
-                    plan: planCode,
-                    eventId: id
                 }, {
-                    eventID: 'purchase_' + sessionId
+                    eventID: dedupEventId,
                 });
             } catch (err) {
                 console.error('Error checking checkout session status:', err);
@@ -795,8 +797,17 @@ export default function DesignEditor() {
         if (!id) return;
         setBuyingStd(true);
         try {
+            const { fbp, fbc } = getMetaBrowserIdentifiers();
             const { data, error } = await supabase.functions.invoke('create-checkout-session', {
-                body: { addon: 'save_the_date', eventId: id, origin: window.location.origin, email: user?.email || undefined },
+                body: {
+                    addon: 'save_the_date',
+                    eventId: id,
+                    origin: window.location.origin,
+                    eventSourceUrl: window.location.href,
+                    email: user?.email || undefined,
+                    fbp: fbp || undefined,
+                    fbc: fbc || undefined,
+                },
             });
             if (error || !data?.url) throw new Error(data?.error || error?.message || 'Sin enlace de pago');
             window.location.href = data.url;

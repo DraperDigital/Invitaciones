@@ -187,6 +187,42 @@
         ]
       }
     </script>
+    <!-- Meta Pixel Code (immediate stub on invitto.com.mx only; fbevents.js loads async) -->
+    <script>
+      (function () {
+        var host = (window.location.hostname || '').toLowerCase();
+        var isProdHost = host === 'invitto.com.mx' || host.endsWith('.invitto.com.mx');
+        if (!isProdHost) return;
+
+        // Capture fbclid early so _fbc can be reconstructed for CAPI even before fbevents.js finishes loading
+        try {
+          var fbclid = new URLSearchParams(window.location.search).get('fbclid');
+          if (fbclid) {
+            sessionStorage.setItem('invitto_fbclid', fbclid);
+            sessionStorage.setItem('invitto_fbclid_ts', String(Date.now()));
+          }
+        } catch (e) {}
+
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+
+        try {
+          var consent = localStorage.getItem('invitto_cookie_consent');
+          if (consent === 'essential' || consent === 'necessary') {
+            window.fbq('consent', 'revoke');
+          }
+        } catch (e) {}
+
+        window.fbq('init', '2108628290018190');
+        window.fbq('track', 'PageView');
+      })();
+    </script>
   </head>
   <body>
     <div id="root">

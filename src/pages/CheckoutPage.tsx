@@ -1,18 +1,76 @@
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Check, ArrowLeft, ArrowRight, Heart, Crown, Loader2, CheckCircle2, ShieldCheck, Zap } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { isProOnlyTemplate } from '../lib/themePresets';
 import { useAuth } from '../context/AuthContext';
-import { trackEvent } from '../lib/analytics';
+import { getMetaBrowserIdentifiers, trackEvent } from '../lib/analytics';
 
-function getCookie(name: string): string | undefined {
-    if (typeof document === 'undefined') return undefined;
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(';').shift();
-    return undefined;
-}
+const CHECKOUT_PLANS = {
+    clasico: {
+        name: 'Clásica',
+        price: 499,
+        icon: Heart,
+        color: 'text-stone-500',
+        bg: 'bg-stone-100',
+        features: [
+            'Información del evento',
+            'Cuenta regresiva',
+            'Ubicación con mapa',
+            'Galería de fotos',
+            'Confirmación WhatsApp simple',
+            'Save the Date (+$299 opcional)'
+        ]
+    },
+    pro: {
+        name: 'Pro',
+        price: 1699,
+        icon: Zap,
+        color: 'text-rose-500',
+        bg: 'bg-rose-50',
+        features: [
+            'Dashboard en tiempo real',
+            'Pases digitales con código QR',
+            'Recordatorios automáticos',
+            'Control de pases y acompañantes',
+            'Importación masiva (Excel)',
+            'Métricas de visualización',
+            'Save the Date (+$299 opcional)'
+        ]
+    },
+    premium: {
+        name: 'Premium',
+        price: 2499,
+        icon: Crown,
+        color: 'text-emerald-500',
+        bg: 'bg-emerald-50',
+        features: [
+            'Todo lo del plan Pro',
+            'Diseño desde cero por expertos',
+            'Save the Date digital incluido',
+            'Código QR para invitados',
+            'Control de acceso (Check-in)',
+            'Dominio personalizado (.com)',
+            'Soporte prioritario'
+        ]
+    },
+    concierge: {
+        name: 'Concierge',
+        price: 4499,
+        icon: Crown,
+        color: 'text-amber-500',
+        bg: 'bg-amber-50',
+        features: [
+            'Todo lo del plan Premium',
+            'Incluye Invitto Confirma',
+            'Save the Date digital incluido',
+            '3 rondas + llamada + reconfirmación',
+            'Lista final 15 días antes o 100% reembolso',
+            'Atención a dudas de tus invitados',
+            'Reporte final de asistencia'
+        ]
+    }
+};
 
 export default function CheckoutPage() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -98,16 +156,23 @@ export default function CheckoutPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [eventId, planId]);
 
+    const lastTrackedCheckoutPlanRef = useRef<string | null>(null);
+    const selectedPlan = CHECKOUT_PLANS[planId as keyof typeof CHECKOUT_PLANS] || CHECKOUT_PLANS.premium;
+
     useEffect(() => {
         if (!user) {
             navigate(`/login?redirect=/checkout?plan=${planId}`);
-        } else {
+        } else if (lastTrackedCheckoutPlanRef.current !== planId) {
+            lastTrackedCheckoutPlanRef.current = planId;
             trackEvent('begin_checkout', {
-                item_id: planId,
-                currency: 'MXN'
+                value: selectedPlan.price,
+                currency: 'MXN',
+                content_ids: [planId],
+                content_type: 'product',
+                num_items: 1,
             });
         }
-    }, [user, navigate, planId]);
+    }, [user, navigate, planId, selectedPlan.price]);
 
     // Pre-fill the coupon field if it arrived via ?coupon= (from the launch promo popup)
     useEffect(() => {
@@ -142,73 +207,7 @@ export default function CheckoutPage() {
         setSearchParams(next, { replace: true });
     };
 
-    const plans = {
-        clasico: {
-            name: 'Clásica',
-            price: 499,
-            icon: Heart,
-            color: 'text-stone-500',
-            bg: 'bg-stone-100',
-            features: [
-                'Información del evento',
-                'Cuenta regresiva',
-                'Ubicación con mapa',
-                'Galería de fotos',
-                'Confirmación WhatsApp simple',
-                'Save the Date (+$299 opcional)'
-            ]
-        },
-        pro: {
-            name: 'Pro',
-            price: 1699,
-            icon: Zap,
-            color: 'text-rose-500',
-            bg: 'bg-rose-50',
-            features: [
-                'Dashboard en tiempo real',
-                'Pases digitales con código QR',
-                'Recordatorios automáticos',
-                'Control de pases y acompañantes',
-                'Importación masiva (Excel)',
-                'Métricas de visualización',
-                'Save the Date (+$299 opcional)'
-            ]
-        },
-        premium: {
-            name: 'Premium',
-            price: 2499,
-            icon: Crown,
-            color: 'text-emerald-500',
-            bg: 'bg-emerald-50',
-            features: [
-                'Todo lo del plan Pro',
-                'Diseño desde cero por expertos',
-                'Save the Date digital incluido',
-                'Código QR para invitados',
-                'Control de acceso (Check-in)',
-                'Dominio personalizado (.com)',
-                'Soporte prioritario'
-            ]
-        },
-        concierge: {
-            name: 'Concierge',
-            price: 4499,
-            icon: Crown,
-            color: 'text-amber-500',
-            bg: 'bg-amber-50',
-            features: [
-                'Todo lo del plan Premium',
-                'Incluye Invitto Confirma',
-                'Save the Date digital incluido',
-                '3 rondas + llamada + reconfirmación',
-                'Lista final 15 días antes o 100% reembolso',
-                'Atención a dudas de tus invitados',
-                'Reporte final de asistencia'
-            ]
-        }
-    };
-
-    const selectedPlan = plans[planId as keyof typeof plans] || plans.premium;
+    const plans = CHECKOUT_PLANS;
 
     const handleApplyCoupon = async () => {
         if (!couponCode) return;
@@ -369,7 +368,12 @@ export default function CheckoutPage() {
                     transaction_id: eventId,
                     coupon: appliedCoupon.code,
                     value: 0,
-                    currency: 'MXN'
+                    currency: 'MXN',
+                    content_ids: [planId],
+                    content_type: 'product',
+                    num_items: 1,
+                }, {
+                    eventID: `purchase_coupon_${eventId}`,
                 });
                 setTimeout(() => {
                     navigate(`/dashboard/design/${eventId}?upgrade=success`);
@@ -379,14 +383,14 @@ export default function CheckoutPage() {
 
             // Si es con pago (normal o con descuento parcial)
             const effectiveEmail = (formData.email && formData.email.trim()) || user?.email || undefined;
-            const fbp = getCookie('_fbp');
-            const fbc = getCookie('_fbc');
+            const { fbp, fbc } = getMetaBrowserIdentifiers();
 
             const { data, error } = await supabase.functions.invoke('create-checkout-session', {
                 body: { 
                     planId: planId,
                     eventId: eventId,
                     origin: window.location.origin,
+                    eventSourceUrl: window.location.href,
                     email: effectiveEmail,
                     fbp: fbp || undefined,
                     fbc: fbc || undefined,

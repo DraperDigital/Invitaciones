@@ -1,11 +1,12 @@
-// Initializes Microsoft Clarity, Google Analytics 4, and Meta Pixel (Facebook/Instagram).
-// This is the single place that loads them; index.html no longer has hardcoded copies.
+// Initializes and coordinates Meta Pixel, Google Analytics 4, Microsoft Clarity, and Vendora.
 //
-// Loading is consent-gated: initAnalytics() only fires the scripts once the
-// visitor has accepted analytics cookies via CookieBanner (localStorage key
-// 'invitto_cookie_consent' === 'all'). Call it again after consent is
-// granted — it's a no-op otherwise, and safe to call more than once since
-// each loader already skips re-injecting the script tags.
+// Meta Pixel:
+// - The queueing stub + fbq('init', '2108628290018190') + initial PageView live directly in
+//   index.html <head> so early route events (InitiateCheckout, Purchase) are queued from ms 0.
+// - Only runs when location.hostname is invitto.com.mx or *.invitto.com.mx (never Netlify previews
+//   or localhost).
+// - Cookie consent uses Meta's official fbq('consent', 'revoke' | 'grant') API instead of
+//   skipping the stub.
 
 declare global {
     interface Window {
@@ -17,21 +18,22 @@ declare global {
     }
 }
 
-// Env vars override these if set (see .env.example), otherwise fall back to
-// the site's production IDs so analytics keeps working even if the host's
-// env vars were never configured.
 const CLARITY_ID = (import.meta.env.VITE_CLARITY_ID as string | undefined) || 'zfve0nyeei';
 const GA4_ID = (import.meta.env.VITE_GA4_ID as string | undefined) || 'G-Q3JRN12SSX';
 const META_PIXEL_ID = (import.meta.env.VITE_META_PIXEL_ID as string | undefined) || '2108628290018190';
 
+export function isProductionTrackingHost(): boolean {
+    if (typeof window === 'undefined') return false;
+    const host = (window.location.hostname || '').toLowerCase();
+    return host === 'invitto.com.mx' || host.endsWith('.invitto.com.mx');
+}
+
 export function hasAnalyticsConsent(): boolean {
     try {
         const consent = localStorage.getItem('invitto_cookie_consent');
-        // Solo regresa false cuando el usuario explícitamente eligió "Solo necesarias"
         if (consent === 'essential' || consent === 'necessary') {
             return false;
         }
-        // Por default regresa true para visitas nuevas y usuarios con consentimiento
         return true;
     } catch {
         return true;
@@ -63,8 +65,14 @@ function loadGA4(id: string) {
     window.gtag('config', id);
 }
 
-function loadMetaPixel(id: string) {
-    if (window.fbq) return;
+/**
+ * Fallback guarantee on production host: if index.html's inline stub somehow wasn't present,
+ * install the standard Meta Pixel queueing stub + async fbevents.js immediately.
+ */
+function ensureMetaPixelStub(id: string) {
+    if (!isProductionTrackingHost() || !id) return;
+    if (typeof window.fbq === 'function') return;
+
     (function (f: any, b: Document, e: string, v: string, n?: any, t?: any, s?: any) {
         if (f.fbq) return;
         n = f.fbq = function () {
@@ -82,11 +90,56 @@ function loadMetaPixel(id: string) {
         s.parentNode?.insertBefore(t, s);
     })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
 
-    const fbq = (window as any).fbq;
-    if (typeof fbq === 'function') {
-        fbq('init', id);
-        fbq('track', 'PageView');
+    if (!hasAnalyticsConsent()) {
+        window.fbq!('consent', 'revoke');
     }
+    window.fbq!('init', id);
+}
+
+/**
+ * Always queues/invokes Meta Pixel on invitto.com.mx (never silently drops events waiting for
+ * fbevents.js). Strictly no-ops on Netlify previews, localhost, and other non-prod hosts.
+ */
+function callFbq(...args: unknown[]) {
+    if (!isProductionTrackingHost() || !META_PIXEL_ID) return;
+    ensureMetaPixelStub(META_PIXEL_ID);
+    window.fbq!(...args);
+}
+
+function getCookieValue(name: string): string | undefined {
+    if (typeof document === 'undefined') return undefined;
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(';').shift();
+    return undefined;
+}
+
+/**
+ * Reads Meta browser identifiers (_fbp / _fbc) for Conversions API (CAPI) matching.
+ * If _fbc cookie isn't set yet, reconstructs it from ?fbclid= captured in URL/sessionStorage.
+ */
+export function getMetaBrowserIdentifiers(): { fbp?: string; fbc?: string } {
+    if (typeof window === 'undefined') return {};
+    const fbp = getCookieValue('_fbp');
+    let fbc = getCookieValue('_fbc');
+
+    if (!fbc) {
+        try {
+            const urlFbclid = new URLSearchParams(window.location.search).get('fbclid');
+            const storedFbclid = urlFbclid || sessionStorage.getItem('invitto_fbclid');
+            if (storedFbclid) {
+                const ts = sessionStorage.getItem('invitto_fbclid_ts') || String(Date.now());
+                fbc = `fb.1.${ts}.${storedFbclid}`;
+            }
+        } catch {
+            // Ignore storage access errors
+        }
+    }
+
+    return {
+        fbp: fbp || undefined,
+        fbc: fbc || undefined,
+    };
 }
 
 // Vendora: registra visitas con sus UTM (para saber qué anuncio vendió) y deja window.vendora.utm() para el checkout.
@@ -103,31 +156,53 @@ function loadVendora() {
     document.head.appendChild(s);
 }
 
-let hasLoadedThirdParty = false;
+let hasLoadedDeferredThirdParty = false;
 
 export function initAnalytics() {
     if (typeof window === 'undefined') return;
 
-    // Solo se ejecutan si el usuario no ha rechazado explícitamente las cookies analíticas
+    if (isProductionTrackingHost() && META_PIXEL_ID) {
+        ensureMetaPixelStub(META_PIXEL_ID);
+        callFbq('consent', hasAnalyticsConsent() ? 'grant' : 'revoke');
+    }
+
     if (!hasAnalyticsConsent()) return;
 
-    // Meta Pixel respeta la elección del usuario ('necessary' / 'essential')
-    if (META_PIXEL_ID) loadMetaPixel(META_PIXEL_ID);
-    loadVendora();
-
-    if (CLARITY_ID) loadClarity(CLARITY_ID);
-    if (GA4_ID) loadGA4(GA4_ID);
+    if (isProductionTrackingHost()) {
+        loadVendora();
+        if (CLARITY_ID) loadClarity(CLARITY_ID);
+        if (GA4_ID) loadGA4(GA4_ID);
+    }
 }
 
 /**
- * Loads third-party tracking scripts without blocking initial FCP/LCP/TBT:
- * - Waits for first real user interaction (pointerdown, keydown, scroll, touchstart)
- *   OR a 4s fallback after window `load`, whichever happens first.
- * - Real visitors immediately trigger Meta Pixel, Vendora UTM capture, GA4, and Clarity,
- *   while initial page load and synthetic audits stay free of third-party main-thread work.
+ * Updates Meta Pixel consent mode (grant/revoke) without removing the stub,
+ * and initializes deferred analytics when consent is granted.
+ */
+export function updateAnalyticsConsent(choice: 'all' | 'essential') {
+    if (typeof window === 'undefined') return;
+
+    if (choice === 'essential') {
+        callFbq('consent', 'revoke');
+        return;
+    }
+
+    callFbq('consent', 'grant');
+    initAnalytics();
+}
+
+/**
+ * Defers secondary trackers (Vendora, GA4, Clarity) until first user interaction or
+ * 4s after window `load`. Meta Pixel is NOT deferred here — its stub is initialized
+ * synchronously in index.html <head> so early conversion events are never lost.
  */
 export function setupDeferredAnalytics() {
-    if (typeof window === 'undefined' || hasLoadedThirdParty) return;
+    if (typeof window === 'undefined' || hasLoadedDeferredThirdParty) return;
+
+    // Ensure Meta Pixel stub exists immediately on production host
+    if (isProductionTrackingHost() && META_PIXEL_ID) {
+        ensureMetaPixelStub(META_PIXEL_ID);
+    }
 
     const interactionEvents: Array<keyof WindowEventMap> = [
         'pointerdown',
@@ -148,19 +223,16 @@ export function setupDeferredAnalytics() {
     };
 
     const triggerLoad = () => {
-        if (hasLoadedThirdParty) return;
-        hasLoadedThirdParty = true;
+        if (hasLoadedDeferredThirdParty) return;
+        hasLoadedDeferredThirdParty = true;
         cleanup();
 
-        if (!hasAnalyticsConsent()) return;
+        if (!hasAnalyticsConsent() || !isProductionTrackingHost()) return;
 
-        // 1. Meta Pixel & Vendora UTM capture first
-        if (META_PIXEL_ID) loadMetaPixel(META_PIXEL_ID);
         loadVendora();
 
-        // 2. GA4 & Clarity on next idle slice to avoid long main-thread tasks
         const loadGtagAndClarity = () => {
-            if (!hasAnalyticsConsent()) return;
+            if (!hasAnalyticsConsent() || !isProductionTrackingHost()) return;
             if (GA4_ID) loadGA4(GA4_ID);
             if (CLARITY_ID) loadClarity(CLARITY_ID);
         };
@@ -189,7 +261,8 @@ export function setupDeferredAnalytics() {
     }
 }
 
-// Fire a conversion event across GA4 and Meta Pixel. Safe to call anytime.
+// Fire a conversion event across GA4 and Meta Pixel.
+// On invitto.com.mx, Meta Pixel ALWAYS queues via the stub — never drops early events.
 export function trackEvent(
     name: string,
     params: Record<string, unknown> = {},
@@ -202,35 +275,40 @@ export function trackEvent(
         window.gtag('event', name, params);
     }
 
-    // Meta Pixel (Facebook / Instagram)
-    if (window.fbq) {
-        const metaEventMap: Record<string, string> = {
-            'page_view': 'PageView',
-            'view_item': 'ViewContent',
-            'select_item': 'AddToCart',
-            'begin_checkout': 'InitiateCheckout',
-            'purchase': 'Purchase',
-            'generate_lead': 'Lead',
-            'contact': 'Contact',
-            'sign_up': 'CompleteRegistration',
-        };
+    // Meta Pixel (Facebook / Instagram) — always call fbq via stub on invitto.com.mx
+    const metaEventMap: Record<string, string> = {
+        'page_view': 'PageView',
+        'view_item': 'ViewContent',
+        'select_item': 'AddToCart',
+        'begin_checkout': 'InitiateCheckout',
+        'purchase': 'Purchase',
+        'generate_lead': 'Lead',
+        'contact': 'Contact',
+        'sign_up': 'CompleteRegistration',
+    };
 
-        const metaEvent = metaEventMap[name];
-        const eventId = (options?.eventID || params.event_id || params.eventId) as string | undefined;
-        const fbqOptions = eventId ? { eventID: eventId } : undefined;
+    const metaEvent = metaEventMap[name];
+    const eventId = (options?.eventID || params.event_id || params.eventId) as string | undefined;
+    const fbqOptions = eventId ? { eventID: eventId } : undefined;
 
-        if (metaEvent) {
-            if (fbqOptions) {
-                window.fbq('track', metaEvent, params, fbqOptions);
-            } else {
-                window.fbq('track', metaEvent, params);
-            }
+    // Clean internal deduplication keys out of Meta custom_data payload
+    const metaParams: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(params)) {
+        if (k === 'event_id' || k === 'eventId' || v === undefined) continue;
+        metaParams[k] = v;
+    }
+
+    if (metaEvent) {
+        if (fbqOptions) {
+            callFbq('track', metaEvent, metaParams, fbqOptions);
         } else {
-            if (fbqOptions) {
-                window.fbq('trackCustom', name, params, fbqOptions);
-            } else {
-                window.fbq('trackCustom', name, params);
-            }
+            callFbq('track', metaEvent, metaParams);
+        }
+    } else {
+        if (fbqOptions) {
+            callFbq('trackCustom', name, metaParams, fbqOptions);
+        } else {
+            callFbq('trackCustom', name, metaParams);
         }
     }
 }
@@ -243,8 +321,5 @@ export function trackPageView(path?: string) {
     if (window.gtag) {
         window.gtag('event', 'page_view', { page_path: pagePath });
     }
-    if (window.fbq) {
-        window.fbq('track', 'PageView');
-    }
+    callFbq('track', 'PageView');
 }
-
