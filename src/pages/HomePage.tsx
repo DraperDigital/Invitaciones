@@ -595,7 +595,7 @@ export default function HomePage() {
 
                                     {/* Trust, Pricing & Free Trial Anchor */}
                                     <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1 text-xs text-slate-600 pt-1">
-                                        <span className="font-semibold text-slate-800">Diseña gratis</span>
+                                        <span className="font-semibold text-slate-800">Diseña gratis sin cuenta</span>
                                         <span className="text-slate-400">•</span>
                                         <span>Planes desde <strong className="text-[#222B38] font-bold">$499 MXN</strong> (pago único)</span>
                                         <span className="text-slate-400">•</span>

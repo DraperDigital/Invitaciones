@@ -4,10 +4,16 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useToast } from '../context/ToastContext';
 import { Loader2, ArrowLeft, ArrowRight, Save, Calendar, PartyPopper, Heart, Crown, Droplet, Wine, Church, Baby, Cake, GraduationCap, Building2, TreePine, MapPin, ExternalLink, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { getLayoutForEventType } from '../lib/sectionRegistry';
-import { THEME_PRESET_PROFILES, EVENT_CATEGORY_LABELS, normalizeEventCategory, getTemplatesForCategory, CANONICAL_TEMPLATES, isConciergeTemplate, isProOnlyTemplate, CONCIERGE_PLAN_URL } from '../lib/themePresets';
-import { trackEvent } from '../lib/analytics';
+import { EVENT_CATEGORY_LABELS, normalizeEventCategory, getTemplatesForCategory, CANONICAL_TEMPLATES, isConciergeTemplate, isProOnlyTemplate, CONCIERGE_PLAN_URL } from '../lib/themePresets';
 import WizardAiAssistant from '../components/wizard/WizardAiAssistant';
+import ClaimDraftAuthModal from '../components/wizard/ClaimDraftAuthModal';
+import {
+    claimPendingDraftForUser,
+    clearPendingDraft,
+    createEventDraftForUser,
+    readPendingDraft,
+    savePendingDraft,
+} from '../lib/pendingDraft';
 
 export type WizardData = {
     title: string;
@@ -77,138 +83,6 @@ export const EVENT_TYPE_OPTIONS = [
     { id: 'fin_de_ano', label: 'Fin de Año', icon: Wine, color: 'text-amber-700 bg-amber-50 border-amber-100', defaultTheme: 'brindis-oro' },
     { id: 'other', label: 'Otro', icon: Calendar, color: 'text-stone-500 bg-stone-100 border-stone-200', defaultTheme: 'classic' },
 ];
-
-// ── Presets por tipo de evento ────────────────────────────────────────────
-const EVENT_TYPE_PRESETS: Record<string, Record<string, boolean>> = {
-    infantil: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      true,
-        showItinerary:    false,
-        showGallery:      false,
-        showGifts:        false,
-    },
-    xv: {
-        showDetails:      true,
-        showItinerary:    true,
-        showGallery:      true,
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showGifts:        false,
-    },
-    wedding: {
-        showDetails:      true,
-        showItinerary:    true,
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showGifts:        true,
-        showGallery:      false,
-    },
-    birthday: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      false,
-        showItinerary:    false,
-        showGallery:      false,
-        showGifts:        false,
-    },
-    bautizo: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      true,
-        showItinerary:    false,
-        showGallery:      false,
-        showGifts:        true,
-    },
-    primera_comunion: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      true,
-        showItinerary:    false,
-        showGallery:      false,
-        showGifts:        true,
-    },
-    confirmacion: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      true,
-        showItinerary:    false,
-        showGallery:      false,
-        showGifts:        false,
-    },
-    fin_de_ano: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      true,
-        showItinerary:    true,
-        showGallery:      true,
-        showGifts:        false,
-    },
-    navidad: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      true,
-        showItinerary:    true,
-        showGallery:      true,
-        showGifts:        false,
-    },
-    baby_shower: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      false,
-        showItinerary:    false,
-        showGallery:      true,
-        showGifts:        true,
-    },
-    gender_reveal: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      true,
-        showItinerary:    false,
-        showGallery:      true,
-        showGifts:        true,
-        showChambelanes:  false,
-        showHotels:       false,
-    },
-    graduacion: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      false,
-        showItinerary:    true,
-        showGallery:      false,
-        showGifts:        false,
-    },
-    corporate: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    false,
-        showDetails:      true,
-        showItinerary:    true,
-        showGallery:      false,
-        showGifts:        false,
-    },
-    other: {
-        showMap:          true,
-        showWhatsAppRSVP: true,
-        showCountdown:    true,
-        showDetails:      false,
-        showItinerary:    false,
-        showGallery:      false,
-        showGifts:        false,
-    },
-};
 
 export function resolvePreselectedEventType(searchParams: URLSearchParams): { eventType: string; theme?: string } | null {
     const rawTipo = searchParams.get('tipo') || searchParams.get('type') || searchParams.get('event_type') || searchParams.get('category');
@@ -282,6 +156,8 @@ export default function EventWizard() {
     const [loading, setLoading] = useState(false);
     const [dataLoaded, setDataLoaded] = useState(false);
     const [wizardTemplateFilter, setWizardTemplateFilter] = useState<'recommended' | 'all'>('recommended');
+    const [showAuthModal, setShowAuthModal] = useState(false);
+    const shouldAutoClaim = searchParams.get('claim_draft') === '1';
 
     const [isTypePreselected, setIsTypePreselected] = useState(() => {
         if (id) return true;
@@ -313,8 +189,9 @@ export default function EventWizard() {
     });
 
     useEffect(() => {
-        if (!user || dataLoaded) return;
+        if (dataLoaded) return;
 
+        // Modo creación nueva: accesible SIN cuenta (solo se pide cuenta al guardar/publicar)
         if (!id) {
             const rawTheme = searchParams.get('theme');
             const validTheme = rawTheme && CANONICAL_TEMPLATES.some(t => t.id === rawTheme || t.slug === rawTheme);
@@ -330,10 +207,18 @@ export default function EventWizard() {
                     theme: resolved.theme || matchedTipo?.defaultTheme || prev.theme
                 }));
                 setIsTypePreselected(true);
+            } else if (!rawTheme) {
+                // Si el visitante ya había empezado un borrador sin cuenta, lo restauramos para que no pierda su progreso
+                const pending = readPendingDraft();
+                if (pending?.data) {
+                    setData(prev => ({ ...prev, ...pending.data }));
+                }
             }
             setDataLoaded(true);
             return;
         }
+
+        if (!user) return;
 
         const fetchEvent = async () => {
             try {
@@ -374,8 +259,45 @@ export default function EventWizard() {
         fetchEvent();
     }, [id, user, dataLoaded]);
 
+    // Auto-adopt pending draft when returning from Google OAuth / Login with ?claim_draft=1
+    useEffect(() => {
+        if (!user || isEditing || !shouldAutoClaim) return;
+        let cancelled = false;
+
+        (async () => {
+            setLoading(true);
+            try {
+                const claimed = await claimPendingDraftForUser(user.id);
+                if (cancelled) return;
+                if (claimed) {
+                    toast.success('¡Tu borrador se guardó en tu cuenta! Revisa cómo quedó tu diseño.');
+                    const planQs = claimed.plan ? `&plan=${claimed.plan}` : '';
+                    const couponQs = claimed.coupon ? `&coupon=${claimed.coupon}` : '';
+                    navigate(`/i/${claimed.slug}?preview=draft${planQs}${couponQs}`, { replace: true });
+                }
+            } catch (err: any) {
+                if (!cancelled) {
+                    toast.error(err?.message || 'No pudimos guardar tu borrador automáticamente.');
+                }
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [user, isEditing, shouldAutoClaim, navigate, toast]);
+
     const updateData = (updates: Partial<WizardData>) => {
-        setData((prev) => ({ ...prev, ...updates }));
+        setData((prev) => {
+            const next = { ...prev, ...updates };
+            // Persistimos el borrador anónimo en cliente para no perder el avance antes de registrarse
+            if (!isEditing && !user) {
+                savePendingDraft(next, { plan: preselectedPlan, coupon: preselectedCoupon });
+            }
+            return next;
+        });
     };
 
     const handleNext = (e: React.MouseEvent) => {
@@ -390,7 +312,6 @@ export default function EventWizard() {
 
     const handleSubmit = async (e?: React.FormEvent | React.MouseEvent) => {
         if (e) e.preventDefault();
-        if (!user) return;
 
         // Validar que la fecha sea válida y futura (BUG-08)
         const testDate = new Date(data.date_time);
@@ -403,24 +324,16 @@ export default function EventWizard() {
             return;
         }
 
+        // Visitante sin cuenta: guardar borrador local y pedir cuenta solo al guardar/publicar
+        if (!user) {
+            savePendingDraft(data, { plan: preselectedPlan, coupon: preselectedCoupon });
+            setShowAuthModal(true);
+            return;
+        }
+
         setLoading(true);
 
         try {
-            // Validar límite de borradores para cuentas no publicadas (DATA-01)
-            if (!isEditing) {
-                const { count, error: countError } = await supabase
-                    .from('events')
-                    .select('id', { count: 'exact', head: true })
-                    .eq('user_id', user.id)
-                    .eq('is_published', false);
-
-                if (!countError && (count || 0) >= 3) {
-                    toast.error('Tienes 3 borradores sin publicar. Publica o elimina uno antes de crear otro.');
-                    setLoading(false);
-                    return;
-                }
-            }
-
             const dateTimeStr = testDate.toISOString();
 
             const payload = {
@@ -462,74 +375,15 @@ export default function EventWizard() {
                 toast.success('¡Evento actualizado!');
                 navigate(`/dashboard/events/${id}`);
             } else {
-                const eventPreset = EVENT_TYPE_PRESETS[data.event_type] || EVENT_TYPE_PRESETS.other;
-                const layoutOrder = getLayoutForEventType(data.event_type);
-
-                // Normalización robusta de slug (BUG-03)
-                const normalizedTitle = data.title
-                    .toLowerCase()
-                    .normalize('NFD')
-                    .replace(/[\u0300-\u036f]/g, '')   // quita acentos
-                    .replace(/[^a-z0-9\s-]/g, '')     // quita &, ñ, símbolos
-                    .trim()
-                    .replace(/\s+/g, '-')
-                    .replace(/-+/g, '-');
-
-                const generatedSlug = `${normalizedTitle || 'evento'}-${crypto.randomUUID().slice(0, 5)}`;
-
-                const effectiveShowGifts = data.showGifts ?? data.show_gifts ?? eventPreset.showGifts;
-                const effectiveHeroImage = data.hero_image_url || data.heroImage || undefined;
-
-                const insertPayload = {
-                    id: crypto.randomUUID(),
-                    ...payload,
-                    user_id: user.id,
-                    // Draft until payment confirmed. Stripe webhook flips this to true on successful checkout.
-                    is_published: false,
-                    theme_config: {
-                        theme: data.theme,
-                        primary_color: (THEME_PRESET_PROFILES[data.theme] || THEME_PRESET_PROFILES.classic).primaryColor,
-                        accent_color: (THEME_PRESET_PROFILES[data.theme] || THEME_PRESET_PROFILES.classic).accentColor,
-                        card_bg_color: (THEME_PRESET_PROFILES[data.theme] || THEME_PRESET_PROFILES.classic).cardBgColor,
-                        hero_text_color: (THEME_PRESET_PROFILES[data.theme] || THEME_PRESET_PROFILES.classic).heroTextColor,
-                        hero_bg_color: (THEME_PRESET_PROFILES[data.theme] || THEME_PRESET_PROFILES.classic).heroBgColor,
-                        typography_preset: (THEME_PRESET_PROFILES[data.theme] || THEME_PRESET_PROFILES.classic).typographyPreset,
-                        misa_name: data.misa_name,
-                        misa_address: data.misa_address,
-                        misa_maps_link: data.misa_maps_link,
-                        misa_time: data.misa_time,
-                        venue_time: data.venue_time,
-                        hotel_name: data.hotel_name,
-                        hotel_address: data.hotel_address,
-                        hotel_code: data.hotel_code,
-                        hotels: data.hotel_name ? [{ name: data.hotel_name, address: data.hotel_address, code: data.hotel_code }] : undefined,
-                        hero_image_url: effectiveHeroImage,
-                        heroImage: effectiveHeroImage,
-                        // Preset de módulos activos según tipo de evento
-                        ...eventPreset,
-                        // Respetar explícitamente la preferencia de regalos del usuario sobre el preset
-                        showGifts: effectiveShowGifts,
-                        show_gifts: effectiveShowGifts,
-                        gift_registry_type: data.gift_registry_type,
-                        gift_message: data.gift_message,
-                        // Preset de orden de secciones según tipo de evento
-                        sectionOrder: layoutOrder,
-                        // Mensaje de cierre del Pie: prendido para invitaciones nuevas
-                        show_closing_message: true,
-                    },
-                    slug: generatedSlug,
-                };
-                const { error } = await supabase.from('events').insert(insertPayload);
-                if (error) throw error;
-                trackEvent('generate_lead', {
-                    event_type: data.event_type,
-                    theme: data.theme,
-                    event_id: insertPayload.id
+                const created = await createEventDraftForUser(user.id, data, {
+                    plan: preselectedPlan,
+                    coupon: preselectedCoupon,
                 });
+                clearPendingDraft();
                 toast.success('¡Tu invitación está lista! Revisa cómo quedó tu diseño.');
-                const planQs = preselectedPlan ? `&plan=${preselectedPlan}` : '';
-                const couponQs = preselectedCoupon ? `&coupon=${preselectedCoupon}` : '';
-                navigate(`/i/${generatedSlug}?preview=draft${planQs}${couponQs}`);
+                const planQs = created.plan ? `&plan=${created.plan}` : '';
+                const couponQs = created.coupon ? `&coupon=${created.coupon}` : '';
+                navigate(`/i/${created.slug}?preview=draft${planQs}${couponQs}`);
             }
         } catch (err: any) {
             console.error('Error submitting event:', err);
@@ -539,10 +393,41 @@ export default function EventWizard() {
         }
     };
 
+    const handleAuthenticatedClaim = async (authenticatedUserId: string) => {
+        setLoading(true);
+        try {
+            const created = await createEventDraftForUser(authenticatedUserId, data, {
+                plan: preselectedPlan,
+                coupon: preselectedCoupon,
+            });
+            clearPendingDraft();
+            setShowAuthModal(false);
+            toast.success('¡Cuenta creada y borrador guardado! Revisa cómo quedó tu diseño.');
+            const planQs = created.plan ? `&plan=${created.plan}` : '';
+            const couponQs = created.coupon ? `&coupon=${created.coupon}` : '';
+            navigate(`/i/${created.slug}?preview=draft${planQs}${couponQs}`, { replace: true });
+        } catch (err: any) {
+            toast.error(err?.message || 'Error al guardar tu borrador.');
+            throw err;
+        } finally {
+            setLoading(false);
+        }
+    };
+
     if (!dataLoaded) return <div className="p-20 flex justify-center"><Loader2 className="animate-spin text-stone-300 w-10 h-10" /></div>;
 
     return (
         <div id="wizard-container" className="max-w-2xl mx-auto">
+
+            {/* Aviso amigable para visitantes sin cuenta */}
+            {!user && !isEditing && (
+                <div className="mb-5 px-4 py-3 rounded-2xl bg-[#fdf2f8] border border-[#fbcfe8] text-xs text-[#9D174D] flex items-center justify-center gap-2 text-center font-medium">
+                    <Sparkles className="h-4 w-4 text-[#DF3B94] shrink-0" />
+                    <span>
+                        <strong>Diseña tu borrador gratis y sin cuenta.</strong> Solo te pediremos registrarte al guardar o publicar.
+                    </span>
+                </div>
+            )}
 
             {/* Welcome Banner for new users */}
             {isWelcome && !isEditing && (
@@ -1047,7 +932,7 @@ export default function EventWizard() {
                             <ArrowLeft className="h-4 w-4" /> Atrás
                         </button>
                     ) : (
-                        <button onClick={() => navigate('/dashboard')} className="text-xs uppercase font-bold tracking-wider text-stone-500 hover:text-stone-800 transition-colors">
+                        <button onClick={() => navigate(user ? '/dashboard' : '/')} className="text-xs uppercase font-bold tracking-wider text-stone-500 hover:text-stone-800 transition-colors">
                             Cancelar
                         </button>
                     )}
@@ -1064,16 +949,23 @@ export default function EventWizard() {
                         <button
                             onClick={handleSubmit}
                             disabled={loading}
-                            className="px-10 py-4 bg-[#DF3B94] text-white rounded-2xl text-xs uppercase font-bold tracking-wider shadow-xl shadow-pink-200/50 hover:bg-[#c92f82] transition-all disabled:opacity-50 flex items-center gap-3"
+                            className="px-8 sm:px-10 py-4 bg-[#DF3B94] text-white rounded-2xl text-xs uppercase font-bold tracking-wider shadow-xl shadow-pink-200/50 hover:bg-[#c92f82] transition-all disabled:opacity-50 flex items-center gap-3 cursor-pointer"
                         >
                             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                            {isEditing ? 'Guardar Cambios' : 'Elegir plan y publicar'}
+                            {isEditing ? 'Guardar Cambios' : !user ? 'Guardar borrador gratis' : 'Elegir plan y publicar'}
                         </button>
                     )}
                 </div>
             </div>
         </>
     )}
+
+    <ClaimDraftAuthModal
+        open={showAuthModal}
+        draftTitle={data.title}
+        onClose={() => setShowAuthModal(false)}
+        onAuthenticated={handleAuthenticatedClaim}
+    />
 </div>
 );
 }

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { getPlatformContext } from '../../utils/context';
 import { getEventPlanBadge } from '../../utils/planBadges';
 import { DEFAULT_EVENT_COVER, formatEventTypeLabel, getEventCardCover } from '../../utils/eventCover';
+import { claimPendingDraftForUser, hasPendingDraft } from '../../lib/pendingDraft';
 
 const DashboardHome: React.FC = () => {
     const { isCorporate } = getPlatformContext();
@@ -28,6 +29,10 @@ const DashboardHome: React.FC = () => {
             try {
                 const { data: { user } } = await supabase.auth.getUser();
                 if (!user) return;
+
+                if (hasPendingDraft()) {
+                    await claimPendingDraftForUser(user.id).catch(() => null);
+                }
 
                 // Fetch events
                 const { data: events, error: eventsError } = await supabase

@@ -4,12 +4,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, User, ArrowRight, CheckCircle2, ArrowLeft, Eye, EyeOff, X } from 'lucide-react';
 import Seo from '../components/Seo';
 import { trackEvent } from '../lib/analytics';
+import { claimPendingDraftForUser, hasPendingDraft } from '../lib/pendingDraft';
 
 export default function LoginPage() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const redirectUrl = searchParams.get('redirect') || '/dashboard';
-    const isFromCheckout = redirectUrl.includes('/checkout') || redirectUrl.includes('/dashboard/new');
+    const pendingDraft = hasPendingDraft() || searchParams.get('claim_draft') === '1';
+    const isFromCheckout = pendingDraft || redirectUrl.includes('/checkout') || redirectUrl.includes('/dashboard/new');
 
     const [isLogin, setIsLogin] = useState(!isFromCheckout);
     const [isForgotPassword, setIsForgotPassword] = useState(false);
@@ -38,6 +40,23 @@ export default function LoginPage() {
         });
     }, [navigate, redirectUrl]);
 
+    const redirectAfterAuth = async (userId?: string) => {
+        if (userId && hasPendingDraft()) {
+            try {
+                const claimed = await claimPendingDraftForUser(userId);
+                if (claimed) {
+                    const planQs = claimed.plan ? `&plan=${claimed.plan}` : '';
+                    const couponQs = claimed.coupon ? `&coupon=${claimed.coupon}` : '';
+                    navigate(`/i/${claimed.slug}?preview=draft${planQs}${couponQs}`, { replace: true });
+                    return;
+                }
+            } catch (err) {
+                console.warn('[LoginPage] could not auto-claim pending draft:', err);
+            }
+        }
+        navigate(redirectUrl, { replace: true });
+    };
+
     const handleAuth = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
@@ -45,23 +64,26 @@ export default function LoginPage() {
 
         try {
             if (isLogin) {
-                const { error } = await supabase.auth.signInWithPassword({ email, password });
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
                 if (error) throw error;
                 trackEvent('login', { method: 'password' });
-                navigate(redirectUrl, { replace: true });
+                await redirectAfterAuth(data.user?.id);
             } else {
                 const { data, error } = await supabase.auth.signUp({
                     email,
                     password,
                     options: {
-                        data: { full_name: fullName }
+                        data: { full_name: fullName },
+                        emailRedirectTo: hasPendingDraft()
+                            ? `${window.location.origin}/dashboard/new?claim_draft=1`
+                            : undefined,
                     }
                 });
                 if (error) throw error;
                 trackEvent('sign_up', { method: 'password' });
 
                 if (data.session) {
-                    navigate(redirectUrl, { replace: true });
+                    await redirectAfterAuth(data.session.user?.id);
                 } else {
                     setShowSuccessModal(true);
                 }
@@ -82,10 +104,13 @@ export default function LoginPage() {
         setLoading(true);
         setMessage(null);
         try {
+            const oauthRedirect = hasPendingDraft()
+                ? `${window.location.origin}/dashboard/new?claim_draft=1`
+                : `${window.location.origin}${redirectUrl}`;
             const { error } = await supabase.auth.signInWithOAuth({
                 provider,
                 options: {
-                    redirectTo: `${window.location.origin}${redirectUrl}`
+                    redirectTo: oauthRedirect
                 }
             });
             if (error) throw error;
@@ -177,8 +202,8 @@ export default function LoginPage() {
                 </div>
             </div>
 
-            {/* Right Side: Auth Form */}
-            <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-8 md:p-16">
+            {/* Right Side: Auth Form (extra bottom padding on mobile so fixed cookie bar never covers inputs/CTA) */}
+            <div className="w-full lg:w-1/2 flex items-start sm:items-center justify-center p-5 pt-6 pb-28 sm:p-8 sm:pb-24 md:p-16">
                 <div className="max-w-md w-full bg-white md:bg-transparent rounded-3xl p-6 sm:p-8 md:p-0 border md:border-none border-slate-100 shadow-xl md:shadow-none">
 
                     {/* VISTA: Nueva contraseña */}
@@ -307,15 +332,21 @@ export default function LoginPage() {
                                 </Link>
                                 <h2 className="text-3xl md:text-4xl font-display font-extrabold text-[#222B38] mb-2 leading-tight">
                                     {isLogin
-                                        ? 'Bienvenido de nuevo'
-                                        : isFromCheckout ? 'Crea tu cuenta para continuar' : 'Crea tu cuenta'}
+                                        ? pendingDraft ? 'Inicia sesión para guardar tu borrador' : 'Bienvenido de nuevo'
+                                        : pendingDraft
+                                            ? 'Crea tu cuenta para guardar tu borrador'
+                                            : isFromCheckout ? 'Crea tu cuenta para continuar' : 'Crea tu cuenta'}
                                 </h2>
                                 <p className="text-slate-600 font-normal text-sm md:text-base leading-relaxed">
                                     {isLogin
-                                        ? 'Ingresa para administrar tu evento.'
-                                        : isFromCheckout
-                                            ? 'Solo te toma 30 segundos. Después creamos tu invitación.'
-                                            : 'Empieza a organizar tu evento sin estrés. Solo te toma 30 segundos.'}
+                                        ? pendingDraft
+                                            ? 'Al ingresar guardaremos automáticamente el borrador que diseñaste.'
+                                            : 'Ingresa para administrar tu evento.'
+                                        : pendingDraft
+                                            ? 'Tu diseño ya está listo. Crea tu cuenta gratis en 30 segundos para guardarlo.'
+                                            : isFromCheckout
+                                                ? 'Solo te toma 30 segundos. Después podrás guardar y publicar tu invitación.'
+                                                : 'Empieza a organizar tu evento sin estrés. Solo te toma 30 segundos.'}
                                 </p>
                             </div>
 
@@ -444,8 +475,10 @@ export default function LoginPage() {
                                     {loading
                                         ? 'PROCESANDO...'
                                         : isLogin
-                                            ? 'ENTRAR'
-                                            : isFromCheckout ? 'CREAR MI INVITACIÓN' : 'CREAR CUENTA'}
+                                            ? pendingDraft ? 'ENTRAR Y GUARDAR BORRADOR' : 'ENTRAR'
+                                            : pendingDraft
+                                                ? 'GUARDAR MI BORRADOR GRATIS'
+                                                : isFromCheckout ? 'CREAR MI INVITACIÓN' : 'CREAR CUENTA'}
                                     {!loading && <ArrowRight className="h-4 w-4" />}
                                 </button>
                             </form>

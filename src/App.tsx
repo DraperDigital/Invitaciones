@@ -103,8 +103,9 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
   if (loading) return <PageFallback />;
 
-  // Rutas públicas dentro de /dashboard (el demo del planeador debe ser accesible para cualquiera sin login)
+  // Rutas públicas dentro de /dashboard (el creador de borradores y el demo del planeador son accesibles sin login)
   const isPublicDashboardRoute =
+    location.pathname === '/dashboard/new' ||
     location.pathname === '/dashboard/planeacion' ||
     location.pathname.startsWith('/dashboard/planeacion/') ||
     location.pathname === '/dashboard/planeador' ||

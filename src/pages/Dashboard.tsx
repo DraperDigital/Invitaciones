@@ -11,6 +11,7 @@ import { MOCK_EVENTS } from '../lib/mockData';
 import { getPlatformContext } from '../utils/context';
 import { getEventPlanBadge } from '../utils/planBadges';
 import { DEFAULT_EVENT_COVER, formatEventTypeLabel, getEventCardCover } from '../utils/eventCover';
+import { claimPendingDraftForUser, hasPendingDraft } from '../lib/pendingDraft';
 
 export default function Dashboard() {
     const { user } = useAuth();
@@ -72,6 +73,17 @@ export default function Dashboard() {
                 setEvents(MOCK_EVENTS);
                 setLoading(false);
                 return;
+            }
+
+            if (hasPendingDraft()) {
+                try {
+                    const claimed = await claimPendingDraftForUser(user.id);
+                    if (claimed) {
+                        toast.success('¡Guardamos el borrador que estabas diseñando!');
+                    }
+                } catch (claimErr: any) {
+                    console.warn('[Dashboard] could not claim pending draft:', claimErr);
+                }
             }
 
             const { data, error } = await supabase

@@ -144,8 +144,12 @@ export default function DashboardLayout() {
                     ) : (
                         <div className="space-y-3">
                             <div className="p-3 bg-white/5 rounded-xl border border-white/10 text-center">
-                                <p className="text-xs font-semibold text-white">Modo Demo Invitto</p>
-                                <p className="text-[11px] text-slate-400 mt-0.5">Explorando el Planeador</p>
+                                <p className="text-xs font-semibold text-white">
+                                    {location.pathname === '/dashboard/new' ? 'Borrador Gratis' : 'Modo Demo Invitto'}
+                                </p>
+                                <p className="text-[11px] text-slate-400 mt-0.5">
+                                    {location.pathname === '/dashboard/new' ? 'Diseña sin cuenta · Guarda al final' : 'Explorando el Planeador'}
+                                </p>
                             </div>
                             <Link
                                 to="/login"
