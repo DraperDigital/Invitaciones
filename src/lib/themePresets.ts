@@ -1248,11 +1248,14 @@ export const THEME_PRESET_PROFILES: Record<string, ThemeProfile> = {
     }
 };
 
+export type SeasonalOccasion = 'posada' | 'cena_navidad' | 'fin_de_ano';
+
 export interface CanonicalTemplate {
     id: string;
     name: string;
     category: string;
     categories?: string[];
+    occasions?: SeasonalOccasion[];
     categoryLabel: string;
     slug: string;
     icon: string;
@@ -1336,31 +1339,31 @@ export const CANONICAL_TEMPLATES: CanonicalTemplate[] = [
     { id: 'reveal-duo', name: 'Dúo Rosa & Azul', category: 'gender_reveal', categories: ['gender_reveal'], categoryLabel: 'Gender Reveal / Dúo', slug: 'gender-reveal-mateo-o-sofia-premium', icon: '👶', plan: 'Premium', thumbnail: '/images/templates/reveal-duo.jpg' },
 
     // ── Posada / Navidad ──
-    { id: 'pueblo-papel', name: 'Pueblo de Papel', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / Pueblo de Papel', slug: 'navidad-pueblo-papel', icon: '🏘️', plan: 'Premium', thumbnail: '/images/templates/pueblo-papel.jpg' },
-    { id: 'bordado-lujo', name: 'Bordado de Lujo', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / Bordado de Lujo', slug: 'navidad-bordado-lujo', icon: '🎄', plan: 'Premium', thumbnail: '/images/templates/bordado-lujo.jpg' },
-    { id: 'epoca-bonita', name: 'La Época Más Bonita', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / La Época Más Bonita', slug: 'navidad-epoca-bonita', icon: '🎁', plan: 'Premium', thumbnail: '/images/templates/epoca-bonita.jpg' },
-    { id: 'noche-velas', name: 'Noche de Velas', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / Noche de Velas', slug: 'navidad-noche-velas', icon: '🕯️', plan: 'Premium', thumbnail: '/images/templates/noche-velas.jpg' },
-    { id: 'posada-mexicana', name: 'Posada Mexicana', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / Posada Mexicana', slug: 'navidad-posada-mexicana', icon: '🪅', plan: 'Premium', thumbnail: '/images/templates/posada-mexicana.jpg' },
-    { id: 'posada-linea', name: 'Posada de Línea', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / Posada de Línea', slug: 'navidad-posada-linea', icon: '⭐', plan: 'Clásica', thumbnail: '/images/templates/posada-linea.jpg' },
-    { id: 'cuadros-escoceses', name: 'Cuadros Escoceses', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / Cuadros Escoceses', slug: 'navidad-cuadros-escoceses', icon: '🎅', plan: 'Clásica', thumbnail: '/images/templates/cuadros-escoceses.jpg' },
-    { id: 'rayas-rojas', name: 'Rayas Rojas', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / Rayas Rojas', slug: 'navidad-rayas-rojas', icon: '🎀', plan: 'Clásica', thumbnail: '/images/templates/rayas-rojas.jpg' },
-    { id: 'holly-jolly', name: 'Holly Jolly Vintage', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / Holly Jolly Vintage', slug: 'navidad-holly-jolly', icon: '🎄', plan: 'Clásica', thumbnail: '/images/templates/holly-jolly.jpg' },
-    { id: 'casita-nevada', name: 'Casita Nevada', category: 'navidad', categories: ['navidad'], categoryLabel: 'Navidad / Casita Nevada', slug: 'navidad-casita-nevada', icon: '🏡', plan: 'Clásica', thumbnail: '/images/templates/casita-nevada.jpg' },
+    { id: 'pueblo-papel', name: 'Pueblo de Papel', category: 'navidad', categories: ['navidad'], occasions: ['cena_navidad', 'posada'], categoryLabel: 'Navidad / Pueblo de Papel', slug: 'navidad-pueblo-papel', icon: '🏘️', plan: 'Premium', thumbnail: '/images/templates/pueblo-papel.jpg' },
+    { id: 'bordado-lujo', name: 'Bordado de Lujo', category: 'navidad', categories: ['navidad'], occasions: ['cena_navidad'], categoryLabel: 'Navidad / Bordado de Lujo', slug: 'navidad-bordado-lujo', icon: '🎄', plan: 'Premium', thumbnail: '/images/templates/bordado-lujo.jpg' },
+    { id: 'epoca-bonita', name: 'La Época Más Bonita', category: 'navidad', categories: ['navidad'], occasions: ['cena_navidad', 'posada'], categoryLabel: 'Navidad / La Época Más Bonita', slug: 'navidad-epoca-bonita', icon: '🎁', plan: 'Premium', thumbnail: '/images/templates/epoca-bonita.jpg' },
+    { id: 'noche-velas', name: 'Noche de Velas', category: 'navidad', categories: ['navidad'], occasions: ['cena_navidad'], categoryLabel: 'Navidad / Noche de Velas', slug: 'navidad-noche-velas', icon: '🕯️', plan: 'Premium', thumbnail: '/images/templates/noche-velas.jpg' },
+    { id: 'posada-mexicana', name: 'Posada Mexicana', category: 'navidad', categories: ['navidad'], occasions: ['posada'], categoryLabel: 'Navidad / Posada Mexicana', slug: 'navidad-posada-mexicana', icon: '🪅', plan: 'Premium', thumbnail: '/images/templates/posada-mexicana.jpg' },
+    { id: 'posada-linea', name: 'Posada de Línea', category: 'navidad', categories: ['navidad'], occasions: ['posada'], categoryLabel: 'Navidad / Posada de Línea', slug: 'navidad-posada-linea', icon: '⭐', plan: 'Clásica', thumbnail: '/images/templates/posada-linea.jpg' },
+    { id: 'cuadros-escoceses', name: 'Cuadros Escoceses', category: 'navidad', categories: ['navidad'], occasions: ['posada'], categoryLabel: 'Navidad / Cuadros Escoceses', slug: 'navidad-cuadros-escoceses', icon: '🎅', plan: 'Clásica', thumbnail: '/images/templates/cuadros-escoceses.jpg' },
+    { id: 'rayas-rojas', name: 'Rayas Rojas', category: 'navidad', categories: ['navidad'], occasions: ['cena_navidad'], categoryLabel: 'Navidad / Rayas Rojas', slug: 'navidad-rayas-rojas', icon: '🎀', plan: 'Clásica', thumbnail: '/images/templates/rayas-rojas.jpg' },
+    { id: 'holly-jolly', name: 'Holly Jolly Vintage', category: 'navidad', categories: ['navidad'], occasions: ['posada'], categoryLabel: 'Navidad / Holly Jolly Vintage', slug: 'navidad-holly-jolly', icon: '🎄', plan: 'Clásica', thumbnail: '/images/templates/holly-jolly.jpg' },
+    { id: 'casita-nevada', name: 'Casita Nevada', category: 'navidad', categories: ['navidad'], occasions: ['cena_navidad'], categoryLabel: 'Navidad / Casita Nevada', slug: 'navidad-casita-nevada', icon: '🏡', plan: 'Clásica', thumbnail: '/images/templates/casita-nevada.jpg' },
 
     // ── Fin de Año ──
-    { id: 'brindis-oro', name: 'Brindis de Oro', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Brindis de Oro', slug: 'fin-brindis-oro', icon: '🥂', plan: 'Premium', thumbnail: '/images/templates/brindis-oro.jpg' },
-    { id: 'globos-champana', name: 'Globos de Champaña', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Globos de Champaña', slug: 'fin-globos-champana', icon: '🍾', plan: 'Premium', thumbnail: '/images/templates/globos-champana.jpg' },
-    { id: 'noche-disco', name: 'Noche Disco', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Noche Disco', slug: 'fin-noche-disco', icon: '🪩', plan: 'Premium', thumbnail: '/images/templates/noche-disco.jpg' },
-    { id: 'cena-gala', name: 'Cena de Gala', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Cena de Gala', slug: 'fin-cena-gala', icon: '✨', plan: 'Premium', thumbnail: '/images/templates/cena-gala.jpg' },
-    { id: 'cierre-brillante', name: 'Cierre Brillante', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Cierre Brillante', slug: 'fin-cierre-brillante', icon: '🥃', plan: 'Premium', thumbnail: '/images/templates/cierre-brillante.jpg' },
-    { id: 'perlas-champana', name: 'Perlas y Champaña', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Perlas y Champaña', slug: 'fin-perlas-champana', icon: '🎈', plan: 'Premium', thumbnail: '/images/templates/perlas-champana.jpg' },
-    { id: 'soiree-deco', name: 'Soirée Art Déco', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Soirée Art Déco', slug: 'fin-soiree-deco', icon: '🔷', plan: 'Clásica', thumbnail: '/images/templates/soiree-deco.jpg' },
-    { id: 'esmoquin', name: 'Esmoquin', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Esmoquin', slug: 'fin-esmoquin', icon: '🎩', plan: 'Clásica', thumbnail: '/images/templates/esmoquin.jpg' },
-    { id: 'fuegos-plata', name: 'Fuegos de Plata', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Fuegos de Plata', slug: 'fin-fuegos-plata', icon: '🎆', plan: 'Clásica', thumbnail: '/images/templates/fuegos-plata.jpg' },
-    { id: 'arco-dorado', name: 'Arco Dorado', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Arco Dorado', slug: 'fin-arco-dorado', icon: '🌙', plan: 'Clásica', thumbnail: '/images/templates/arco-dorado.jpg' },
-    { id: 'brillo-oro', name: 'Brillo y Oro', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Brillo y Oro', slug: 'fin-brillo-oro', icon: '💫', plan: 'Clásica', thumbnail: '/images/templates/brillo-oro.jpg' },
-    { id: 'monos-rojos', name: 'Moños Rojos', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Moños Rojos', slug: 'fin-monos-rojos', icon: '🎀', plan: 'Clásica', thumbnail: '/images/templates/monos-rojos.jpg' },
-    { id: 'mesa-nochevieja', name: 'Mesa de Nochevieja', category: 'fin_de_ano', categories: ['fin_de_ano'], categoryLabel: 'Fin de Año / Mesa de Nochevieja', slug: 'fin-mesa-nochevieja', icon: '🍷', plan: 'Clásica', thumbnail: '/images/templates/mesa-nochevieja.jpg' }
+    { id: 'brindis-oro', name: 'Brindis de Oro', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Brindis de Oro', slug: 'fin-brindis-oro', icon: '🥂', plan: 'Premium', thumbnail: '/images/templates/brindis-oro.jpg' },
+    { id: 'globos-champana', name: 'Globos de Champaña', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Globos de Champaña', slug: 'fin-globos-champana', icon: '🍾', plan: 'Premium', thumbnail: '/images/templates/globos-champana.jpg' },
+    { id: 'noche-disco', name: 'Noche Disco', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Noche Disco', slug: 'fin-noche-disco', icon: '🪩', plan: 'Premium', thumbnail: '/images/templates/noche-disco.jpg' },
+    { id: 'cena-gala', name: 'Cena de Gala', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Cena de Gala', slug: 'fin-cena-gala', icon: '✨', plan: 'Premium', thumbnail: '/images/templates/cena-gala.jpg' },
+    { id: 'cierre-brillante', name: 'Cierre Brillante', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Cierre Brillante', slug: 'fin-cierre-brillante', icon: '🥃', plan: 'Premium', thumbnail: '/images/templates/cierre-brillante.jpg' },
+    { id: 'perlas-champana', name: 'Perlas y Champaña', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Perlas y Champaña', slug: 'fin-perlas-champana', icon: '🎈', plan: 'Premium', thumbnail: '/images/templates/perlas-champana.jpg' },
+    { id: 'soiree-deco', name: 'Soirée Art Déco', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Soirée Art Déco', slug: 'fin-soiree-deco', icon: '🔷', plan: 'Clásica', thumbnail: '/images/templates/soiree-deco.jpg' },
+    { id: 'esmoquin', name: 'Esmoquin', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Esmoquin', slug: 'fin-esmoquin', icon: '🎩', plan: 'Clásica', thumbnail: '/images/templates/esmoquin.jpg' },
+    { id: 'fuegos-plata', name: 'Fuegos de Plata', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Fuegos de Plata', slug: 'fin-fuegos-plata', icon: '🎆', plan: 'Clásica', thumbnail: '/images/templates/fuegos-plata.jpg' },
+    { id: 'arco-dorado', name: 'Arco Dorado', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Arco Dorado', slug: 'fin-arco-dorado', icon: '🌙', plan: 'Clásica', thumbnail: '/images/templates/arco-dorado.jpg' },
+    { id: 'brillo-oro', name: 'Brillo y Oro', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Brillo y Oro', slug: 'fin-brillo-oro', icon: '💫', plan: 'Clásica', thumbnail: '/images/templates/brillo-oro.jpg' },
+    { id: 'monos-rojos', name: 'Moños Rojos', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Moños Rojos', slug: 'fin-monos-rojos', icon: '🎀', plan: 'Clásica', thumbnail: '/images/templates/monos-rojos.jpg' },
+    { id: 'mesa-nochevieja', name: 'Mesa de Nochevieja', category: 'fin_de_ano', categories: ['fin_de_ano'], occasions: ['fin_de_ano'], categoryLabel: 'Fin de Año / Mesa de Nochevieja', slug: 'fin-mesa-nochevieja', icon: '🍷', plan: 'Clásica', thumbnail: '/images/templates/mesa-nochevieja.jpg' }
 ];
 
 export const EVENT_CATEGORY_LABELS: Record<string, string> = {
@@ -1447,6 +1450,45 @@ export function getTemplatesForCategory(categoryOrType?: string, currentTheme?: 
         }
         return tpl;
     });
+}
+
+/**
+ * Filtra plantillas reales de temporada desde CANONICAL_TEMPLATES por ocasión
+ * ('posada' | 'cena_navidad' | 'fin_de_ano'), priorizando las exclusivas de esa
+ * ocasión y balanceando diseños Clásica + Premium cuando se solicita un límite.
+ */
+export function getTemplatesForSeasonalOccasion(
+    occasion: SeasonalOccasion,
+    limit?: number
+): CanonicalTemplate[] {
+    const matched = CANONICAL_TEMPLATES.filter((tpl) => tpl.occasions?.includes(occasion));
+
+    const sorted = [...matched].sort((a, b) => {
+        const aPrimary = a.occasions?.[0] === occasion ? 0 : 1;
+        const bPrimary = b.occasions?.[0] === occasion ? 0 : 1;
+        return aPrimary - bPrimary;
+    });
+
+    if (!limit || sorted.length <= limit) {
+        return sorted;
+    }
+
+    const isClasica = (tpl: CanonicalTemplate) =>
+        (tpl.plan || '').toLowerCase().includes('clásica') ||
+        (tpl.plan || '').toLowerCase().includes('clasica');
+
+    const initial = sorted.slice(0, limit);
+    const clasicasInInitial = initial.filter(isClasica).length;
+    const allClasicas = sorted.filter(isClasica);
+
+    if (clasicasInInitial >= 2 || allClasicas.length === 0) {
+        return initial;
+    }
+
+    const featuredPremiumCount = Math.max(0, limit - Math.min(2, allClasicas.length));
+    const premiumPick = sorted.filter((tpl) => !isClasica(tpl)).slice(0, featuredPremiumCount);
+    const clasicaPick = allClasicas.slice(0, limit - premiumPick.length);
+    return [...premiumPick, ...clasicaPick];
 }
 
 /**

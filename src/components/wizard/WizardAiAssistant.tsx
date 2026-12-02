@@ -24,6 +24,7 @@ interface Props {
     loading: boolean;
     isTypePreselected?: boolean;
     isThemePreselected?: boolean;
+    preselectedOccasion?: string;
 }
 
 const MONTHS_MAP: Record<string, number> = {
@@ -203,7 +204,7 @@ function parseDateStr(str: string): { year: number; month: number; day: number; 
     return null;
 }
 
-export default function WizardAiAssistant({ data, updateData, onSwitchToManual, onSubmit, loading, isTypePreselected, isThemePreselected }: Props) {
+export default function WizardAiAssistant({ data, updateData, onSwitchToManual, onSubmit, loading, isTypePreselected, isThemePreselected, preselectedOccasion }: Props) {
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputText, setInputText] = useState('');
     const [currentStep, setCurrentStep] = useState<string>('intro');
@@ -360,6 +361,7 @@ export default function WizardAiAssistant({ data, updateData, onSwitchToManual, 
         if (isTypePreselected && data.event_type) {
             const option = EVENT_TYPE_OPTIONS.find(o => o.id === data.event_type) || EVENT_TYPE_OPTIONS[0];
 
+            let occasionLabel = option.label;
             let namePrompt = '¡Excelente! ¿Cómo se llaman los novios? (Ejemplo: Sofía & Carlos)';
             if (data.event_type === 'xv') {
                 namePrompt = '¡Qué hermosa celebración! ¿Cuál es el nombre de la quinceañera? (Ejemplo: Valeria)';
@@ -379,10 +381,23 @@ export default function WizardAiAssistant({ data, updateData, onSwitchToManual, 
                 namePrompt = '¡Bendiciones! ¿Cuál es el nombre de quien recibe la Confirmación? (Ejemplo: Confirmación de Andrea)';
             } else if (data.event_type === 'corporate') {
                 namePrompt = '¡Excelente! ¿Cuál es el nombre de tu empresa o el título del evento? (Ejemplo: Gala Anual Grupo Innova)';
+            } else if (data.event_type === 'navidad') {
+                if (preselectedOccasion === 'posadas') {
+                    occasionLabel = 'Posada Navideña';
+                    namePrompt = '¡A preparar la piñata y el ponche! ¿Qué título llevará tu posada? (Ejemplo: Posada Familia Morales o Posada Oficina 2026)';
+                } else if (preselectedOccasion === 'cena-navidad') {
+                    occasionLabel = 'Cena de Navidad';
+                    namePrompt = '¡Qué bonita celebración! ¿Qué título llevará tu cena navideña? (Ejemplo: Cena de Navidad Familia Garza)';
+                } else {
+                    namePrompt = '¡Feliz temporada! ¿Qué título llevará tu posada o cena navideña? (Ejemplo: Posada Familia Morales / Cena de Navidad 2026)';
+                }
+            } else if (data.event_type === 'fin_de_ano') {
+                occasionLabel = 'Fin de Año';
+                namePrompt = '¡A despedir el año en grande! ¿Qué título llevará tu celebración? (Ejemplo: Gala de Fin de Año 2026 / Nochevieja Familia López)';
             }
 
             addAssistantMessage(
-                `¡Hola! Soy tu asistente de Invitto. Veo que estás organizando tu invitación para **${option.label}**. ¡Excelente elección! 🎉\n\n${namePrompt}`,
+                `¡Hola! Soy tu asistente de Invitto. Veo que estás organizando tu invitación para **${occasionLabel}**. ¡Excelente elección! 🎉\n\n${namePrompt}`,
                 [
                     { label: '🔄 Cambiar a otro tipo de evento', value: '__change_event_type__' }
                 ]
@@ -453,6 +468,8 @@ export default function WizardAiAssistant({ data, updateData, onSwitchToManual, 
                     else if (lower.includes('baby') || lower.includes('shower')) detectedType = 'baby_shower';
                     else if (lower.includes('graduacion') || lower.includes('graduación')) detectedType = 'graduacion';
                     else if (lower.includes('comunion') || lower.includes('comunión')) detectedType = 'primera_comunion';
+                    else if (lower.includes('navidad') || lower.includes('posada') || lower.includes('nochebuena')) detectedType = 'navidad';
+                    else if (lower.includes('fin de año') || lower.includes('fin de ano') || lower.includes('año nuevo') || lower.includes('nochevieja')) detectedType = 'fin_de_ano';
                     else if (lower.includes('corp') || lower.includes('empresa') || lower.includes('gala')) detectedType = 'corporate';
                 }
 
@@ -475,6 +492,12 @@ export default function WizardAiAssistant({ data, updateData, onSwitchToManual, 
                     namePrompt = '¡A festejar la vida! ¿Cómo se llama el cumpleañero o cumpleañera y cuántos años cumple?';
                 } else if (detectedType === 'graduacion') {
                     namePrompt = '¡Gran logro! ¿Cuál es el nombre del graduado o la generación escolar?';
+                } else if (detectedType === 'navidad') {
+                    namePrompt = '¡Feliz temporada! ¿Qué título llevará tu posada o cena navideña? (Ejemplo: Posada Familia Morales / Cena de Navidad 2026)';
+                } else if (detectedType === 'fin_de_ano') {
+                    namePrompt = '¡A despedir el año en grande! ¿Qué título llevará tu celebración de Fin de Año? (Ejemplo: Gala de Fin de Año 2026)';
+                } else if (detectedType === 'corporate') {
+                    namePrompt = '¡Excelente! ¿Cuál es el nombre de tu empresa o el título del evento?';
                 }
 
                 addAssistantMessage(namePrompt);

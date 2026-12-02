@@ -101,8 +101,8 @@ export function resolvePreselectedEventType(searchParams: URLSearchParams): { ev
         else if (['baby_shower', 'baby-shower', 'babyshower'].includes(lower)) matchedId = 'baby_shower';
         else if (['gender_reveal', 'gender-reveal', 'revelacion', 'revelación'].includes(lower)) matchedId = 'gender_reveal';
         else if (['graduacion', 'graduación'].includes(lower)) matchedId = 'graduacion';
-        else if (['navidad', 'posada', 'posadas', 'christmas'].includes(lower)) matchedId = 'navidad';
-        else if (['fin_de_ano', 'fin de año', 'fin de ano', 'año nuevo', 'new year', 'nochevieja'].includes(lower)) matchedId = 'fin_de_ano';
+        else if (['navidad', 'posada', 'posadas', 'cena-navidad', 'cena_navidad', 'christmas'].includes(lower)) matchedId = 'navidad';
+        else if (['fin_de_ano', 'fin-de-ano', 'fin de año', 'fin de ano', 'año nuevo', 'new year', 'nochevieja'].includes(lower)) matchedId = 'fin_de_ano';
         else if (['corporate', 'corporativo', 'empresa', 'gala'].includes(lower)) matchedId = 'corporate';
         else {
             const direct = EVENT_TYPE_OPTIONS.find(o => o.id === lower);
@@ -485,6 +485,7 @@ export default function EventWizard() {
                     loading={loading}
                     isTypePreselected={isTypePreselected}
                     isThemePreselected={isThemePreselected}
+                    preselectedOccasion={searchParams.get('ocasion') || undefined}
                 />
             ) : (
                 <>

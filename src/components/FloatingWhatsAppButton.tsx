@@ -16,6 +16,9 @@ const EVENT_LANDING_ROUTES = [
     '/invitaciones-digitales-baby-shower',
     '/invitaciones-digitales-revelacion-de-genero',
     '/invitaciones-digitales-graduacion',
+    '/posadas',
+    '/cena-navidad',
+    '/fin-de-ano',
 ];
 
 export default function FloatingWhatsAppButton() {

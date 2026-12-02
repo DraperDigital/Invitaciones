@@ -89,6 +89,9 @@ const InvittoVsGreenvelope   = React.lazy(() => import('./pages/seo/InvittoVsGre
 const InvittoVsOtras         = React.lazy(() => import('./pages/seo/InvittoVsOtrasPage'));
 const ComparativasHub        = React.lazy(() => import('./pages/seo/ComparativasHub'));
 
+// Seasonal campaign landing pages (shared parameterized template)
+const SeasonalCampaignLanding = React.lazy(() => import('./pages/seasonal/SeasonalCampaignLanding'));
+
 // Minimal inline fallback with Invitto brand logo
 const PageFallback = () => (
   <div className="min-h-screen flex items-center justify-center bg-[#FDFBF7]">
@@ -170,6 +173,11 @@ function AppRoutes() {
         <Route path="/invitto-confirma" element={<Navigate to="/confirma" replace />} />
         <Route path="/one"           element={<OneHomePage />} />
         <Route path="/corporativo"   element={<OneHomePage />} />
+
+        {/* Seasonal Campaign Landing Pages (shared template) */}
+        <Route path="/posadas"       element={<SeasonalCampaignLanding campaignKey="posadas" />} />
+        <Route path="/cena-navidad"  element={<SeasonalCampaignLanding campaignKey="cena-navidad" />} />
+        <Route path="/fin-de-ano"    element={<SeasonalCampaignLanding campaignKey="fin-de-ano" />} />
 
         {/* SEO Programmatic Landing Pages */}
         <Route path="/invitaciones-digitales-boda"                 element={<InvitacionesBoda />} />

@@ -18,8 +18,8 @@ import { useLocation } from 'react-router-dom';
 // Archivo de música libre de regalías (We Wish You a Merry Christmas)
 const MUSIC_SRC = '/sounds/christmas.mp3';
 
-// Rutas excluidas por defecto (invitaciones regulares de clientes y panel de dashboard).
-const EXCLUDED_PREFIXES = ['/i/', '/std/', '/preview/', '/invitacion/', '/dashboard', '/carlos-y-frida', '/carlosyfrida'];
+// Rutas excluidas por defecto (invitaciones regulares de clientes, panel de dashboard y landing de Fin de Año).
+const EXCLUDED_PREFIXES = ['/i/', '/std/', '/preview/', '/invitacion/', '/dashboard', '/carlos-y-frida', '/carlosyfrida', '/fin-de-ano'];
 
 const SNOWFLAKE_COUNT = 50;
 const STORAGE_KEY = 'invitto_xmas_enabled';
@@ -100,6 +100,7 @@ export default function ChristmasOverlay() {
   const isExcluded = (!isChristmasAllowed && EXCLUDED_PREFIXES.some((p) => path.startsWith(p))) || path.startsWith('/dashboard');
 
   const isInvitationRoute = path.startsWith('/i/') || path.startsWith('/preview/') || path.startsWith('/invitacion/');
+  const isSeasonalCampaignRoute = path === '/posadas' || path === '/cena-navidad';
 
   const flakes = useMemo<Flake[]>(() => {
     return Array.from({ length: SNOWFLAKE_COUNT }, () => ({
@@ -235,10 +236,14 @@ export default function ChristmasOverlay() {
         </>
       )}
 
-      {/* Controles flotantes (abajo-izquierda, elevado en preview móvil para no tapar barra de plantillas) */}
+      {/* Controles flotantes (abajo-izquierda, elevado en preview móvil y landings de campaña para no tapar CTAs) */}
       <div
         className={`fixed left-4 flex gap-2 z-[9999] transition-all duration-300 ${
-          isInvitationRoute ? 'bottom-28 sm:bottom-6 sm:left-6' : 'bottom-4 sm:bottom-6'
+          isInvitationRoute
+            ? 'bottom-28 sm:bottom-6 sm:left-6'
+            : isSeasonalCampaignRoute
+              ? 'bottom-24 sm:bottom-6 sm:left-6'
+              : 'bottom-4 sm:bottom-6'
         }`}
       >
         <button
