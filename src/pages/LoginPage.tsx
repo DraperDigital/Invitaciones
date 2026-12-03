@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Mail, Lock, User, ArrowRight, CheckCircle2, ArrowLeft, Eye, EyeOff, X } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, CheckCircle2, ArrowLeft, Eye, EyeOff, X, LayoutDashboard } from 'lucide-react';
 import Seo from '../components/Seo';
+import { useAuth } from '../context/AuthContext';
 import { trackEvent } from '../lib/analytics';
 import { claimPendingDraftForUser, hasPendingDraft } from '../lib/pendingDraft';
+import { matchesDemoCredentials } from '../lib/demoAccount';
 
 export default function LoginPage() {
     const navigate = useNavigate();
+    const { enterDemoMode } = useAuth();
     const [searchParams] = useSearchParams();
     const redirectUrl = searchParams.get('redirect') || '/dashboard';
     const pendingDraft = hasPendingDraft() || searchParams.get('claim_draft') === '1';
@@ -64,6 +67,13 @@ export default function LoginPage() {
 
         try {
             if (isLogin) {
+                // Acceso con credenciales fijas de cuenta demo (mismo sandbox aislado, sin tocar Supabase)
+                if (matchesDemoCredentials(email, password)) {
+                    enterDemoMode();
+                    navigate('/dashboard', { replace: true });
+                    return;
+                }
+
                 const { data, error } = await supabase.auth.signInWithPassword({ email, password });
                 if (error) throw error;
                 trackEvent('login', { method: 'password' });
@@ -492,6 +502,21 @@ export default function LoginPage() {
                                     <span className="text-[#DF3B94] font-bold hover:underline">
                                         {isLogin ? 'Regístrate' : 'Inicia sesión'}
                                     </span>
+                                </button>
+                            </div>
+
+                            {/* Acceso público sin login a la Cuenta Demo del panel */}
+                            <div className="mt-6 pt-5 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        enterDemoMode();
+                                        navigate('/dashboard');
+                                    }}
+                                    className="w-full py-3 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/90 text-[#222B38] text-xs font-bold tracking-wider uppercase transition-all flex items-center justify-center gap-2 cursor-pointer"
+                                >
+                                    <LayoutDashboard className="h-4 w-4 text-[#DF3B94]" />
+                                    <span>Ver demo del panel sin cuenta</span>
                                 </button>
                             </div>
                         </>

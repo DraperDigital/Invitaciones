@@ -4,17 +4,19 @@ import { Html5Qrcode } from 'html5-qrcode';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { ChevronLeft, Loader2, XCircle, Users, CheckCircle2, Calendar } from 'lucide-react';
+import { ChevronLeft, Loader2, XCircle, Users, CheckCircle2, Calendar, QrCode, Sparkles } from 'lucide-react';
 import { getPlatformContext } from '../../utils/context';
+import { DEMO_RESET_EVENT, demoCheckInGuestByToken, getDemoState, type DemoGuest } from '../../lib/demoAccount';
 
 const CheckIn: React.FC = () => {
     const { eventId: urlEventId } = useParams();
-    const { user } = useAuth();
+    const { user, isDemoMode } = useAuth();
     const toast = useToast();
     const { isCorporate } = getPlatformContext();
 
     const [eventId, setEventId] = useState<string | null>(urlEventId || null);
     const [userEvents, setUserEvents] = useState<any[]>([]);
+    const [demoGuests, setDemoGuests] = useState<DemoGuest[]>([]);
     const [scannedId, setScannedId] = useState<string | null>(null);
     const [guestData, setGuestData] = useState<any>(null);
     const [loading, setLoading] = useState(false);
@@ -25,6 +27,22 @@ const CheckIn: React.FC = () => {
 
     // Fetch user events if eventId is missing
     useEffect(() => {
+        if (isDemoMode) {
+            const loadDemoCheckIn = () => {
+                const demo = getDemoState();
+                setUserEvents([{ id: demo.event.id, title: demo.event.title }]);
+                setEventId(demo.event.id);
+                setEventTitle(demo.event.title);
+                setDemoGuests(demo.guests);
+                setScannedId(null);
+                setGuestData(null);
+                setStatus('idle');
+            };
+            loadDemoCheckIn();
+            window.addEventListener(DEMO_RESET_EVENT, loadDemoCheckIn);
+            return () => window.removeEventListener(DEMO_RESET_EVENT, loadDemoCheckIn);
+        }
+
         if (!user) return;
         supabase.from('events')
             .select('id, title')
@@ -39,9 +57,10 @@ const CheckIn: React.FC = () => {
                     }
                 }
             });
-    }, [user, eventId]);
+    }, [user, eventId, isDemoMode]);
 
     useEffect(() => {
+        if (isDemoMode) return;
         if (eventId && user) {
             supabase.from('events')
                 .select('title')
@@ -54,7 +73,7 @@ const CheckIn: React.FC = () => {
                     }
                 });
         }
-    }, [eventId, user]);
+    }, [eventId, user, isDemoMode]);
 
     const stopAndClearScanner = async (instance: Html5Qrcode) => {
         try {
@@ -117,6 +136,20 @@ const CheckIn: React.FC = () => {
         setScannedId(decodedText);
         setLoading(true);
         setStatus('idle');
+
+        if (isDemoMode) {
+            const result = demoCheckInGuestByToken(decodedText);
+            setGuestData(result.guest);
+            setStatus(result.status);
+            setDemoGuests(getDemoState().guests);
+            if (result.status === 'success') {
+                toast.success('¡Check-in demo realizado exitosamente!');
+            } else if (result.status === 'error') {
+                toast.error('Pase no encontrado o inválido');
+            }
+            setLoading(false);
+            return;
+        }
 
         try {
             const { data: guest, error } = await supabase
@@ -204,6 +237,48 @@ const CheckIn: React.FC = () => {
                     <span className="text-xs uppercase font-bold tracking-wider text-slate-400">Evento Activo</span>
                     <span className="text-sm font-display font-bold text-[#222B38]">{eventTitle}</span>
                 </div>
+
+                {/* Simulador QR de 1 clic en Modo Demo (permite probar sin cámara física) */}
+                {isDemoMode && !scannedId && (
+                    <div className="rounded-2xl bg-[#fdf2f8] border border-[#fbcfe8] p-4 sm:p-5 space-y-3">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C52A7C]">
+                            <Sparkles className="h-4 w-4" />
+                            <span>Simular escaneo QR (Modo Demo)</span>
+                        </div>
+                        <p className="text-xs text-slate-600">
+                            Prueba el check-in sin necesidad de cámara tocando cualquiera de estos pases precargados:
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            {demoGuests.filter((g) => g.status === 'confirmed').slice(0, 2).map((g) => (
+                                <button
+                                    key={g.id}
+                                    type="button"
+                                    onClick={() => onScanSuccess(g.guest_token)}
+                                    className="p-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-left transition-all cursor-pointer flex items-start gap-2.5"
+                                >
+                                    <QrCode className="h-4 w-4 text-[#DF3B94] shrink-0 mt-0.5" />
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-bold text-[#222B38] truncate">{g.name}</p>
+                                        <p className="text-[10px] font-mono text-slate-500 truncate">
+                                            {g.checked_in_at ? 'Ya ingresó · Probar alerta' : 'Confirmado · Registrar entrada'}
+                                        </p>
+                                    </div>
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                onClick={() => onScanSuccess('PASE-INVALIDO-999')}
+                                className="p-3 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-left transition-all cursor-pointer flex items-start gap-2.5"
+                            >
+                                <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
+                                <div className="min-w-0">
+                                    <p className="text-xs font-bold text-rose-900 truncate">Código falso</p>
+                                    <p className="text-[10px] font-mono text-rose-600 truncate">Probar rechazo en puerta</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 {/* Scanner Area */}
                 {!scannedId ? (

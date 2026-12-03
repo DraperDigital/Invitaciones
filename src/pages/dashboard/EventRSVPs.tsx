@@ -17,6 +17,16 @@ import { EVENT_TYPE_OPTIONS } from '../EventWizard';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { ConfirmaSettings, WhatsAppMessage } from '../../types/database.types';
+import {
+    DEMO_RESET_EVENT,
+    demoAddGuest,
+    demoAddTable,
+    demoBulkDeleteGuests,
+    demoDeleteGuest,
+    demoDeleteTable,
+    demoUpdateGuest,
+    getDemoState,
+} from '../../lib/demoAccount';
 
 // Helper: Formatear tipo de evento a etiqueta en español
 function formatEventType(type?: string): string {
@@ -89,9 +99,12 @@ const EventRSVPs: React.FC = () => {
         setCurrentPage(1);
     }, [searchQuery, statusFilter, pageSize]);
 
-    const { user } = useAuth();
+    const { user, isDemoMode } = useAuth();
     const toast = useToast();
-    const { hasFeature } = useFeatureAccess(eventId || undefined);
+    const { hasFeature } = useFeatureAccess(
+        isDemoMode ? undefined : (eventId || undefined),
+        isDemoMode ? 'pro' : undefined
+    );
 
     // New Table State
     const [isAddingTable, setIsAddingTable] = useState(false);
@@ -128,6 +141,37 @@ const EventRSVPs: React.FC = () => {
     };
 
     useEffect(() => {
+        if (isDemoMode) {
+            const loadDemoRsvps = () => {
+                const demo = getDemoState();
+                setUserEvents([demo.event]);
+                setEventId(demo.event.id);
+                setEvent(demo.event);
+                setTables(demo.tables);
+                setGuests(
+                    demo.guests.map((g) => ({
+                        ...g,
+                        invitation_sent_at: g.invitation_sent ? g.created_at : null,
+                        event: { title: demo.event.title, slug: demo.event.slug },
+                    }))
+                );
+                setConfirmaSettings({
+                    event_id: demo.event.id,
+                    enabled: false,
+                    business_number: '',
+                    quota_contacts: 200,
+                    used_conversations: 0,
+                    activated_at: demo.event.created_at,
+                    expires_at: null,
+                });
+                setWhatsappMessages([]);
+                setLoading(false);
+            };
+            loadDemoRsvps();
+            window.addEventListener(DEMO_RESET_EVENT, loadDemoRsvps);
+            return () => window.removeEventListener(DEMO_RESET_EVENT, loadDemoRsvps);
+        }
+
         const fetchData = async () => {
             if (!user) return;
             try {
@@ -215,7 +259,7 @@ const EventRSVPs: React.FC = () => {
         };
 
         fetchData();
-    }, [routeEventId, eventIdFromUrl, user]);
+    }, [routeEventId, eventIdFromUrl, user, isDemoMode]);
 
     const handleEventChange = (id: string) => {
         if (!id) return;
@@ -442,6 +486,12 @@ const EventRSVPs: React.FC = () => {
     const paginatedGuests = pageSize === -1 ? filteredGuests : filteredGuests.slice(startIndex, startIndex + pageSize);
 
     const handleDelete = async (guestId: string) => {
+        if (isDemoMode) {
+            demoDeleteGuest(guestId);
+            setGuests(prev => prev.filter(g => g.id !== guestId));
+            toast.success('Invitado eliminado (modo demo).');
+            return;
+        }
         try {
             const { error } = await supabase.from('guests').delete().eq('id', guestId);
             if (error) throw error;
@@ -467,8 +517,11 @@ const EventRSVPs: React.FC = () => {
             if (!guest.invitation_sent_at) {
                 updateData.invitation_sent_at = now;
             }
-            
-            await supabase.from('guests').update(updateData).eq('id', guest.id);
+            if (isDemoMode) {
+                demoUpdateGuest(guest.id, { invitation_sent: true });
+            } else {
+                await supabase.from('guests').update(updateData).eq('id', guest.id);
+            }
             setGuests(guests.map(g => g.id === guest.id ? { ...g, ...updateData } : g));
             
             if (!guest.invitation_sent_at) {
@@ -487,7 +540,12 @@ const EventRSVPs: React.FC = () => {
     const handleToggleSent = async (guest: any) => {
         const isSent = !!guest.invitation_sent_at;
         const newValue = isSent ? null : new Date().toISOString();
-        
+        if (isDemoMode) {
+            demoUpdateGuest(guest.id, { invitation_sent: !isSent });
+            setGuests(guests.map(g => g.id === guest.id ? { ...g, invitation_sent_at: newValue, invitation_sent: !isSent } : g));
+            toast.success(isSent ? 'Invitación marcada como pendiente' : 'Invitación marcada como enviada');
+            return;
+        }
         try {
             const { error } = await supabase
                 .from('guests')
@@ -511,11 +569,28 @@ const EventRSVPs: React.FC = () => {
             if (current === 'yes') newStatus = 'no';
             if (current === 'no') newStatus = 'pending';
         }
+        const clearedTableId = newStatus !== 'yes' ? null : guest.table_id;
+        const mappedStatus = newStatus === 'yes' ? 'confirmed' : newStatus === 'no' ? 'declined' : 'pending';
+
+        if (isDemoMode) {
+            const nextRsvps = newStatus === 'pending'
+                ? []
+                : [{ ...(guest.rsvps?.[0] || { id: `demo-r-${Date.now()}`, guest_id: guest.id, event_id: guest.event_id, message: null, created_at: new Date().toISOString() }), status: newStatus as 'yes' | 'no', plus_ones_count: newStatus === 'yes' ? guest.max_plus_ones : 0 }];
+            demoUpdateGuest(guest.id, {
+                status: mappedStatus,
+                table_id: clearedTableId,
+                plus_ones_confirmed: newStatus === 'yes' ? guest.max_plus_ones : 0,
+                rsvps: nextRsvps,
+            });
+            setGuests(prev => prev.map(g => g.id === guest.id ? { ...g, status: mappedStatus, table_id: clearedTableId, rsvps: nextRsvps } : g) as any);
+            toast.success('Estado actualizado (modo demo)');
+            return;
+        }
+
         console.log('[RSVP] Cambiando via RPC:', guest.name, current, '→', newStatus);
         const previousGuests = [...guests];
         // Optimistic UI — si cambia a no-confirmado, quitar mesa
-        const clearedTableId = newStatus !== 'yes' ? null : guest.table_id;
-        setGuests(prev => prev.map(g => g.id === guest.id ? { ...g, status: newStatus === 'yes' ? 'confirmed' : newStatus === 'no' ? 'declined' : 'pending', table_id: clearedTableId, rsvps: [{ ...(g.rsvps?.[0] || {}), status: newStatus }] } : g) as any);
+        setGuests(prev => prev.map(g => g.id === guest.id ? { ...g, status: mappedStatus, table_id: clearedTableId, rsvps: [{ ...(g.rsvps?.[0] || {}), status: newStatus }] } : g) as any);
         try {
             const { data, error } = await supabase.rpc('set_guest_status', {
                 p_guest_id: guest.id,
@@ -533,6 +608,33 @@ const EventRSVPs: React.FC = () => {
     };
 
     const handleSaveInline = async (guest: any) => {
+        if (isDemoMode) {
+            const mappedStatus = editData.status === 'yes' ? 'confirmed' : editData.status === 'no' ? 'declined' : 'pending';
+            const nextRsvps = editData.status === 'pending'
+                ? []
+                : [{ ...(guest.rsvps?.[0] || { id: `demo-r-${Date.now()}`, guest_id: guest.id, event_id: guest.event_id, message: null, created_at: new Date().toISOString() }), status: editData.status as 'yes' | 'no', plus_ones_count: editData.status === 'yes' ? editData.max_plus_ones : 0 }];
+            demoUpdateGuest(guest.id, {
+                name: editData.name,
+                group_name: editData.group_name,
+                max_plus_ones: editData.max_plus_ones,
+                plus_ones_confirmed: editData.status === 'yes' ? editData.max_plus_ones : 0,
+                table_id: editData.table_id || null,
+                status: mappedStatus,
+                rsvps: nextRsvps,
+            });
+            setGuests(guests.map(g => g.id === guest.id ? {
+                ...g,
+                name: editData.name,
+                group_name: editData.group_name,
+                max_plus_ones: editData.max_plus_ones,
+                table_id: editData.table_id || null,
+                status: mappedStatus,
+                rsvps: nextRsvps,
+            } : g));
+            setEditingGuestId(null);
+            toast.success('Guardado correctamente (modo demo)');
+            return;
+        }
         try {
             // Update guest info via RPC
             // Update guest info directly in the table to allow max_plus_ones
@@ -633,6 +735,14 @@ const EventRSVPs: React.FC = () => {
 
     const handleAddTable = async () => {
         if (!eventId || !newTable.name) return;
+        if (isDemoMode) {
+            const created = demoAddTable(newTable.name, newTable.capacity);
+            setTables([...tables, created]);
+            setNewTable({ name: '', capacity: 10 });
+            setIsAddingTable(false);
+            toast.success('Mesa agregada (modo demo)');
+            return;
+        }
         try {
             const { data } = await supabase.from('event_tables').insert([{ event_id: eventId, name: newTable.name, capacity: newTable.capacity }]).select();
             if (data) setTables([...tables, data[0]]);
@@ -678,6 +788,11 @@ const EventRSVPs: React.FC = () => {
         const prev = [...guests];
         const map = new Map(assigns.map(a => [a.id, a.table_id]));
         setGuests(gs => gs.map(g => map.has(g.id) ? { ...g, table_id: map.get(g.id) || null } : g));
+        if (isDemoMode) {
+            assigns.forEach((a) => demoUpdateGuest(a.id, { table_id: a.table_id }));
+            toast.success(`${assigns.length} invitado(s) sentado(s)${notFit.length ? `, ${notFit.length} sin cupo` : ''} (modo demo).`);
+            return;
+        }
         try {
             for (let i = 0; i < assigns.length; i += 5) {
                 const batch = assigns.slice(i, i + 5);
@@ -699,6 +814,12 @@ const EventRSVPs: React.FC = () => {
             return;
         }
         if (!window.confirm("¿Eliminar mesa?")) return;
+        if (isDemoMode) {
+            demoDeleteTable(tableId);
+            setTables(tables.filter(t => t.id !== tableId));
+            toast.success('Mesa eliminada (modo demo)');
+            return;
+        }
         try {
             await supabase.from('event_tables').delete().eq('id', tableId);
             setTables(tables.filter(t => t.id !== tableId));
@@ -711,6 +832,20 @@ const EventRSVPs: React.FC = () => {
     const saveNewGuest = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newGuest.name.trim() || !eventId) return;
+        if (isDemoMode) {
+            const created = demoAddGuest({
+                name: newGuest.name,
+                group_name: newGuest.group_name || 'General',
+                max_plus_ones: newGuest.max_plus_ones,
+                phone: newGuest.phone,
+                email: newGuest.email,
+            });
+            setGuests(prev => [{ ...created, event: { title: event?.title, slug: event?.slug } }, ...prev]);
+            setNewGuest({ name: '', group_name: '', max_plus_ones: 0, phone: '', email: '' });
+            setIsAddGuestOpen(false);
+            toast.success('¡Invitado agregado con éxito (modo demo)!');
+            return;
+        }
         setIsSavingGuest(true);
         try {
             const newToken = crypto.randomUUID();
@@ -885,7 +1020,16 @@ const EventRSVPs: React.FC = () => {
 
     const handleBulkDelete = async () => {
         if (selectedIds.size === 0) return;
-        
+        if (isDemoMode) {
+            const ids = Array.from(selectedIds);
+            demoBulkDeleteGuests(ids);
+            const deletedSet = new Set(ids);
+            setGuests(prev => prev.filter(g => !deletedSet.has(g.id)));
+            setSelectedIds(new Set());
+            setIsBulkConfirmOpen(false);
+            toast.success(`${ids.length} invitado(s) eliminado(s) (modo demo).`);
+            return;
+        }
         setIsDeletingBulk(true);
         const ids = Array.from(selectedIds);
         const deletedIds: string[] = [];
@@ -1941,6 +2085,11 @@ const EventRSVPs: React.FC = () => {
                                                                     }
                                                                     const prev = [...guests];
                                                                     setGuests(gs => gs.map(x => x.id === g.id ? {...x, table_id: newTableId || null} : x));
+                                                                    if (isDemoMode) {
+                                                                        demoUpdateGuest(g.id, { table_id: newTableId || null });
+                                                                        toast.success('Mesa asignada (modo demo)');
+                                                                        return;
+                                                                    }
                                                                     try {
                                                                         const { error } = await supabase.rpc('update_guest_info', {
                                                                             p_guest_id: g.id,

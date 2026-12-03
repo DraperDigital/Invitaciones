@@ -588,8 +588,8 @@ export default function HomePage() {
                                         >
                                             {user ? 'IR AL PANEL' : 'CREAR MI INVITACIÓN'} <ArrowRight className="h-4 w-4" />
                                         </Link>
-                                        <Link to={currentSlide.demoUrl} className="w-full xs:w-auto px-5 py-3.5 rounded-2xl bg-white border border-slate-200 text-xs md:text-sm font-bold tracking-wider text-slate-700 hover:text-[#C2287B] hover:border-[#C2287B]/30 transition-all flex items-center justify-center gap-2 group shadow-sm">
-                                            VER DEMO EN VIVO <span className="text-lg group-hover:translate-x-1 transition-transform text-[#C2287B]">→</span>
+                                        <Link to="/demo" className="w-full xs:w-auto px-5 py-3.5 rounded-2xl bg-white border border-slate-200 text-xs md:text-sm font-bold tracking-wider text-slate-700 hover:text-[#C2287B] hover:border-[#C2287B]/30 transition-all flex items-center justify-center gap-2 group shadow-sm no-underline">
+                                            VER DEMO DEL PANEL <span className="text-lg group-hover:translate-x-1 transition-transform text-[#C2287B]">→</span>
                                         </Link>
                                     </div>
 

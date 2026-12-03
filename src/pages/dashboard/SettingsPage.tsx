@@ -4,9 +4,10 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { Save, User, MessageCircle, Mail, ShieldCheck, Crown, Loader2 } from 'lucide-react';
 import { getPlatformContext } from '../../utils/context';
+import { DEMO_RESET_EVENT, demoUpdateProfile, getDemoState } from '../../lib/demoAccount';
 
 export default function SettingsPage() {
-    const { user } = useAuth();
+    const { user, isDemoMode } = useAuth();
     const { isCorporate } = getPlatformContext();
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
@@ -18,6 +19,15 @@ export default function SettingsPage() {
     });
 
     useEffect(() => {
+        if (isDemoMode) {
+            const loadDemoProfile = () => {
+                setProfile(getDemoState().profile);
+            };
+            loadDemoProfile();
+            window.addEventListener(DEMO_RESET_EVENT, loadDemoProfile);
+            return () => window.removeEventListener(DEMO_RESET_EVENT, loadDemoProfile);
+        }
+
         const fetchProfile = async () => {
             if (!user) return;
             try {
@@ -57,11 +67,21 @@ export default function SettingsPage() {
         };
 
         fetchProfile();
-    }, [user]);
+    }, [user, isDemoMode]);
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!user) return;
+
+        if (isDemoMode) {
+            demoUpdateProfile({
+                full_name: profile.full_name,
+                whatsapp_number: profile.whatsapp_number,
+            });
+            setMessage({ type: 'success', text: 'Perfil demo actualizado (se reinicia automáticamente al cerrar sesión o reiniciar demo).' });
+            setTimeout(() => setMessage(null), 3500);
+            return;
+        }
 
         setSaving(true);
         setMessage(null);

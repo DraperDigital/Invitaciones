@@ -33,6 +33,7 @@ import {
   type RegistryConfigInput,
 } from '../../hooks/useGiftRegistry';
 import type { RegistryGift } from '../../types/database.types';
+import { DEMO_EVENT_ID, DEMO_RESET_EVENT, getDemoState } from '../../lib/demoAccount';
 
 type RegistryTab = 'productos' | 'fondos' | 'seguimiento';
 type TrackingFilter = 'all' | 'pending' | 'thanked';
@@ -90,7 +91,7 @@ const GiftRegistryPage: React.FC = () => {
   const { id: routeEventId } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isDemoMode } = useAuth();
   const toast = useToast();
 
   const isMockBackend = !import.meta.env.VITE_SUPABASE_URL;
@@ -118,6 +119,25 @@ const GiftRegistryPage: React.FC = () => {
 
   // Load owner's events
   useEffect(() => {
+    if (isDemoMode) {
+      const loadDemoEvent = () => {
+        const demo = getDemoState();
+        setUserEvents([
+          {
+            id: demo.event.id,
+            title: demo.event.title,
+            slug: demo.event.slug,
+            theme_config: demo.event.theme_config,
+          },
+        ]);
+        setEventId(DEMO_EVENT_ID);
+        setLoadingEvents(false);
+      };
+      loadDemoEvent();
+      window.addEventListener(DEMO_RESET_EVENT, loadDemoEvent);
+      return () => window.removeEventListener(DEMO_RESET_EVENT, loadDemoEvent);
+    }
+
     if (!user) {
       setLoadingEvents(false);
       return;
@@ -179,7 +199,7 @@ const GiftRegistryPage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [user, isMockBackend, eventId, navigate]);
+  }, [user, isMockBackend, isDemoMode, eventId, navigate]);
 
   const activeEvent = useMemo(
     () => userEvents.find((e) => e.id === eventId) || null,
@@ -191,7 +211,10 @@ const GiftRegistryPage: React.FC = () => {
     hasFeature,
     currentPlan,
     isLoading: accessLoading,
-  } = useFeatureAccess(eventId, isMockBackend ? 'pro' : undefined);
+  } = useFeatureAccess(
+    isDemoMode ? undefined : eventId,
+    isDemoMode || isMockBackend ? 'pro' : undefined
+  );
 
   const canUseRegistry = hasFeature('gift_registry');
   const isLocked = Boolean(eventId) && !accessLoading && !canUseRegistry;

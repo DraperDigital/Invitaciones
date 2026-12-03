@@ -12,9 +12,10 @@ import { getPlatformContext } from '../utils/context';
 import { getEventPlanBadge } from '../utils/planBadges';
 import { DEFAULT_EVENT_COVER, formatEventTypeLabel, getEventCardCover } from '../utils/eventCover';
 import { claimPendingDraftForUser, hasPendingDraft } from '../lib/pendingDraft';
+import { DEMO_RESET_EVENT, getDemoState } from '../lib/demoAccount';
 
 export default function Dashboard() {
-    const { user } = useAuth();
+    const { user, isDemoMode } = useAuth();
     const toast = useToast();
     const { isCorporate } = getPlatformContext();
     const [events, setEvents] = useState<Event[]>([]);
@@ -37,6 +38,11 @@ export default function Dashboard() {
 
     const handleDelete = async () => {
         if (!deleteModal || !user?.id) return;
+        if (isDemoMode) {
+            toast.info('En modo demo el evento base no se borra. Usa "Reiniciar demo" arriba para volver al estado inicial.');
+            closeDeleteModal();
+            return;
+        }
         setDeleteLoading(true);
         setDeleteError('');
 
@@ -66,6 +72,16 @@ export default function Dashboard() {
     };
 
     useEffect(() => {
+        if (isDemoMode) {
+            const loadDemoEvents = () => {
+                setEvents([getDemoState().event]);
+                setLoading(false);
+            };
+            loadDemoEvents();
+            window.addEventListener(DEMO_RESET_EVENT, loadDemoEvents);
+            return () => window.removeEventListener(DEMO_RESET_EVENT, loadDemoEvents);
+        }
+
         if (!user) return;
 
         const fetchEvents = async () => {
@@ -101,7 +117,7 @@ export default function Dashboard() {
         };
 
         fetchEvents();
-    }, [user]);
+    }, [user, isDemoMode]);
 
     if (loading) {
         return (
@@ -220,12 +236,12 @@ export default function Dashboard() {
                                     Gestionar
                                 </Link>
                                 <Link 
-                                    to={`/i/${event.slug || event.id}?edit=1`} 
+                                    to={isDemoMode ? `/i/${event.slug}?t=token-preview` : `/i/${event.slug || event.id}?edit=1`} 
                                     className="py-2.5 px-3 bg-[#DF3B94]/10 border border-[#DF3B94]/20 text-[#DF3B94] rounded-xl text-center text-xs font-bold uppercase tracking-wider hover:bg-[#DF3B94] hover:text-white transition-all flex items-center gap-1.5"
-                                    title="Personalizar y editar diseño en vivo"
+                                    title={isDemoMode ? 'Ver invitación interactiva' : 'Personalizar y editar diseño en vivo'}
                                 >
                                     <Palette className="h-4 w-4" />
-                                    <span>Editar</span>
+                                    <span>{isDemoMode ? 'Ver previa' : 'Editar'}</span>
                                 </Link>
                                 <button
                                     onClick={() => openDeleteModal(event.id, event.title)}

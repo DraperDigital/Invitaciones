@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import {
+  DEMO_EVENT_ID,
+  DEMO_RESET_EVENT,
+  demoAddGift,
+  demoDeleteGift,
+  demoToggleThanked,
+  demoUpdateGift,
+  demoUpdateRegistryConfig,
+  getDemoState,
+} from '../lib/demoAccount';
 import type {
   GiftRegistry,
   RegistryGift,
@@ -107,9 +117,20 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
   const [error, setError] = useState<string | null>(null);
 
   const isMockBackend = !import.meta.env.VITE_SUPABASE_URL;
+  const isDemoEvent = eventId === DEMO_EVENT_ID;
 
   const load = useCallback(async () => {
     if (!eventId || !enabled) {
+      setLoading(false);
+      return;
+    }
+
+    if (isDemoEvent) {
+      const demo = getDemoState();
+      setRegistry(demo.registry);
+      setGifts(demo.gifts);
+      setReservations(demo.reservations);
+      setError(null);
       setLoading(false);
       return;
     }
@@ -172,15 +193,28 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
     } finally {
       setLoading(false);
     }
-  }, [eventId, enabled, isMockBackend]);
+  }, [eventId, enabled, isMockBackend, isDemoEvent]);
 
   useEffect(() => {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (!isDemoEvent) return;
+    const onReset = () => load();
+    window.addEventListener(DEMO_RESET_EVENT, onReset);
+    return () => window.removeEventListener(DEMO_RESET_EVENT, onReset);
+  }, [isDemoEvent, load]);
+
   const ensureRegistry = useCallback(async (): Promise<GiftRegistry> => {
     if (registry) return registry;
     if (!eventId) throw new Error('Evento no seleccionado');
+
+    if (isDemoEvent) {
+      const reg = getDemoState().registry;
+      setRegistry(reg);
+      return reg;
+    }
 
     if (isMockBackend) {
       const mock: GiftRegistry = {
@@ -215,14 +249,14 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
     const created = data as GiftRegistry;
     setRegistry(created);
     return created;
-  }, [eventId, registry, isMockBackend]);
+  }, [eventId, registry, isMockBackend, isDemoEvent]);
 
   const fetchLinkMetadata = useCallback(async (rawUrl: string): Promise<LinkMetadataResult> => {
     const normalized = normalizeHttpUrl(rawUrl);
     const inferredStore = inferStoreFromUrl(rawUrl);
     const fallbackTitle = normalized ? inferTitleFromUrlSlug(normalized) : null;
 
-    if (!normalized || isMockBackend) {
+    if (!normalized || isMockBackend || isDemoEvent) {
       return {
         store_name: inferredStore,
         title: fallbackTitle,
@@ -253,7 +287,7 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
       image_url: null,
       price_mxn: null,
     };
-  }, [isMockBackend]);
+  }, [isMockBackend, isDemoEvent]);
 
   const addGift = useCallback(async (input: GiftFormInput): Promise<RegistryGift> => {
     setSaving(true);
@@ -271,6 +305,12 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
         sort_order: gifts.length,
         is_active: true,
       };
+
+      if (isDemoEvent) {
+        const created = demoAddGift(payload);
+        setGifts(getDemoState().gifts);
+        return created;
+      }
 
       if (isMockBackend) {
         const mockGift: RegistryGift = {
@@ -299,7 +339,7 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
     } finally {
       setSaving(false);
     }
-  }, [ensureRegistry, gifts.length, isMockBackend]);
+  }, [ensureRegistry, gifts.length, isMockBackend, isDemoEvent]);
 
   const updateGift = useCallback(async (giftId: string, input: GiftFormInput): Promise<RegistryGift> => {
     setSaving(true);
@@ -313,6 +353,13 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
         price_mxn: input.price_mxn != null && Number.isFinite(input.price_mxn) ? input.price_mxn : null,
         quantity: Math.max(1, Math.floor(input.quantity || 1)),
       };
+
+      if (isDemoEvent) {
+        const updated = demoUpdateGift(giftId, patch);
+        if (!updated) throw new Error('Regalo no encontrado');
+        setGifts(getDemoState().gifts);
+        return updated;
+      }
 
       if (isMockBackend) {
         let updatedMock: RegistryGift | null = null;
@@ -344,11 +391,19 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
     } finally {
       setSaving(false);
     }
-  }, [isMockBackend]);
+  }, [isMockBackend, isDemoEvent]);
 
   const deleteGift = useCallback(async (giftId: string): Promise<void> => {
     setSaving(true);
     try {
+      if (isDemoEvent) {
+        demoDeleteGift(giftId);
+        const state = getDemoState();
+        setGifts(state.gifts);
+        setReservations(state.reservations);
+        return;
+      }
+
       if (isMockBackend) {
         setGifts((prev) => prev.filter((g) => g.id !== giftId));
         setReservations((prev) => prev.filter((r) => r.gift_id !== giftId));
@@ -369,7 +424,7 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
     } finally {
       setSaving(false);
     }
-  }, [isMockBackend]);
+  }, [isMockBackend, isDemoEvent]);
 
   const saveConfig = useCallback(async (config: RegistryConfigInput): Promise<GiftRegistry> => {
     setSaving(true);
@@ -390,6 +445,12 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
         ship_state: config.ship_state?.trim() || null,
         ship_references: config.ship_references?.trim() || null,
       };
+
+      if (isDemoEvent) {
+        const updated = demoUpdateRegistryConfig(patch);
+        setRegistry(updated);
+        return updated;
+      }
 
       if (isMockBackend) {
         const updated = { ...reg, ...patch, updated_at: new Date().toISOString() };
@@ -414,9 +475,15 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
     } finally {
       setSaving(false);
     }
-  }, [ensureRegistry, isMockBackend]);
+  }, [ensureRegistry, isMockBackend, isDemoEvent]);
 
   const toggleThanked = useCallback(async (reservationId: string, thanked: boolean): Promise<void> => {
+    if (isDemoEvent) {
+      demoToggleThanked(reservationId, thanked);
+      setReservations(getDemoState().reservations);
+      return;
+    }
+
     if (isMockBackend) {
       setReservations((prev) =>
         prev.map((r) =>
@@ -444,7 +511,7 @@ export function useGiftRegistry(eventId: string | undefined, enabled: boolean) {
           : r
       )
     );
-  }, [isMockBackend]);
+  }, [isMockBackend, isDemoEvent]);
 
   return {
     loading,

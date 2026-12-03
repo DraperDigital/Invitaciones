@@ -6,9 +6,12 @@ import { getPlatformContext } from '../../utils/context';
 import { getEventPlanBadge } from '../../utils/planBadges';
 import { DEFAULT_EVENT_COVER, formatEventTypeLabel, getEventCardCover } from '../../utils/eventCover';
 import { claimPendingDraftForUser, hasPendingDraft } from '../../lib/pendingDraft';
+import { useAuth } from '../../context/AuthContext';
+import { DEMO_RESET_EVENT, getDemoState } from '../../lib/demoAccount';
 
 const DashboardHome: React.FC = () => {
     const { isCorporate } = getPlatformContext();
+    const { isDemoMode } = useAuth();
 
     const [stats, setStats] = useState({
         totalEvents: 0,
@@ -20,6 +23,38 @@ const DashboardHome: React.FC = () => {
     const [loadError, setLoadError] = useState(false);
 
     useEffect(() => {
+        if (isDemoMode) {
+            const loadDemoHome = () => {
+                const demo = getDemoState();
+                const t = demo.guests.reduce((acc, g) => acc + (g.max_plus_ones || 0) + 1, 0);
+                const c = demo.guests
+                    .filter((g) => g.status === 'confirmed')
+                    .reduce((acc, g) => acc + (g.max_plus_ones || 0) + 1, 0);
+                const d = demo.guests.filter((g) => g.status === 'declined').length;
+                const p = demo.guests
+                    .filter((g) => g.status === 'pending')
+                    .reduce((acc, g) => acc + (g.max_plus_ones || 0) + 1, 0);
+
+                setStats({
+                    totalEvents: 1,
+                    totalGuests: t,
+                    confirmedRate: t ? Math.round((c / t) * 100) : 0,
+                });
+                setRecentEvents([
+                    {
+                        ...demo.event,
+                        metrics: { total: t, confirmed: c, declined: d, pending: p },
+                    },
+                ]);
+                setLoadError(false);
+                setLoading(false);
+            };
+
+            loadDemoHome();
+            window.addEventListener(DEMO_RESET_EVENT, loadDemoHome);
+            return () => window.removeEventListener(DEMO_RESET_EVENT, loadDemoHome);
+        }
+
         if (!import.meta.env.VITE_SUPABASE_URL) {
             setLoading(false);
             return;
@@ -84,7 +119,7 @@ const DashboardHome: React.FC = () => {
         };
 
         fetchDashboardData();
-    }, []);
+    }, [isDemoMode]);
 
     const statCards = [
         {
@@ -273,11 +308,11 @@ const DashboardHome: React.FC = () => {
                                         <span>Confirmados: <strong className="text-[#222B38]">{event.metrics?.confirmed || 0}</strong></span>
                                         <div className="flex items-center gap-2.5">
                                             {event.slug && (
-                                                <Link to={`/std/${event.slug}`} target="_blank" rel="noopener noreferrer" className="text-slate-500 font-bold hover:text-amber-600 flex items-center gap-1 text-[10px] uppercase tracking-wider" title="Ver Save the Date">
+                                                <Link to={isDemoMode ? '/std/demo-editorial' : `/std/${event.slug}`} target="_blank" rel="noopener noreferrer" className="text-slate-500 font-bold hover:text-amber-600 flex items-center gap-1 text-[10px] uppercase tracking-wider" title="Ver Save the Date">
                                                     <Calendar className="h-3.5 w-3.5 text-amber-600" /> STD
                                                 </Link>
                                             )}
-                                            <Link to={`/i/${event.slug || event.id}?edit=1`} className="text-slate-500 font-bold hover:text-[#DF3B94] flex items-center gap-1 text-[10px] uppercase tracking-wider" title="Editar diseño en vivo">
+                                            <Link to={isDemoMode ? `/i/${event.slug}?t=token-preview` : `/i/${event.slug || event.id}?edit=1`} className="text-slate-500 font-bold hover:text-[#DF3B94] flex items-center gap-1 text-[10px] uppercase tracking-wider" title={isDemoMode ? 'Ver vista previa de la invitación' : 'Editar diseño en vivo'}>
                                                 <Palette className="h-3.5 w-3.5 text-[#DF3B94]" /> Diseño
                                             </Link>
                                             <Link to={`/dashboard/events/${event.id}`} className="text-[#DF3B94] font-bold hover:underline flex items-center gap-1">

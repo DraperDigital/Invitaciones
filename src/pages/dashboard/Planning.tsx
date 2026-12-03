@@ -162,10 +162,10 @@ const PlanningPage: React.FC = () => {
     const { id: routeEventId } = useParams<{ id: string }>();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, isDemoMode } = useAuth();
     const toast = useToast();
 
-    const isExplicitDemo = routeEventId === 'demo' || searchParams.get('demo') === 'true' || searchParams.get('event') === 'demo';
+    const isExplicitDemo = isDemoMode || routeEventId === 'demo' || searchParams.get('demo') === 'true' || searchParams.get('event') === 'demo';
     const isMockBackend = !import.meta.env.VITE_SUPABASE_URL;
 
     const [userEvents, setUserEvents] = useState<PlanningUserEvent[]>([]);

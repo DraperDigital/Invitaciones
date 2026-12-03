@@ -1,5 +1,5 @@
-import React, { Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
+import React, { Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import ErrorBoundary from './components/ui/ErrorBoundary';
@@ -132,6 +132,18 @@ function EventRedirect() {
   return <Navigate to={`/dashboard/events/${id}${location.search}`} replace />;
 }
 
+function DemoAccountEntry() {
+  const { enterDemoMode } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    enterDemoMode();
+    navigate('/dashboard', { replace: true });
+  }, [enterDemoMode, navigate]);
+
+  return <PageFallback />;
+}
+
 function AppRoutes() {
   return (
     <Suspense fallback={<PageFallback />}>
@@ -143,6 +155,8 @@ function AppRoutes() {
         <Route path="/faq"           element={<FaqPage />} />
         <Route path="/checkout"      element={<CheckoutPage />} />
         <Route path="/login"         element={<LoginPage />} />
+        <Route path="/demo"          element={<DemoAccountEntry />} />
+        <Route path="/dashboard/demo" element={<DemoAccountEntry />} />
         <Route path="/i/:slug"          element={<InvitationPage />} />
         <Route path="/std/:slug"        element={<SaveTheDatePage />} />
         <Route path="/std"              element={<Navigate to="/std/demo-editorial" replace />} />
