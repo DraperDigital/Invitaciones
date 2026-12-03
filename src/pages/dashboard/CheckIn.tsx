@@ -4,7 +4,7 @@ import { Html5Qrcode } from 'html5-qrcode';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { ChevronLeft, Loader2, XCircle, Users, CheckCircle2, Calendar, QrCode, Sparkles } from 'lucide-react';
+import { ChevronLeft, Loader2, XCircle, Users, CheckCircle2, Calendar, QrCode } from 'lucide-react';
 import { getPlatformContext } from '../../utils/context';
 import { DEMO_RESET_EVENT, demoCheckInGuestByToken, getDemoState, type DemoGuest } from '../../lib/demoAccount';
 
@@ -242,7 +242,7 @@ const CheckIn: React.FC = () => {
                 {isDemoMode && !scannedId && (
                     <div className="rounded-2xl bg-[#fdf2f8] border border-[#fbcfe8] p-4 sm:p-5 space-y-3">
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C52A7C]">
-                            <Sparkles className="h-4 w-4" />
+                            <QrCode className="h-4 w-4" />
                             <span>Simular escaneo QR (Modo Demo)</span>
                         </div>
                         <p className="text-xs text-slate-600">

@@ -7,7 +7,6 @@ import {
   ExternalLink,
   MessageCircle,
   QrCode,
-  Sparkles,
   Zap,
 } from 'lucide-react';
 import Seo from '../../components/Seo';
@@ -231,26 +230,29 @@ export default function SeasonalCampaignLanding({ campaignKey }: Props) {
       {/* ─── 1. HERO DE CAMPAÑA ──────────────────────────────────────────── */}
       <section
         ref={heroRef}
-        className="pt-8 pb-14 sm:pt-12 sm:pb-20 px-4 sm:px-6 border-b"
+        className="pt-10 pb-16 sm:pt-16 sm:pb-24 lg:py-24 px-4 sm:px-6 border-b"
         style={{
           backgroundColor: theme.heroBg,
           color: theme.heroText,
           borderColor: theme.heroBorder,
         }}
       >
-        <div className="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           {/* Columna izquierda: Copy + CTA sin muro */}
           <div className="lg:col-span-7 space-y-5 text-left">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border"
                 style={{
                   backgroundColor: theme.badgeBg,
                   color: theme.badgeText,
                   borderColor: theme.badgeBorder,
                 }}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <span
+                  className="h-1.5 w-1.5 rounded-full flex-shrink-0"
+                  style={{ backgroundColor: theme.accentBg }}
+                />
                 <span>{config.eyebrow}</span>
               </span>
 
@@ -326,37 +328,45 @@ export default function SeasonalCampaignLanding({ campaignKey }: Props) {
             </div>
           </div>
 
-          {/* Columna derecha: Mockup móvil con ilustración festiva real (sin foto de pareja) */}
+          {/* Columna derecha: Mockup móvil con proporción real de smartphone (9:19.5) */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center">
             <div
-              className="w-full max-w-[300px] rounded-[36px] p-2.5 shadow-2xl border-4 border-slate-900 bg-[#0D0D0D] relative"
-              style={{ boxShadow: '0 28px 60px -24px rgba(0, 0, 0, 0.45)' }}
+              className="w-[280px] sm:w-[310px] aspect-[9/19.5] rounded-[46px] p-2.5 shadow-2xl ring-1 ring-slate-800 bg-[#0D0D0D] relative select-none"
+              style={{ boxShadow: '0 32px 68px -24px rgba(0, 0, 0, 0.5)' }}
             >
-              <div className="rounded-[28px] overflow-hidden bg-white text-[#222B38] flex flex-col">
-                {/* Portada festiva real (ilustración de la categoría) */}
-                <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-slate-900">
+              {/* Dynamic Island / Speaker notch */}
+              <div className="absolute top-4 left-1/2 -translate-x-1/2 w-24 h-4 bg-black rounded-full z-30 flex items-center justify-center">
+                <div className="w-8 h-1 rounded-full bg-slate-800" />
+              </div>
+
+              <div className="w-full h-full rounded-[37px] overflow-hidden bg-[#FFFDF9] text-[#222B38] flex flex-col">
+                {/* Portada festiva real (sin textos encimados sobre el diseño) */}
+                <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-slate-900">
                   <img
                     src={config.heroPreview.image}
                     alt={config.heroPreview.imageAlt}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                     loading="eager"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                  <div className="absolute top-3 left-3">
-                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/70 text-white backdrop-blur-sm">
+                  <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-2.5 left-3 z-10">
+                    <span className="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider bg-black/70 text-white backdrop-blur-sm">
                       {config.heroPreview.badge}
                     </span>
                   </div>
-                  <div className="absolute bottom-3 left-3.5 right-3.5 text-left text-white">
-                    <p className="text-lg font-display font-extrabold leading-tight drop-shadow-sm">
-                      {config.heroPreview.eventTitle}
-                    </p>
-                    <p className="text-[11px] text-white/90 mt-0.5">{config.heroPreview.dateLine}</p>
-                  </div>
                 </div>
 
-                {/* Bloque interactivo: Cuenta regresiva + RSVP 1 clic */}
-                <div className="p-4 space-y-3 bg-[#FFFDF9]">
+                {/* Bloque interactivo inferior: Datos + Cuenta regresiva + RSVP 1 clic */}
+                <div className="shrink-0 px-4 pt-3.5 pb-3 space-y-2.5 bg-[#FFFDF9] border-t border-slate-100">
+                  <div className="text-center">
+                    <p className="text-sm font-display font-extrabold text-[#222B38] leading-tight truncate">
+                      {config.heroPreview.eventTitle}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                      {config.heroPreview.dateLine}
+                    </p>
+                  </div>
+
                   <div className="grid grid-cols-4 gap-1.5 text-center">
                     {[
                       { val: timeLeft.days, lbl: 'días' },
@@ -368,17 +378,17 @@ export default function SeasonalCampaignLanding({ campaignKey }: Props) {
                         key={unit.lbl}
                         className="rounded-xl py-1.5 px-1 bg-slate-100/90 border border-slate-200/70"
                       >
-                        <span className="block text-sm font-extrabold leading-none text-[#222B38]">
+                        <span className="block text-xs font-extrabold leading-none text-[#222B38]">
                           {String(unit.val).padStart(2, '0')}
                         </span>
-                        <span className="block text-[9px] uppercase tracking-wider text-slate-500 mt-0.5">
+                        <span className="block text-[8px] uppercase tracking-wider text-slate-500 mt-0.5">
                           {unit.lbl}
                         </span>
                       </div>
                     ))}
                   </div>
 
-                  <p className="text-[11px] text-slate-600 text-center font-medium">
+                  <p className="text-[10px] text-slate-500 text-center font-medium truncate">
                     {config.heroPreview.venueLine}
                   </p>
 
@@ -393,11 +403,14 @@ export default function SeasonalCampaignLanding({ campaignKey }: Props) {
                   >
                     {rsvpDemoConfirmed ? config.heroPreview.rsvpDoneText : config.heroPreview.rsvpPrompt}
                   </button>
+
+                  {/* Home indicator */}
+                  <div className="w-24 h-1 rounded-full bg-slate-300/80 mx-auto pt-0.5" />
                 </div>
               </div>
             </div>
 
-            <div className="mt-3 flex items-center gap-3 text-xs" style={{ color: theme.heroMuted }}>
+            <div className="mt-4 flex items-center gap-3 text-xs" style={{ color: theme.heroMuted }}>
               <span>↑ Pruébala: así confirman tus invitados</span>
               <span>·</span>
               <Link

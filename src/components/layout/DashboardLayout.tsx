@@ -1,6 +1,6 @@
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { LogOut, Home, Users, Settings, Layout, Menu, X, QrCode, ClipboardList, Gift, RotateCcw, Sparkles } from 'lucide-react';
+import { LogOut, Home, Users, Settings, Layout, Menu, X, QrCode, ClipboardList, Gift, RotateCcw } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { supabase } from '../../lib/supabase';
@@ -268,7 +268,7 @@ export default function DashboardLayout() {
                         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5 text-xs">
                             <div className="flex items-center gap-2.5 min-w-0">
                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DF3B94]/20 border border-[#DF3B94]/40 text-[#FF85C0] font-bold uppercase tracking-wider text-[10px] shrink-0">
-                                    <Sparkles className="h-3 w-3" />
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF85C0]" />
                                     Cuenta Demo
                                 </span>
                                 <span className="text-slate-200 truncate sm:whitespace-normal">
