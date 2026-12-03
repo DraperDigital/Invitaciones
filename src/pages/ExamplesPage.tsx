@@ -308,6 +308,10 @@ export default function ExamplesPage() {
                         <div className="lg:col-span-4 space-y-3">
                             <p className="text-xs font-bold uppercase tracking-widest text-white">Navegación</p>
                             <ul className="space-y-2 text-xs text-slate-400">
+                                <li><Link to="/posadas" className="hover:text-white transition-colors text-[#FAC345] font-semibold">Posadas Navideñas</Link></li>
+                                <li><Link to="/cena-navidad" className="hover:text-white transition-colors text-[#FAC345] font-semibold">Cena de Navidad</Link></li>
+                                <li><Link to="/fin-de-ano" className="hover:text-white transition-colors text-[#FAC345] font-semibold">Fin de Año</Link></li>
+                                <li><Link to="/demo" className="hover:text-white transition-colors">Demo del panel</Link></li>
                                 <li><Link to="/planes" className="hover:text-white transition-colors">Planes y precios</Link></li>
                                 <li><Link to="/ejemplos" className="hover:text-white transition-colors">Ejemplos</Link></li>
                                 <li><Link to="/comparativas" className="hover:text-white transition-colors">Comparativas</Link></li>

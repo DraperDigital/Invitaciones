@@ -25,6 +25,9 @@ function breadcrumbsForSlug(slug: string, h1: string): BreadcrumbItem[] {
 }
 
 const ALL_EVENT_CROSS_LINKS = [
+  { slug: 'posadas', label: 'Posadas Navideñas', icon: '🪅', desc: 'Piñata, ponche, intercambio, mapa GPS y confirmación' },
+  { slug: 'cena-navidad', label: 'Cena de Navidad', icon: '🎄', desc: 'Nochebuena familiar o de empresa lista en 5 minutos' },
+  { slug: 'fin-de-ano', label: 'Fin de Año', icon: '🥂', desc: 'Cuenta regresiva al brindis, dress code y pases QR' },
   { slug: 'invitaciones-digitales-boda', label: 'Bodas', icon: '💍', desc: 'Diseño elegante con control de pases y música' },
   { slug: 'invitaciones-digitales-xv-anos', label: 'XV Años', icon: '👑', desc: 'Vals, fotos, padrinos y pase con código QR' },
   { slug: 'invitaciones-digitales-cumpleanos', label: 'Cumpleaños', icon: '🎂', desc: 'Festejos para todas las edades sin caos de chats' },

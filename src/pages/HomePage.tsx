@@ -841,6 +841,9 @@ export default function HomePage() {
                         {/* Chips Pequeños */}
                         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 pt-1">
                             {[
+                                { name: 'Posadas', slug: '/posadas', icon: '🪅' },
+                                { name: 'Cena de Navidad', slug: '/cena-navidad', icon: '🎄' },
+                                { name: 'Fin de Año', slug: '/fin-de-ano', icon: '🥂' },
                                 { name: 'Infantil', slug: '/invitaciones-digitales-infantiles', icon: '🎈' },
                                 { name: 'Primera Comunión', slug: '/invitaciones-digitales-primera-comunion', icon: '⛪' },
                                 { name: 'Baby Shower', slug: '/invitaciones-digitales-baby-shower', icon: '🍼' },
@@ -1735,6 +1738,9 @@ export default function HomePage() {
                         <div className="col-span-1 md:col-span-1 lg:col-span-3 space-y-3">
                             <p className="text-xs font-bold uppercase tracking-widest text-white">Invitaciones para…</p>
                             <ul className="space-y-2 text-xs text-slate-400">
+                                <li><Link to="/posadas" className="hover:text-white transition-colors text-[#FAC345] font-semibold">Posadas Navideñas</Link></li>
+                                <li><Link to="/cena-navidad" className="hover:text-white transition-colors text-[#FAC345] font-semibold">Cena de Navidad</Link></li>
+                                <li><Link to="/fin-de-ano" className="hover:text-white transition-colors text-[#FAC345] font-semibold">Fin de Año</Link></li>
                                 <li><Link to="/invitaciones-digitales-boda" className="hover:text-white transition-colors">Bodas</Link></li>
                                 <li><Link to="/invitaciones-digitales-de-boda" className="hover:text-white transition-colors text-[#FAC345]">Guía de Bodas 2026</Link></li>
                                 <li><Link to="/invitaciones-digitales-xv-anos" className="hover:text-white transition-colors">XV Años</Link></li>
@@ -1763,6 +1769,7 @@ export default function HomePage() {
                         <div className="col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
                             <p className="text-xs font-bold uppercase tracking-widest text-white">Producto</p>
                             <ul className="space-y-2 text-xs text-slate-400">
+                                <li><Link to="/demo" className="hover:text-white transition-colors text-[#FF80BF] font-semibold">Demo del panel</Link></li>
                                 <li><Link to="/planeador-de-bodas" className="hover:text-white transition-colors text-[#FAC345] font-semibold">Planeador de Bodas</Link></li>
                                 <li><Link to="/planes" className="hover:text-white transition-colors">Planes y precios</Link></li>
                                 <li><Link to="/ejemplos" className="hover:text-white transition-colors">Ejemplos</Link></li>
