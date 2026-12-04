@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { isProOnlyTemplate } from '../lib/themePresets';
 import { useAuth } from '../context/AuthContext';
 import { getMetaBrowserIdentifiers, trackEvent } from '../lib/analytics';
+import { referidoActual } from '../lib/referido';
 
 const CHECKOUT_PLANS = {
     clasico: {
@@ -395,6 +396,8 @@ export default function CheckoutPage() {
                     fbp: fbp || undefined,
                     fbc: fbc || undefined,
                     coupon: appliedCoupon ? appliedCoupon.code : undefined,
+                    // Link de afiliado (?ref=) con el que llegó la persona, para su comisión
+                    ref: referidoActual(),
                     // Para Vendora: de qué anuncio vino, su WhatsApp y si aceptó que le escriban
                     utm: (window as any).vendora?.utm?.() || undefined,
                     name: formData.name || undefined,

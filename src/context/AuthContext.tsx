@@ -107,17 +107,27 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 .then(({ supabase }) => {
                     if (!isMounted) return;
 
+                    // Link de afiliado: con sesión, se registra en la cuenta quién trajo al usuario
+                    const registrarRef = (userId?: string) => {
+                        if (!userId) return;
+                        import('../lib/referido')
+                            .then(({ registrarReferidoEnCuenta }) => registrarReferidoEnCuenta(supabase, userId))
+                            .catch(() => {});
+                    };
+
                     supabase.auth.getSession().then(({ data: { session } }) => {
                         if (!isMounted) return;
                         setRealSession(session);
                         setRealUser(session?.user ?? null);
                         setLoading(false);
+                        registrarRef(session?.user?.id);
                     });
 
                     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
                         if (!isMounted) return;
                         setRealSession(session);
                         setRealUser(session?.user ?? null);
+                        if (event === 'SIGNED_IN') registrarRef(session?.user?.id);
                         // Si un usuario real inicia sesión, salimos automáticamente de modo demo
                         if (event === 'SIGNED_IN' && session?.user) {
                             setDemoSessionActive(false);
