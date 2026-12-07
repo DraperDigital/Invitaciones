@@ -417,10 +417,31 @@ const EventRSVPs: React.FC = () => {
         }
     };
 
+    // Helper: PostgREST devuelve rsvps como objeto (relación 1:1 por UNIQUE guest_id) o como array (demo/optimistic)
+    const getGuestRsvp = (g: any): any => {
+        if (!g?.rsvps) return null;
+        return Array.isArray(g.rsvps) ? (g.rsvps[0] ?? null) : g.rsvps;
+    };
+
+    // Helper: extraer motivo justificatorio de declinación desde guests.decline_reason o rsvps.message
+    const getGuestDeclineReason = (g: any): string => {
+        if (typeof g?.decline_reason === 'string' && g.decline_reason.trim()) {
+            return g.decline_reason.trim();
+        }
+        const msg = getGuestRsvp(g)?.message;
+        if (typeof msg !== 'string' || !msg.trim()) return '';
+        const trimmed = msg.trim();
+        if (trimmed.startsWith('[Declinó]')) {
+            return trimmed.replace(/^\[Declinó\]\s*/, '').trim();
+        }
+        if (trimmed === 'Declinó asistencia' || trimmed === 'Registro Directo') return '';
+        return trimmed;
+    };
+
     // Helper: leer estado desde guests.status (fuente confiable) y mapear a formato rsvp
     const getGuestStatus = (g: any): string => {
-        // Primero intentar rsvps (si RLS los carga), si no, usar guests.status
-        const rsvpStatus = g.rsvps?.[0]?.status;
+        // Primero intentar rsvps (objeto 1:1 o array), si no, usar guests.status
+        const rsvpStatus = getGuestRsvp(g)?.status;
         if (rsvpStatus) return rsvpStatus;
         // Mapear guests.status a formato rsvp
         if (g.status === 'confirmed') return 'yes';
@@ -430,7 +451,7 @@ const EventRSVPs: React.FC = () => {
 
     // Helper: calcular PAX total de un invitado (1 + acompañantes)
     const getGuestPax = (g: any): number => {
-        return (g.rsvps?.[0]?.plus_ones_confirmed || g.max_plus_ones || 0) + 1;
+        return (getGuestRsvp(g)?.plus_ones_confirmed || g.max_plus_ones || 0) + 1;
     };
 
     // Helper: calcular PAX ocupados en una mesa
@@ -447,8 +468,8 @@ const EventRSVPs: React.FC = () => {
     // Metrics - usando getGuestStatus
     const metrics = {
         totalInvitados: guests.reduce((acc, g) => acc + (g.max_plus_ones || 0) + 1, 0),
-        confirmados: guests.filter(g => getGuestStatus(g) === 'yes').reduce((acc, g) => acc + (g.rsvps?.[0]?.plus_ones_confirmed || g.max_plus_ones || 0) + 1, 0),
-        ingresados: guests.filter(g => g.checked_in_at).reduce((acc, g) => acc + (g.rsvps?.[0]?.plus_ones_confirmed || 0) + 1, 0),
+        confirmados: guests.filter(g => getGuestStatus(g) === 'yes').reduce((acc, g) => acc + (getGuestRsvp(g)?.plus_ones_confirmed || g.max_plus_ones || 0) + 1, 0),
+        ingresados: guests.filter(g => g.checked_in_at).reduce((acc, g) => acc + (getGuestRsvp(g)?.plus_ones_confirmed || 0) + 1, 0),
         pendientes: guests.filter(g => getGuestStatus(g) === 'pending').reduce((acc, g) => acc + (g.max_plus_ones || 0) + 1, 0),
         noAsistiran: guests.filter(g => getGuestStatus(g) === 'no').length,
     };
@@ -573,9 +594,10 @@ const EventRSVPs: React.FC = () => {
         const mappedStatus = newStatus === 'yes' ? 'confirmed' : newStatus === 'no' ? 'declined' : 'pending';
 
         if (isDemoMode) {
+            const existingRsvp = getGuestRsvp(guest);
             const nextRsvps = newStatus === 'pending'
                 ? []
-                : [{ ...(guest.rsvps?.[0] || { id: `demo-r-${Date.now()}`, guest_id: guest.id, event_id: guest.event_id, message: null, created_at: new Date().toISOString() }), status: newStatus as 'yes' | 'no', plus_ones_count: newStatus === 'yes' ? guest.max_plus_ones : 0 }];
+                : [{ ...(existingRsvp || { id: `demo-r-${Date.now()}`, guest_id: guest.id, event_id: guest.event_id, message: null, created_at: new Date().toISOString() }), status: newStatus as 'yes' | 'no', plus_ones_count: newStatus === 'yes' ? guest.max_plus_ones : 0 }];
             demoUpdateGuest(guest.id, {
                 status: mappedStatus,
                 table_id: clearedTableId,
@@ -590,7 +612,7 @@ const EventRSVPs: React.FC = () => {
         console.log('[RSVP] Cambiando via RPC:', guest.name, current, '→', newStatus);
         const previousGuests = [...guests];
         // Optimistic UI — si cambia a no-confirmado, quitar mesa
-        setGuests(prev => prev.map(g => g.id === guest.id ? { ...g, status: mappedStatus, table_id: clearedTableId, rsvps: [{ ...(g.rsvps?.[0] || {}), status: newStatus }] } : g) as any);
+        setGuests(prev => prev.map(g => g.id === guest.id ? { ...g, status: mappedStatus, table_id: clearedTableId, rsvps: [{ ...(getGuestRsvp(g) || {}), status: newStatus }] } : g) as any);
         try {
             const { data, error } = await supabase.rpc('set_guest_status', {
                 p_guest_id: guest.id,
@@ -609,10 +631,11 @@ const EventRSVPs: React.FC = () => {
 
     const handleSaveInline = async (guest: any) => {
         if (isDemoMode) {
+            const existingRsvp = getGuestRsvp(guest);
             const mappedStatus = editData.status === 'yes' ? 'confirmed' : editData.status === 'no' ? 'declined' : 'pending';
             const nextRsvps = editData.status === 'pending'
                 ? []
-                : [{ ...(guest.rsvps?.[0] || { id: `demo-r-${Date.now()}`, guest_id: guest.id, event_id: guest.event_id, message: null, created_at: new Date().toISOString() }), status: editData.status as 'yes' | 'no', plus_ones_count: editData.status === 'yes' ? editData.max_plus_ones : 0 }];
+                : [{ ...(existingRsvp || { id: `demo-r-${Date.now()}`, guest_id: guest.id, event_id: guest.event_id, message: null, created_at: new Date().toISOString() }), status: editData.status as 'yes' | 'no', plus_ones_count: editData.status === 'yes' ? editData.max_plus_ones : 0 }];
             demoUpdateGuest(guest.id, {
                 name: editData.name,
                 group_name: editData.group_name,
@@ -668,9 +691,9 @@ const EventRSVPs: React.FC = () => {
                 table_id: editData.table_id || null,
                 status: editData.status === 'yes' ? 'confirmed' : editData.status === 'no' ? 'declined' : 'pending',
                 rsvps: [{ 
-                    ...(g.rsvps?.[0] || {}), 
+                    ...(getGuestRsvp(g) || {}), 
                     status: editData.status,
-                    plus_ones_confirmed: editData.status === 'yes' ? editData.max_plus_ones : (g.rsvps?.[0]?.plus_ones_confirmed || 0)
+                    plus_ones_confirmed: editData.status === 'yes' ? editData.max_plus_ones : (getGuestRsvp(g)?.plus_ones_confirmed || 0)
                 }] 
             } : g));
             setEditingGuestId(null);
@@ -1799,7 +1822,8 @@ const EventRSVPs: React.FC = () => {
                         {viewMode === 'cards' ? (
                             <div className="p-4 sm:p-8 grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                                 {paginatedGuests.map(g => {
-                                    const rsvp = g.rsvps?.[0];
+                                    const rsvp = getGuestRsvp(g);
+                                    const declineReasonText = getGuestDeclineReason(g);
                                     const status = getGuestStatus(g);
                                     const cardStyles = status === 'yes' 
                                         ? 'border-emerald-200 bg-emerald-50/20' 
@@ -1826,9 +1850,9 @@ const EventRSVPs: React.FC = () => {
                                                 <div className="pl-8">
                                                     <h4 className="font-display font-extrabold text-base sm:text-lg text-[#222B38] leading-tight mb-1">{g.name}</h4>
                                                     <p className="text-[8px] sm:text-[9px] uppercase font-bold text-stone-500 tracking-widest">{g.group_name || 'Individual'}</p>
-                                                    {status === 'no' && (g.decline_reason || rsvp?.message) && (
+                                                    {status === 'no' && declineReasonText && (
                                                         <p className="text-[10px] text-rose-700 bg-rose-50 border border-rose-200/60 rounded-lg p-1.5 mt-2 leading-relaxed">
-                                                            <span className="font-bold">Motivo:</span> "{g.decline_reason || (rsvp?.message?.startsWith('[Declinó]') ? rsvp.message.replace('[Declinó]', '').trim() : rsvp?.message)}"
+                                                            <span className="font-bold">Motivo:</span> "{declineReasonText}"
                                                         </p>
                                                     )}
                                                 </div>
@@ -1967,9 +1991,9 @@ const EventRSVPs: React.FC = () => {
                                                     ) : (
                                                         <div>
                                                             <span>{g.name}</span>
-                                                            {getGuestStatus(g) === 'no' && (g.decline_reason || g.rsvps?.[0]?.message) && (
-                                                                <p className="text-[10px] text-rose-700 font-normal italic mt-0.5 max-w-xs truncate" title={g.decline_reason || g.rsvps?.[0]?.message}>
-                                                                    Motivo: "{g.decline_reason || (g.rsvps?.[0]?.message?.startsWith('[Declinó]') ? g.rsvps[0].message.replace('[Declinó]', '').trim() : g.rsvps?.[0]?.message)}"
+                                                            {getGuestStatus(g) === 'no' && getGuestDeclineReason(g) && (
+                                                                <p className="text-[10px] text-rose-700 font-normal italic mt-0.5 max-w-xs truncate" title={getGuestDeclineReason(g)}>
+                                                                    Motivo: "{getGuestDeclineReason(g)}"
                                                                 </p>
                                                             )}
                                                         </div>
@@ -2137,7 +2161,7 @@ const EventRSVPs: React.FC = () => {
                                                                         name: g.name, 
                                                                         group_name: g.group_name || '', 
                                                                         status: getGuestStatus(g), 
-                                                                        plus_ones_confirmed: g.rsvps?.[0]?.plus_ones_confirmed || 0, 
+                                                                        plus_ones_confirmed: getGuestRsvp(g)?.plus_ones_confirmed || 0, 
                                                                         max_plus_ones: g.max_plus_ones || 0, 
                                                                         table_id: g.table_id || '' 
                                                                     }); 
@@ -2253,13 +2277,30 @@ const EventRSVPs: React.FC = () => {
                 </div>
             )}
 
-            {activeTab === 'messages' && (
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {guests.filter(g => g.rsvps?.[0]?.message || g.decline_reason).map(g => {
+            {activeTab === 'messages' && (() => {
+                const guestsWithMessages = guests
+                    .map(g => {
                         const isDecline = getGuestStatus(g) === 'no' || Boolean(g.decline_reason);
-                        const rawMsg = g.decline_reason || g.rsvps?.[0]?.message || '';
-                        const cleanMsg = rawMsg.replace(/^\[Declinó\]\s*/, '');
-                        return (
+                        const declineText = getGuestDeclineReason(g);
+                        const rawRsvpMsg = typeof getGuestRsvp(g)?.message === 'string' ? getGuestRsvp(g).message.trim() : '';
+                        const cleanMsg = isDecline
+                            ? (declineText || (rawRsvpMsg && rawRsvpMsg !== 'Registro Directo' ? rawRsvpMsg.replace(/^\[Declinó\]\s*/, '').trim() : ''))
+                            : (rawRsvpMsg && rawRsvpMsg !== 'Registro Directo' ? rawRsvpMsg : '');
+                        return { g, isDecline, cleanMsg };
+                    })
+                    .filter(item => Boolean(item.cleanMsg));
+
+                if (guestsWithMessages.length === 0) {
+                    return (
+                        <div className="bg-white p-12 rounded-[2rem] border border-stone-200 shadow-sm text-center text-stone-500 text-sm">
+                            Aún no hay mensajes ni motivos de ausencia registrados por tus invitados.
+                        </div>
+                    );
+                }
+
+                return (
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {guestsWithMessages.map(({ g, isDecline, cleanMsg }) => (
                             <div key={g.id} className={`bg-white p-6 rounded-[2rem] border shadow-sm space-y-3 ${isDecline ? 'border-rose-200 bg-rose-50/20' : 'border-stone-200'}`}>
                                 <div className="flex items-center justify-between">
                                     <h4 className="font-display font-extrabold text-base text-stone-900">{g.name}</h4>
@@ -2271,10 +2312,10 @@ const EventRSVPs: React.FC = () => {
                                     "{cleanMsg}"
                                 </p>
                             </div>
-                        );
-                    })}
-                </div>
-            )}
+                        ))}
+                    </div>
+                );
+            })()}
 
             {activeTab === 'tables' && (
                 <div className="space-y-8">

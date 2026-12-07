@@ -43,6 +43,7 @@ create table guests (
   checked_in_at timestamp with time zone,
   views_count integer default 0,
   table_id text,
+  decline_reason text,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
@@ -129,7 +130,8 @@ language plpgsql
 security definer
 as $$
 declare
-  v_guest guests%rowtype;
+  v_guest          guests%rowtype;
+  v_decline_reason text;
 begin
   if p_status not in ('yes', 'no', 'maybe') then
     raise exception 'invalid_status';
@@ -150,6 +152,15 @@ begin
     raise exception 'invalid_plus_ones';
   end if;
 
+  if p_status = 'no' then
+    v_decline_reason := nullif(trim(regexp_replace(coalesce(p_message, ''), '^\[Declinó\]\s*', '')), '');
+    if v_decline_reason = 'Declinó asistencia' then
+      v_decline_reason := null;
+    end if;
+  else
+    v_decline_reason := null;
+  end if;
+
   insert into rsvps (event_id, guest_id, status, plus_ones_confirmed, dietary_restrictions, message)
   values (v_guest.event_id, v_guest.id, p_status, p_plus_ones, p_dietary, p_message)
   on conflict (guest_id) do update set
@@ -159,11 +170,13 @@ begin
     message              = excluded.message;
 
   update guests
-  set status = case p_status
-    when 'yes' then 'confirmed'
-    when 'no'  then 'declined'
-    else 'pending'
-  end
+  set
+    status = case p_status
+      when 'yes' then 'confirmed'
+      when 'no'  then 'declined'
+      else 'pending'
+    end,
+    decline_reason = v_decline_reason
   where id = v_guest.id;
 
   return json_build_object('success', true, 'guest_id', v_guest.id);
@@ -175,15 +188,18 @@ create or replace function register_rsvp_by_name(
   p_slug      text,
   p_name      text,
   p_status    text,
-  p_plus_ones integer default 0
+  p_plus_ones integer default 0,
+  p_message   text    default null
 )
 returns json
 language plpgsql
 security definer
 as $$
 declare
-  v_event    events%rowtype;
-  v_guest_id uuid;
+  v_event          events%rowtype;
+  v_guest_id       uuid;
+  v_message        text;
+  v_decline_reason text;
 begin
   if p_status not in ('yes', 'no', 'maybe') then
     raise exception 'invalid_status';
@@ -201,6 +217,20 @@ begin
     raise exception 'event_not_found';
   end if;
 
+  v_message := coalesce(
+    nullif(trim(p_message), ''),
+    case when p_status = 'no' then 'Declinó asistencia' else 'Registro Directo' end
+  );
+
+  if p_status = 'no' then
+    v_decline_reason := nullif(trim(regexp_replace(coalesce(p_message, ''), '^\[Declinó\]\s*', '')), '');
+    if v_decline_reason = 'Declinó asistencia' then
+      v_decline_reason := null;
+    end if;
+  else
+    v_decline_reason := null;
+  end if;
+
   -- Buscar invitado existente por nombre (case-insensitive)
   select id into v_guest_id
   from guests
@@ -210,23 +240,26 @@ begin
 
   -- Si no existe, crear registro general
   if v_guest_id is null then
-    insert into guests (event_id, name, group_name, status, max_plus_ones)
-    values (v_event.id, trim(p_name), 'Registro General', 'pending', p_plus_ones)
+    insert into guests (event_id, name, group_name, status, max_plus_ones, decline_reason)
+    values (v_event.id, trim(p_name), 'Registro General', 'pending', p_plus_ones, v_decline_reason)
     returning id into v_guest_id;
   end if;
 
   insert into rsvps (event_id, guest_id, status, plus_ones_confirmed, message)
-  values (v_event.id, v_guest_id, p_status, p_plus_ones, 'Registro Directo')
+  values (v_event.id, v_guest_id, p_status, p_plus_ones, v_message)
   on conflict (guest_id) do update set
     status              = excluded.status,
-    plus_ones_confirmed = excluded.plus_ones_confirmed;
+    plus_ones_confirmed = excluded.plus_ones_confirmed,
+    message             = excluded.message;
 
   update guests
-  set status = case p_status
-    when 'yes' then 'confirmed'
-    when 'no'  then 'declined'
-    else 'pending'
-  end
+  set
+    status = case p_status
+      when 'yes' then 'confirmed'
+      when 'no'  then 'declined'
+      else 'pending'
+    end,
+    decline_reason = v_decline_reason
   where id = v_guest_id;
 
   return json_build_object('success', true, 'guest_id', v_guest_id);
@@ -236,7 +269,7 @@ $$;
 -- Permisos: anon y authenticated pueden llamar las funciones públicas
 grant execute on function get_guest_by_token(uuid, text)                                     to anon, authenticated;
 grant execute on function submit_rsvp_by_token(uuid, text, text, integer, text, text)        to anon, authenticated;
-grant execute on function register_rsvp_by_name(text, text, text, integer)                   to anon, authenticated;
+grant execute on function register_rsvp_by_name(text, text, text, integer, text)             to anon, authenticated;
 
 
 -- ─────────────────────────────────────────────────────────────────────────────

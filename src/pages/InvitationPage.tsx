@@ -1734,7 +1734,8 @@ export default function InvitationPage() {
                 if (guest) {
                     setGuest(prev => prev ? ({
                         ...prev,
-                        status: status === 'yes' ? 'confirmed' : 'declined'
+                        status: status === 'yes' ? 'confirmed' : 'declined',
+                        decline_reason: status === 'no' ? (finalReason || null) : null
                     }) : null);
                 }
                 return;
@@ -1746,6 +1747,7 @@ export default function InvitationPage() {
             }
 
             let rpcData: any = null;
+            let usedFallbackRegister = false;
 
             if (activeToken) {
                 // Confirmación con token personal (RPC Bypass RLS)
@@ -1763,13 +1765,28 @@ export default function InvitationPage() {
                 }
                 rpcData = data;
             } else {
-                // Registro público por nombre (RPC Bypass RLS)
-                const { data, error: rpcErr } = await supabase.rpc('register_rsvp_by_name', {
+                // Registro público por nombre (RPC Bypass RLS) — incluye p_message para motivo de declinación
+                let { data, error: rpcErr } = await supabase.rpc('register_rsvp_by_name', {
                     p_slug: resolvedSlug,
                     p_name: cleanedName,
                     p_status: status,
-                    p_plus_ones: totalPlusOnes
+                    p_plus_ones: totalPlusOnes,
+                    p_message: finalMessage
                 });
+
+                // Compatibilidad retroactiva si la BD aún tiene la firma anterior de 4 parámetros
+                if (rpcErr && (rpcErr.code === 'PGRST202' || String(rpcErr.message || '').includes('register_rsvp_by_name'))) {
+                    const fallback = await supabase.rpc('register_rsvp_by_name', {
+                        p_slug: resolvedSlug,
+                        p_name: cleanedName,
+                        p_status: status,
+                        p_plus_ones: totalPlusOnes
+                    });
+                    data = fallback.data;
+                    rpcErr = fallback.error;
+                    usedFallbackRegister = !rpcErr;
+                }
+
                 if (rpcErr) {
                     console.error('RPC Register Error:', rpcErr);
                     throw rpcErr;
@@ -1799,14 +1816,30 @@ export default function InvitationPage() {
                 throw new Error('unconfirmed_persistence');
             }
 
-            if (activeToken && guest?.id) {
+            // Si el registro público usó la firma anterior (4 args), persistir p_message vía submit_rsvp_by_token (SECURITY DEFINER)
+            if (usedFallbackRegister && savedGuestId && (status === 'no' || finalReason || detailNote)) {
+                await supabase
+                    .rpc('submit_rsvp_by_token', {
+                        p_token: savedGuestId,
+                        p_slug: resolvedSlug,
+                        p_status: status,
+                        p_plus_ones: totalPlusOnes,
+                        p_dietary: null,
+                        p_message: finalMessage
+                    })
+                    .then(() => {}, () => {});
+            }
+
+            // Respaldo best-effort para sesiones con permiso UPDATE directo (p. ej. dueño del evento)
+            const targetGuestId = guest?.id || savedGuestId;
+            if (targetGuestId) {
                 supabase
                     .from('guests')
                     .update({
                         whatsapp_opt_in: (status === 'yes' && isWhatsAppRsvpVisible) ? whatsappOptIn : false,
                         decline_reason: status === 'no' ? (finalReason || null) : null
                     })
-                    .eq('id', guest.id)
+                    .eq('id', targetGuestId)
                     .then(() => {}, () => {});
             }
 
