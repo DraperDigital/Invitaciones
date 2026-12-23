@@ -75,6 +75,7 @@ const HOMEPAGE_JSONLD = [
             lowPrice: '499',
             highPrice: '4499',
             offerCount: '4',
+            availability: 'https://schema.org/InStock',
         },
     },
     {
@@ -82,6 +83,7 @@ const HOMEPAGE_JSONLD = [
         '@type': 'Product',
         name: 'Invitto — Invitaciones Digitales con RSVP Inteligente',
         description: 'Invitaciones digitales con RSVP en tiempo real por WhatsApp, pases QR y control de asistentes para bodas, XV años y eventos en México.',
+        image: 'https://invitto.com.mx/og-invitto.jpg',
         brand: { '@type': 'Brand', name: 'Invitto' },
         offers: {
             '@type': 'AggregateOffer',
@@ -89,6 +91,7 @@ const HOMEPAGE_JSONLD = [
             lowPrice: '499',
             highPrice: '4499',
             offerCount: '4',
+            availability: 'https://schema.org/InStock',
             price: '499',
         },
     },
@@ -364,10 +367,9 @@ export default function HomePage() {
     return (
         <div className="min-h-screen bg-[#FFFFFF] font-sans text-[#222B38]">
             <Seo
-                title="Invitaciones digitales para bodas, XV años y eventos | Invitto"
+                title="Invitaciones digitales para bodas, XV y eventos | Invitto"
                 description="Crea tu invitación digital con confirmación automática, recordatorios por WhatsApp y seguimiento en tiempo real. Sin perseguir invitados. Planes desde $499 MXN."
                 path="/"
-                image="https://invitto.com.mx/logo.png"
                 jsonLd={HOMEPAGE_JSONLD}
             />
 

@@ -5,6 +5,15 @@ import Seo from '../../components/Seo';
 import { ArrowLeft, Clock, Menu, X, Calendar, ArrowRight } from 'lucide-react';
 import { BLOG_POSTS } from './data/blogData';
 
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/** '08 de junio, 2026' → '2026-06-08' */
+function fechaIso(fecha: string): string | undefined {
+  const [, dia, mes, anio] = fecha.match(/^(\d{1,2}) de (\p{L}+), (\d{4})$/u) ?? [];
+  const numero = MESES.indexOf(mes) + 1;
+  return numero ? `${anio}-${String(numero).padStart(2, '0')}-${dia.padStart(2, '0')}` : undefined;
+}
+
 export default function BlogPostPage() {
   const { user } = useAuth();
   const { slug } = useParams<{ slug: string }>();
@@ -21,7 +30,8 @@ export default function BlogPostPage() {
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.description,
-    datePublished: '2026-05-20',
+    datePublished: fechaIso(post.date),
+    image: 'https://invitto.com.mx/og-invitto.jpg',
     author: {
       '@type': 'Person',
       name: post.author.name,
@@ -113,6 +123,7 @@ export default function BlogPostPage() {
           </div>
         )}
       </header>
+      <main>
 
       {/* Post Header */}
       <section className="pt-32 pb-14 md:pt-44 md:pb-20 px-6 bg-white border-b border-slate-100">
@@ -235,6 +246,7 @@ export default function BlogPostPage() {
       </section>
 
       {/* Footer */}
+      </main>
       <footer className="bg-[#222B38] text-white pt-16 pb-12 px-6 border-t border-white/10">
         <div className="mx-auto max-w-7xl space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">

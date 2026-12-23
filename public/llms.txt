@@ -27,12 +27,14 @@ Política de reembolso: 7 días naturales desde la compra siempre que la invitac
 
 ## Páginas clave
 
-- [Inicio](https://invitto.com.mx/) ([versión Markdown](https://invitto.com.mx/index.md))
-- [Planes y precios](https://invitto.com.mx/planes) ([versión Markdown](https://invitto.com.mx/pricing.md))
+- [Inicio](https://invitto.com.mx/)
+- [Inicio en Markdown](https://invitto.com.mx/index.md)
+- [Planes y precios](https://invitto.com.mx/planes)
+- [Planes y precios en Markdown](https://invitto.com.mx/pricing.md)
 - [Catálogo de ejemplos](https://invitto.com.mx/ejemplos)
 - [Guía de invitaciones digitales de boda](https://invitto.com.mx/invitaciones-digitales-de-boda)
 - [Planeador de bodas y eventos](https://invitto.com.mx/planeador-de-bodas)
-- [Servicio Concierge e Invitto Confirma](https://invitto.com.mx/concierge-service)
+- [Servicio Concierge e Invitto Confirma](https://invitto.com.mx/confirma)
 - [Preguntas frecuentes (FAQ)](https://invitto.com.mx/faq)
 - [Acerca de Invitto (Nosotros)](https://invitto.com.mx/nosotros)
 - [Contacto](https://invitto.com.mx/contacto)

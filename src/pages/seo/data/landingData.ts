@@ -365,7 +365,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
     closingLead: 'El salón te va a pedir el número final semanas antes de la boda. Entre antes mandes la invitación, más tiempo tienen tus invitados para contestar.',
     closingCta: 'Crear mi invitación de boda gratis',
     seo: {
-      title: 'Invitaciones Digitales para Boda — Diseño Premium y RSVP',
+      title: 'Invitaciones Digitales para Boda con RSVP',
       description: 'Sabe exactamente quién va a tu boda sin rogarle a nadie. Invitaciones digitales elegantes con RSVP inteligente por WhatsApp. Hecho en México.',
       path: '/invitaciones-digitales-boda',
     },
@@ -538,7 +538,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
     closingLead: 'Manden la invitación con tiempo para que todos alcancen a contestar.',
     closingCta: 'Crear su invitación de XV gratis',
     seo: {
-      title: 'Invitaciones Digitales para XV Años — Diseños Modernos y RSVP',
+      title: 'Invitaciones Digitales para XV Años con RSVP',
       description: 'La invitación que tu hija va a querer presumir y que a ti te dice quién sí va. Con música, fotos, padrinos y RSVP por WhatsApp. Hecho en México.',
       path: '/invitaciones-digitales-xv-anos',
     },
@@ -708,7 +708,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
     closingLead: 'Manda tu invitación hoy y ten la lista de confirmados lista para planear tu fiesta con calma.',
     closingCta: 'Crear mi invitación gratis',
     seo: {
-      title: 'Invitaciones Digitales para Cumpleaños — Modernas y Fáciles',
+      title: 'Invitaciones Digitales para Cumpleaños',
       description: 'Crea invitaciones digitales para cumpleaños con confirmación por WhatsApp, ubicación en Google Maps y mesa de regalos. Hecho en México.',
       path: '/invitaciones-digitales-cumpleanos',
     },
@@ -882,7 +882,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
     closingLead: 'Crea tu invitación en minutos, compártela por WhatsApp y ten tu lista de niños y papás confirmada hoy mismo.',
     closingCta: 'Crear mi invitación infantil gratis',
     seo: {
-      title: 'Invitaciones Digitales para Cumpleaños Infantiles — Fiestas de Niños',
+      title: 'Invitaciones Digitales para Fiestas Infantiles',
       description: 'Crea invitaciones digitales para fiestas infantiles y cumpleaños de niños. Temáticas divertidas, confirmación por WhatsApp con pases niños/adultos y mapa al salón.',
       path: '/invitaciones-digitales-infantiles',
     },
@@ -1052,7 +1052,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
     closingLead: 'Prepara la invitación en minutos y dedícate a disfrutar cada momento con tu familia.',
     closingCta: 'Crear mi invitación gratis',
     seo: {
-      title: 'Invitaciones Digitales para Bautizo — Diseños Delicados y RSVP',
+      title: 'Invitaciones Digitales para Bautizo con RSVP',
       description: 'Crea hermosas invitaciones digitales para bautizo con padrinos, mapas de iglesia y recepción, y confirmación por WhatsApp. Hecho en México.',
       path: '/invitaciones-digitales-bautizo',
     },
@@ -1221,7 +1221,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
     closingLead: 'Diseña la invitación hoy mismo y ten la lista de invitados organizada a tiempo.',
     closingCta: 'Crear mi invitación gratis',
     seo: {
-      title: 'Invitaciones Digitales Primera Comunión — Elegantes y RSVP',
+      title: 'Invitaciones Digitales para Primera Comunión',
       description: 'Invitaciones digitales elegantes para Primera Comunión con mapas de iglesia y recepción, confirmación por WhatsApp y sección de padrinos.',
       path: '/invitaciones-digitales-primera-comunion',
     },
@@ -1390,7 +1390,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
     closingLead: 'Envía la invitación hoy y enfócate en consentirte a ti y a tu pancita.',
     closingCta: 'Crear mi invitación gratis',
     seo: {
-      title: 'Invitaciones Digitales Baby Shower — Mesa de Regalos y RSVP',
+      title: 'Invitaciones Digitales para Baby Shower',
       description: 'Crea tiernas invitaciones digitales para baby shower con mesa de regalos de Liverpool/Amazon, mapa interactivo y confirmación por WhatsApp.',
       path: '/invitaciones-digitales-baby-shower',
     },
@@ -1559,7 +1559,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
     closingLead: 'Prepara tu invitación ahora y reúne a todos para descubrir juntos el gran secreto.',
     closingCta: 'Crear mi invitación gratis',
     seo: {
-      title: 'Invitaciones Digitales Revelación de Género — Team Rosa o Azul | Invitto',
+      title: 'Invitaciones para Revelación de Género | Invitto',
       description: 'Crea invitaciones digitales interactivas para revelación de género con cuenta regresiva, dinámicas, mapa y confirmación directa por WhatsApp.',
       path: '/invitaciones-digitales-revelacion-de-genero',
     },
@@ -1728,7 +1728,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
     closingLead: 'Arma tu invitación hoy y ten todo listo para una noche de graduación inolvidable.',
     closingCta: 'Crear mi invitación gratis',
     seo: {
-      title: 'Invitaciones Digitales para Graduación — Pases con QR y RSVP',
+      title: 'Invitaciones Digitales para Graduación con QR',
       description: 'Pases digitales con QR para cenas de graduación, itinerario de gala, fotos de generación y confirmación por WhatsApp. Hecho en México.',
       path: '/invitaciones-digitales-graduacion',
     },
@@ -1797,7 +1797,7 @@ export const LANDING_PAGES: Record<string, LandingPageData> = {
   'invitaciones-digitales-guadalajara': {
     slug: 'invitaciones-digitales-guadalajara',
     seo: {
-      title: 'Invitaciones Digitales en Guadalajara — Bodas y XV Años',
+      title: 'Invitaciones Digitales en Guadalajara: Bodas y XV',
       description: 'Crea invitaciones digitales en Guadalajara para bodas, XV años y eventos. Diseño premium, RSVP integrado. Comparte por WhatsApp.',
       path: '/invitaciones-digitales-guadalajara',
     },

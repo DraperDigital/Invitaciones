@@ -39,7 +39,7 @@ export const BLOG_POSTS: BlogPost[] = [
       bio: 'Sofía es Wedding Planner certificada con más de 8 años de experiencia en la industria nupcial mexicana. Ha coordinado más de 100 bodas y es experta en optimización de presupuestos.'
     },
     seo: {
-      title: '¿Cuánto cuesta una invitación digital en México? Precios 2026',
+      title: '¿Cuánto cuesta una invitación digital en México?',
       description: 'Conoce los precios de las invitaciones digitales en México. Comparamos opciones básicas, profesionales con RSVP y diseños a medida.',
     },
     content: [
@@ -103,7 +103,7 @@ export const BLOG_POSTS: BlogPost[] = [
       bio: 'Sofía es Wedding Planner certificada con más de 8 años de experiencia en la industria nupcial mexicana. Ha coordinado más de 100 bodas y es experta en optimización de presupuestos.'
     },
     seo: {
-      title: '5 Ventajas de usar invitaciones digitales para tu boda — Invitto',
+      title: '5 ventajas de la invitación digital para tu boda | Invitto',
       description: 'Descubre las ventajas de las invitaciones web de boda en México: control de pases, mapas dinámicos, mesas de regalos y más.',
     },
     content: [
@@ -232,7 +232,7 @@ export const BLOG_POSTS: BlogPost[] = [
       bio: 'Alejandro es consultor de protocolo social y etiqueta digital. Escribe sobre cómo adaptar las reglas clásicas de cortesía al mundo de la tecnología moderna.'
     },
     seo: {
-      title: '¿Es correcto enviar invitaciones de boda por WhatsApp? Etiqueta — Invitto',
+      title: 'Invitaciones de boda por WhatsApp: ¿es correcto? | Invitto',
       description: 'Reglas de etiqueta moderna para enviar invitaciones de boda y XV años digitales a través de WhatsApp de forma elegante.',
     },
     content: [
@@ -333,7 +333,7 @@ export const BLOG_POSTS: BlogPost[] = [
       bio: 'Alejandro es consultor de protocolo social y etiqueta digital. Escribe sobre cómo adaptar las reglas clásicas de cortesía al mundo de la tecnología moderna.'
     },
     seo: {
-      title: 'Invitaciones Digitales vs Papel: Análisis de Costo y Ecología',
+      title: 'Invitación digital vs papel: costo y ecología',
       description: 'Comparamos el impacto ecológico y el presupuesto requerido para invitaciones de papel vs. invitaciones digitales para eventos en México.',
     },
     content: [

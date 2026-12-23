@@ -60,7 +60,7 @@ const ConciergeLanding: React.FC = () => {
     return (
         <div className="min-h-screen bg-[#171E28] text-white font-sans selection:bg-[#DF3B94]/30 overflow-x-hidden">
             <Seo
-                title="Invitto Confirma · Confirmamos a tus invitados por ti | Invitto"
+                title="Invitto Confirma: confirmamos a tus invitados | Invitto"
                 description="Le escribimos a cada invitado de tu boda en tu nombre hasta tener su respuesta. Tu lista final confirmada 15 días antes, sin que tú le ruegues a nadie."
                 path="/confirma"
                 jsonLd={SERVICE_JSONLD}
@@ -103,6 +103,7 @@ const ConciergeLanding: React.FC = () => {
                     </div>
                 </div>
             </header>
+            <main>
 
             {/* 1. HERO SECTION */}
             <section className="relative pt-32 md:pt-44 pb-20 md:pb-28 px-6 overflow-hidden bg-gradient-to-b from-[#222B38] via-[#171E28] to-[#171E28]">
@@ -445,6 +446,7 @@ const ConciergeLanding: React.FC = () => {
             </section>
 
             {/* Footer */}
+            </main>
             <footer className="bg-[#171E28] text-white pt-16 pb-12 px-6 border-t border-white/10">
                 <div className="mx-auto max-w-7xl space-y-12">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">

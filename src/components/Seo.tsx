@@ -1,7 +1,8 @@
 import { Helmet } from 'react-helmet-async';
+import { useRetirarSeoEstatico } from '../lib/seoEstatico';
 
 const SITE_URL = 'https://invitto.com.mx';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/logo.png`;
+const DEFAULT_OG_IMAGE = `${SITE_URL}/og-invitto.jpg`;
 
 interface SeoProps {
     /** Page-specific title. The site name is appended automatically. */
@@ -10,7 +11,7 @@ interface SeoProps {
     description: string;
     /** Path relative to the site root, e.g. "/planes". Used for canonical + og:url. */
     path: string;
-    /** Optional absolute URL of the social preview image. Falls back to the site logo. */
+    /** Optional absolute URL of the social preview image. Falls back to the 1200x630 brand card. */
     image?: string;
     /** Optional absolute or relative URL of the favicon. */
     favicon?: string;
@@ -21,6 +22,7 @@ interface SeoProps {
 }
 
 export default function Seo({ title, description, path, image, favicon, jsonLd, noindex }: SeoProps) {
+    useRetirarSeoEstatico();
     const fullTitle = title.includes('Invitto') ? title : `${title} | Invitto`;
     const canonical = `${SITE_URL}${path}`;
     const ogImage = image || DEFAULT_OG_IMAGE;

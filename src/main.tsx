@@ -7,11 +7,17 @@ import { setupDeferredAnalytics } from './lib/analytics'
 import { setupDeferredSentry } from './lib/sentry'
 import { registerInvittoWebMcpTools } from './lib/webmcp'
 import { capturarReferido } from './lib/referido'
+import { getPlatformContext } from './utils/context'
 
 // Link de afiliado (?ref=CODIGO): se guarda antes de cualquier redirección
 capturarReferido();
 
 registerInvittoWebMcpTools();
+
+// En el subdominio corporativo la raíz es otra página: no mostrar la portada estática.
+if (getPlatformContext().isCorporate) {
+  document.getElementById('prerender')?.remove();
+}
 
 // Deferred error monitoring (@sentry/react + rrweb split into async chunk,
 // loaded after first interaction or idle post-load to keep TBT green).

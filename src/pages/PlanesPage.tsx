@@ -121,6 +121,7 @@ export default function PlanesPage() {
         '@type': 'Product',
         name: `Plan ${plan.name}`,
         description: plan.description,
+        image: 'https://invitto.com.mx/og-invitto.jpg',
         brand: { '@type': 'Brand', name: 'Invitto' },
         offers: {
             '@type': 'Offer',
@@ -134,7 +135,7 @@ export default function PlanesPage() {
     return (
         <div className="min-h-screen bg-[#FFFFFF] selection:bg-[#fdf2f8] pb-20 md:pb-32 overflow-x-hidden">
             <Seo
-                title="Planes y precios — Invitaciones digitales desde $499 MXN | Invitto"
+                title="Precios de invitaciones digitales desde $499 | Invitto"
                 description="4 planes diseñados para tu evento: Clásica $499, Pro $1,699, Premium $2,499 y Concierge $4,499. Un solo pago, sin suscripciones."
                 path="/planes"
                 jsonLd={productJsonLd}
@@ -168,6 +169,7 @@ export default function PlanesPage() {
                     </div>
                 </div>
             </header>
+            <main>
 
             {/* Hero Section */}
             <section className="text-center space-y-6 md:space-y-8 py-12 md:py-24 px-6 md:px-8 relative overflow-hidden bg-gradient-to-b from-[#fdf2f8]/40 via-white to-[#F8F9FA]">
@@ -487,6 +489,7 @@ export default function PlanesPage() {
                     </p>
                 </div>
             </section>
+            </main>
         </div>
     );
 }

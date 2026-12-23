@@ -165,8 +165,8 @@ export default function GuiaInvitacionesBodaPage() {
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1C1C1C] font-sans selection:bg-[#B8935A]/20">
       <Seo
-        title="Invitaciones Digitales de Boda: La Guía Definitiva (2026) — Invitto"
-        description="Todo sobre las invitaciones de boda digitales e interactivas en formato web: sobre con sello de lacre, música, RSVP inteligente, mapa al salón y ahorro de más de $10,000 MXN."
+        title="Invitaciones Digitales de Boda: Guía 2026 | Invitto"
+        description="Todo sobre las invitaciones de boda digitales: sobre con sello de lacre, música, RSVP inteligente, mapa al salón y ahorro de más de $10,000 MXN."
         path="/invitaciones-digitales-de-boda"
         jsonLd={[jsonLd, faqJsonLd]}
       />

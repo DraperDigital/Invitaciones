@@ -182,7 +182,7 @@ export const SEASONAL_CAMPAIGNS: Record<SeasonalCampaignKey, SeasonalCampaignCon
     ],
     waMessage: 'Hola, quiero crear una invitación digital para mi Posada Navideña con Invitto',
     seo: {
-      title: 'Invitaciones Digitales para Posadas Navideñas — Crea tu borrador gratis',
+      title: 'Invitaciones Digitales para Posadas Navideñas',
       description:
         'Crea invitaciones digitales para tu Posada Navideña en 5 minutos sin cuenta ni tarjeta. Confirmación por WhatsApp, pases QR y mapa GPS desde $499 MXN.',
       ogImage: 'https://invitto.com.mx/images/templates/posada-mexicana.jpg',
@@ -309,7 +309,7 @@ export const SEASONAL_CAMPAIGNS: Record<SeasonalCampaignKey, SeasonalCampaignCon
     ],
     waMessage: 'Hola, quiero crear una invitación digital para mi Cena de Navidad con Invitto',
     seo: {
-      title: 'Invitaciones Digitales para Cena de Navidad — Diseña gratis en 5 min',
+      title: 'Invitaciones Digitales para Cena de Navidad',
       description:
         'Invitaciones digitales elegantes para tu Cena de Navidad y Nochebuena. Arma tu borrador gratis sin cuenta, con mapa GPS y confirmación por WhatsApp desde $499 MXN.',
       ogImage: 'https://invitto.com.mx/images/templates/bordado-lujo.jpg',
@@ -436,7 +436,7 @@ export const SEASONAL_CAMPAIGNS: Record<SeasonalCampaignKey, SeasonalCampaignCon
     ],
     waMessage: 'Hola, quiero crear una invitación digital para mi fiesta o cena de Fin de Año con Invitto',
     seo: {
-      title: 'Invitaciones Digitales para Fin de Año y Año Nuevo — Crea gratis',
+      title: 'Invitaciones para Año Nuevo y Fin de Año',
       description:
         'Crea invitaciones digitales de Fin de Año y Nochevieja en 5 minutos sin cuenta ni tarjeta. Cuenta regresiva, pases QR y confirmación por WhatsApp desde $499 MXN.',
       ogImage: 'https://invitto.com.mx/images/templates/brindis-oro.jpg',

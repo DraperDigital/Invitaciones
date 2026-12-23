@@ -205,6 +205,7 @@ export default function SEOLandingTemplate({ data }: { data: LandingPageData }) 
             </div>
           </div>
         </header>
+        <main>
 
         {/* ─── 1. HERO SECTION ────────────────────────────────────────────── */}
         <section ref={heroRef} className="pt-8 pb-16 md:pt-14 md:pb-24 overflow-hidden px-4 md:px-6">
@@ -880,6 +881,7 @@ export default function SEOLandingTemplate({ data }: { data: LandingPageData }) 
         </section>
 
         {/* ─── Footer ─────────────────────────────────────────────────────── */}
+        </main>
         <footer className="py-12 px-4 md:px-6 border-t text-center text-xs space-y-4" style={{ borderColor: th.line, color: th.muted }}>
           <div className="flex justify-center items-center gap-6 font-semibold">
             <Link to={data.eventType ? `/planes?tipo=${data.eventType}` : '/planes'} className="hover:underline">Planes y precios</Link>
@@ -1014,6 +1016,7 @@ export default function SEOLandingTemplate({ data }: { data: LandingPageData }) 
           </div>
         )}
       </header>
+      <main>
 
       {/* ─── Breadcrumb ────────────────────────────────────────── */}
       <div className="pt-24 md:pt-28 px-6">
@@ -1216,6 +1219,7 @@ export default function SEOLandingTemplate({ data }: { data: LandingPageData }) 
       </section>
 
       {/* ─── Footer ─────────────────────────────────────────────── */}
+      </main>
       <footer className="bg-[#222B38] text-white pt-16 pb-12 px-6 border-t border-white/10">
         <div className="mx-auto max-w-7xl space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">

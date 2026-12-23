@@ -53,7 +53,7 @@ export default function ExamplesPage() {
     return (
         <div className="min-h-screen bg-[#F8F9FA] font-sans text-[#222B38]">
             <Seo
-                title="Ejemplos de invitaciones digitales — Bodas, XV años, eventos"
+                title="Ejemplos de invitaciones digitales: bodas y XV"
                 description="Mira ejemplos reales de invitaciones digitales para bodas, XV años, cumpleaños, bautizos y más. Estilos elegantes con RSVP integrado."
                 path="/ejemplos"
             />
@@ -88,6 +88,7 @@ export default function ExamplesPage() {
                     </div>
                 </div>
             </header>
+            <main>
 
             {/* Hero Section */}
             <section className="pt-32 pb-14 px-6 bg-white border-b border-slate-100 text-center">
@@ -294,6 +295,7 @@ export default function ExamplesPage() {
             </section>
 
             {/* Footer */}
+            </main>
             <footer className="bg-[#222B38] text-white pt-16 pb-12 px-6 border-t border-white/10 mt-16">
                 <div className="mx-auto max-w-7xl space-y-12">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">

@@ -59,7 +59,7 @@ export const PLANS_LANDING_DATA: Record<string, PlanLandingData> = {
     icon: Heart,
     demoUrl: '/i/bautizo-victoria',
     seo: {
-      title: 'Plan Clásica — Invitaciones Digitales Elegantes por $499 MXN',
+      title: 'Plan Clásica: Invitación Digital por $499 MXN',
       description: 'Crea tu invitación digital elegante. Incluye información de evento, cuenta regresiva, mapas, galería de fotos y confirmación vía WhatsApp. Sin mensualidades.',
       path: '/planes/clasica',
     },
@@ -118,6 +118,7 @@ export const PLANS_LANDING_DATA: Record<string, PlanLandingData> = {
       '@type': 'Product',
       name: 'Invitto Plan Clásica',
       description: 'Invitación digital premium con información de evento, mapas, cuenta regresiva y confirmación por WhatsApp.',
+      image: 'https://invitto.com.mx/og-invitto.jpg',
       brand: { '@type': 'Brand', name: 'Invitto' },
       offers: {
         '@type': 'Offer',
@@ -138,7 +139,7 @@ export const PLANS_LANDING_DATA: Record<string, PlanLandingData> = {
     icon: Gem,
     demoUrl: '/i/boda-isabel-rodrigo-pro',
     seo: {
-      title: 'Plan Pro — Invitaciones Digitales con Confirmación y Control de Pases',
+      title: 'Plan Pro: Invitación con RSVP y Pases QR',
       description: 'El plan más completo para eventos en México. Controla los acompañantes, pases individuales, recordatorios por WhatsApp y métricas en tiempo real. $1,699 MXN.',
       path: '/planes/pro',
     },
@@ -197,6 +198,7 @@ export const PLANS_LANDING_DATA: Record<string, PlanLandingData> = {
       '@type': 'Product',
       name: 'Invitto Plan Pro',
       description: 'Invitación digital inteligente con control de pases asignados, lista en tiempo real y métricas de lectura.',
+      image: 'https://invitto.com.mx/og-invitto.jpg',
       brand: { '@type': 'Brand', name: 'Invitto' },
       offers: {
         '@type': 'Offer',
@@ -217,7 +219,7 @@ export const PLANS_LANDING_DATA: Record<string, PlanLandingData> = {
     icon: Crown,
     demoUrl: '/i/xv-regina-2026-premium',
     seo: {
-      title: 'Plan Premium — Invitaciones Digitales a Medida con Diseñadores',
+      title: 'Plan Premium: Invitación Digital a tu Medida',
       description: 'Colabora con un diseñador experto para crear una invitación digital única. Incluye dominio propio (.com), sistema Pro de pases y check-in QR. $2,499 MXN.',
       path: '/planes/premium',
     },
@@ -276,6 +278,7 @@ export const PLANS_LANDING_DATA: Record<string, PlanLandingData> = {
       '@type': 'Product',
       name: 'Invitto Plan Premium',
       description: 'Invitación digital de alta costura diseñada por profesionales con dominio web exclusivo y sistema de registro QR.',
+      image: 'https://invitto.com.mx/og-invitto.jpg',
       brand: { '@type': 'Brand', name: 'Invitto' },
       offers: {
         '@type': 'Offer',
@@ -296,8 +299,8 @@ export const PLANS_LANDING_DATA: Record<string, PlanLandingData> = {
     icon: Crown,
     demoUrl: '/i/boda-gabriela-arturo-premium',
     seo: {
-      title: 'Plan Concierge — Gestión de Invitados y Envío por WhatsApp Humano',
-      description: 'Premium + Invitto Confirma + atención a tus invitados. Cargamos tu lista, 3 rondas de seguimiento + 1 llamada a pendientes + reconfirmación 7 días antes, lista final entregada 15 días antes y garantía de devolución 100%. $4,499 MXN.',
+      title: 'Plan Concierge: Confirmamos a tus Invitados',
+      description: 'Confirmamos a cada invitado por ti: 3 rondas de seguimiento, llamada a pendientes y lista final 15 días antes, o te devolvemos tu dinero. $4,499 MXN.',
       path: '/planes/concierge',
     },
     hero: {
@@ -367,6 +370,7 @@ export const PLANS_LANDING_DATA: Record<string, PlanLandingData> = {
       '@type': 'Product',
       name: 'Invitto Plan Concierge',
       description: 'Premium + Invitto Confirma + atención a tus invitados con seguimiento humano y garantía de entrega 15 días antes.',
+      image: 'https://invitto.com.mx/og-invitto.jpg',
       brand: { '@type': 'Brand', name: 'Invitto' },
       offers: {
         '@type': 'Offer',

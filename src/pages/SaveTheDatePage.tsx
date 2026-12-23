@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Home, LayoutGrid } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { MOCK_EVENTS } from '../lib/mockData';
+import Seo from '../components/Seo';
 import { loadGoogleFonts } from '../lib/loadFonts';
 import {
     STD_TEMPLATES, STD_FONTS, DEFAULT_STD_TEMPLATE,
@@ -83,6 +84,15 @@ export default function SaveTheDatePage() {
 
     return (
         <>
+            {isDemo ? (
+                <Seo
+                    title={`Save the Date digital: ${STD_TEMPLATES[idx]?.name}`}
+                    description="Aparta la fecha de tu boda o XV años con un Save the Date digital que envías por WhatsApp. Mira este diseño de Invitto y cambia de estilo con un toque."
+                    path={`/std/demo-${templateId}`}
+                />
+            ) : (
+                <Seo title={event.title} description="Aparta la fecha." path={`/std/${slug}`} noindex />
+            )}
             {isDemo && (
                 <div className="std-demo-top-bar" role="navigation" aria-label="Navegación del demo">
                     <Link to="/" className="std-demo-top-link" title="Volver al inicio de Invitto">
@@ -95,9 +105,9 @@ export default function SaveTheDatePage() {
                     </Link>
                 </div>
             )}
-            <div className={isDemo ? 'std-demo-wrap' : undefined}>
+            <main className={isDemo ? 'std-demo-wrap' : undefined}>
                 <Tpl data={data} event={event} />
-            </div>
+            </main>
             {isDemo && (
                 <div className="std-demo-bar" role="toolbar" aria-label="Selector de diseño Save the Date">
                     <Link to="/" className="std-demo-home-btn" aria-label="Ir al inicio de Invitto" title="Ir al inicio">

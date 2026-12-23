@@ -7,7 +7,19 @@ AddType "application/json; charset=utf-8" .json
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-  RewriteRule ^index\.html$ - [L]
+
+  # 0. Una sola dirección por página: sin www, sin "/" final y sin la ruta interna /_paginas
+  RewriteCond %{HTTP_HOST} ^www\.invitto\.com\.mx$ [NC]
+  RewriteRule ^(.*)$ https://invitto.com.mx/$1 [R=301,L,NE]
+
+  RewriteCond %{THE_REQUEST} \s/_paginas/([^\s?]+)\.html[\s?]
+  RewriteRule ^ /%1 [R=301,L,NE]
+
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteCond %{DOCUMENT_ROOT}/_paginas/$1.html -f
+  RewriteRule ^(.+)/$ /$1 [R=301,L,NE]
+
+  RewriteRule ^(index|app)\.html$ - [L]
 
   # 1. Content negotiation: serve Markdown when an agent requests Accept: text/markdown
   RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
@@ -29,11 +41,14 @@ AddType "application/json; charset=utf-8" .json
   RewriteCond %{HTTP_USER_AGENT} (WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|Pinterest|SkypeUriPreview|Applebot|Viber|Line/|Embedly|vkShare|bitlybot) [NC]
   RewriteRule ^(?:i|invitacion)/([^/?#]+)/?$ /og-share.php?slug=$1 [L,QSA,NC]
 
-  # 4. Known SPA routes -> rewrite to /index.html (HTTP 200)
-  RewriteRule ^(ejemplos|planes|planes/(clasica|pro|premium|concierge)|faq|checkout|login|demo|std|save-the-date|save-the-dates|posadas|cena-navidad|fin-de-ano|aviso-de-privacidad|privacy-policy|privacy|terminos-y-condiciones|terminos|terms|cookies|politica-de-cookies|nosotros|about|contacto|contact|concierge|concierge-service|confirma|invitto-confirma|one|corporativo|comparativas|blog|planeador|planeacion|carlos-y-frida|carlosyfrida|cecilia-70|boda-cinematica-motion-premium|baby-posada|baby-posada-revelacion)/?$ /index.html [L,NC]
-  RewriteRule ^(invitaciones-digitales-[a-z0-9-]+|guia-[a-z0-9-]+|planeador-de-(bodas|eventos)|invitto-vs-[a-z0-9-]+)/?$ /index.html [L,NC]
-  RewriteRule ^(i|std|preview|invitacion|blog|plan|planeador)/.+ /index.html [L,NC]
-  RewriteRule ^dashboard(/.*)?$ /index.html [L,NC]
+  # 4a. Páginas públicas: cada una tiene su propio HTML (build/htmlPorRuta.ts)
+  RewriteCond %{DOCUMENT_ROOT}/_paginas/$1.html -f
+  RewriteRule ^(.+?)/?$ /_paginas/$1.html [L]
+
+  # 4b. Known SPA routes -> rewrite to the neutral shell /app.html (HTTP 200)
+  RewriteRule ^(ejemplos|planes|planes/(clasica|pro|premium|concierge)|faq|checkout|login|demo|std|save-the-date|save-the-dates|posadas|cena-navidad|fin-de-ano|aviso-de-privacidad|privacy-policy|privacy|terminos-y-condiciones|terminos|terms|cookies|politica-de-cookies|nosotros|about|contacto|contact|concierge|concierge-service|confirma|invitto-confirma|one|corporativo|comparativas|blog|planeador|planeacion|carlos-y-frida|carlosyfrida|cecilia-70|boda-cinematica-motion-premium|baby-posada|baby-posada-revelacion)/?$ /app.html [L,NC]
+  RewriteRule ^(i|std|preview|invitacion|plan|planeador)/.+ /app.html [L,NC]
+  RewriteRule ^dashboard(/.*)?$ /app.html [L,NC]
 
   # 5. Any unknown / missing URL returns a real HTTP 404 (never HTTP 200)
   RewriteRule ^ - [R=404,L]

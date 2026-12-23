@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { useRetirarSeoEstatico } from '../lib/seoEstatico';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -128,6 +129,12 @@ function isDarkColor(hexColor?: string): boolean {
     const b = parseInt(hex.substring(4,6), 16) || 0;
     const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
     return yiq < 135;
+}
+
+/** Va junto al <Helmet>: retira el título genérico solo cuando ya hay uno propio. */
+function RetirarSeoEstatico(): null {
+    useRetirarSeoEstatico();
+    return null;
 }
 
 export default function InvitationPage() {
@@ -5285,8 +5292,9 @@ export default function InvitationPage() {
 
     return (
         <TemplateTextsProvider cfg={cfg}>
+        <RetirarSeoEstatico />
         <Helmet>
-            <title>{pageOgTitle} · Invitto</title>
+            <title>{`${pageOgTitle} · Invitto`}</title>
             <meta name="description" content={pageOgDescription} />
             <link rel="canonical" href={pageCanonicalUrl} />
             <meta property="og:title" content={pageOgTitle} />

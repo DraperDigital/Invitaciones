@@ -118,6 +118,7 @@ export default function BlogIndexPage() {
           </div>
         )}
       </header>
+      <main>
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-16 md:pt-44 md:pb-24 overflow-hidden px-6 bg-white border-b border-slate-100">
@@ -199,6 +200,7 @@ export default function BlogIndexPage() {
       </section>
 
       {/* Footer */}
+      </main>
       <footer className="bg-[#222B38] text-white pt-16 pb-12 px-6 border-t border-white/10">
         <div className="mx-auto max-w-7xl space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">

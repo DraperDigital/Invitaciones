@@ -183,8 +183,8 @@ export default function GuiaPlaneadorBodaPage() {
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1C1C1C] font-sans selection:bg-[#B8935A]/20">
       <Seo
-        title="Planeador de Bodas Digital: Control de Presupuesto y Proveedores — Invitto"
-        description="Organiza tu boda como un wedding planner profesional: copiloto de presupuesto en tiempo real, calendario de pagos a proveedores, costo por invitado y checklist nupcial en México."
+        title="Planeador de Bodas: Presupuesto y Proveedores | Invitto"
+        description="Organiza tu boda como un wedding planner: presupuesto en tiempo real, calendario de pagos a proveedores, costo por invitado y checklist nupcial."
         path="/planeador-de-bodas"
         jsonLd={[jsonLd, faqJsonLd]}
       />
@@ -312,6 +312,7 @@ export default function GuiaPlaneadorBodaPage() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Presupuesto total"
                   min="60000"
                   max="600000"
                   step="10000"
@@ -335,6 +336,7 @@ export default function GuiaPlaneadorBodaPage() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Invitados confirmados"
                   min="30"
                   max="350"
                   step="10"

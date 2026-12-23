@@ -226,6 +226,7 @@ export default function SeasonalCampaignLanding({ campaignKey }: Props) {
           </div>
         </div>
       </header>
+      <main>
 
       {/* ─── 1. HERO DE CAMPAÑA ──────────────────────────────────────────── */}
       <section
@@ -814,6 +815,7 @@ export default function SeasonalCampaignLanding({ campaignKey }: Props) {
       </section>
 
       {/* ─── Footer mínimo (con espacio inferior seguro en móvil) ────────── */}
+      </main>
       <footer className="bg-[#18202B] text-slate-400 py-8 pb-28 md:pb-10 px-4 sm:px-6 text-xs">
         <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">

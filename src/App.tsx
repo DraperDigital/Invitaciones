@@ -5,6 +5,8 @@ import { ToastProvider } from './context/ToastContext';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import Toaster from './components/ui/Toaster';
 import { getPlatformContext } from './utils/context';
+import { hayHtmlPrerenderizado } from './lib/htmlPrerenderizado';
+import RetirarHtmlPrerenderizado from './components/RetirarHtmlPrerenderizado';
 
 const DashboardLayout        = React.lazy(() => import('./components/layout/DashboardLayout'));
 const CookieBanner           = React.lazy(() => import('./components/CookieBanner'));
@@ -93,7 +95,7 @@ const ComparativasHub        = React.lazy(() => import('./pages/seo/Comparativas
 const SeasonalCampaignLanding = React.lazy(() => import('./pages/seasonal/SeasonalCampaignLanding'));
 
 // Minimal inline fallback with Invitto brand logo
-const PageFallback = () => (
+const PageFallback = () => hayHtmlPrerenderizado() ? null : (
   <div className="min-h-screen flex items-center justify-center bg-[#FDFBF7]">
     <div className="flex flex-col items-center justify-center space-y-3">
       <img src="/logo.png?v=3" alt="Invitto" className="h-9 sm:h-10 w-auto animate-pulse object-contain drop-shadow-sm" />
@@ -270,6 +272,7 @@ function AppRoutes() {
         {/* Catch-all 404 Route */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <RetirarHtmlPrerenderizado />
     </Suspense>
   );
 }
@@ -287,24 +290,27 @@ function RoutedApp() {
         <AppRoutes />
       </ErrorBoundary>
       {/* Widgets flotantes no críticos: cargados de forma diferida para mantener el bundle inicial liviano */}
-      <Suspense fallback={null}>
-        <FloatingWhatsAppButton />
-        <CookieBanner />
-        <ChristmasOverlay />
-      </Suspense>
+      {typeof window !== 'undefined' && (
+        <Suspense fallback={null}>
+          <FloatingWhatsAppButton />
+          <CookieBanner />
+          <ChristmasOverlay />
+        </Suspense>
+      )}
     </>
   );
 }
 
-function App() {
+const enNavegador = (children: React.ReactNode) => <BrowserRouter>{children}</BrowserRouter>;
+
+/** `router` solo cambia al generar el HTML en la compilación (src/entry-server.tsx). */
+function App({ router = enNavegador }: { router?: (children: React.ReactNode) => React.ReactNode }) {
   return (
     // Boundary externo: captura errores en AuthProvider o BrowserRouter
     <ErrorBoundary>
       <ToastProvider>
         <AuthProvider>
-          <BrowserRouter>
-            <RoutedApp />
-          </BrowserRouter>
+          {router(<RoutedApp />)}
         </AuthProvider>
         {/* Toaster fuera del router para que sobreviva navegaciones */}
         <Toaster />
