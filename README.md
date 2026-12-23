@@ -8,6 +8,13 @@ El sitio está en Hostinger y se publica solo desde GitHub: cada push a `main` d
 Variables de entorno (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, etc.) se configuran en hPanel.
 Las funciones de `supabase/functions` se despliegan aparte con `npx supabase functions deploy <nombre>`.
 
+### Página en dólares (`/us`)
+
+La página para EE. UU. (`invitto.com.mx/us/`) es HTML estático y vive en `public/us/`.
+Vite la copia tal cual a `dist/us/`, así que cada deploy la vuelve a publicar.
+Edítala aquí en el repo, no directo en Hostinger: un cambio hecho solo en el
+servidor se pierde con el siguiente push a `main`.
+
 ## 🛠️ Desarrollo Local
 
 ```bash
