@@ -36,6 +36,7 @@ const ExamplesPage        = React.lazy(() => import('./pages/ExamplesPage'));
 const PlanesPage          = React.lazy(() => import('./pages/PlanesPage'));
 const FaqPage             = React.lazy(() => import('./pages/FaqPage'));
 const CheckoutPage        = React.lazy(() => import('./pages/CheckoutPage'));
+const PagarUsPage         = React.lazy(() => import('./pages/PagarUsPage'));
 const NotFoundPage        = React.lazy(() => import('./pages/NotFoundPage'));
 const CarlosYFrida        = React.lazy(() => import('./pages/carlos-y-frida'));
 const DashboardHome       = React.lazy(() => import('./pages/dashboard/DashboardHome'));
@@ -154,6 +155,8 @@ function AppRoutes() {
         <Route path="/planes"        element={<PlanesPage />} />
         <Route path="/faq"           element={<FaqPage />} />
         <Route path="/checkout"      element={<CheckoutPage />} />
+        {/* Pago en dólares en Vendora para quien viene de /us (México no pasa por aquí) */}
+        <Route path="/pagar-us"      element={<PagarUsPage />} />
         <Route path="/login"         element={<LoginPage />} />
         <Route path="/demo"          element={<DemoAccountEntry />} />
         <Route path="/dashboard/demo" element={<DemoAccountEntry />} />
