@@ -8,9 +8,13 @@ import { setupDeferredSentry } from './lib/sentry'
 import { registerInvittoWebMcpTools } from './lib/webmcp'
 import { capturarReferido } from './lib/referido'
 import { getPlatformContext } from './utils/context'
+import { captureMarketFromUrl } from './lib/market'
 
 // Link de afiliado (?ref=CODIGO): se guarda antes de cualquier redirección
 capturarReferido();
+
+// ?mercado=us (viene de invitto.com.mx/us): paga en dólares en Vendora
+captureMarketFromUrl();
 
 registerInvittoWebMcpTools();
 

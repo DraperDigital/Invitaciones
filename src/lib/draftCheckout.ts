@@ -1,3 +1,5 @@
+import { getMarket, USD_PRICES } from './market';
+
 export interface DraftCheckoutIntent {
     plan?: string;
     coupon?: string;
@@ -66,6 +68,21 @@ export function getPublishCta(intent: DraftCheckoutIntent, eventId: string, them
     const planInfo = planKey ? PLAN_PRICES[planKey] : null;
     const couponQs = intent.coupon ? `&coupon=${encodeURIComponent(intent.coupon)}` : '';
     const themeQs = themeName ? `&theme=${encodeURIComponent(themeName)}` : '';
+
+    // Quien viene de invitto.com.mx/us paga en dólares en Vendora (página /pagar-us).
+    // México sigue exactamente igual.
+    if (getMarket() === 'us') {
+        const usKey = planKey && USD_PRICES[planKey] !== undefined ? planKey : null;
+        const usLabel = usKey ? `US$${USD_PRICES[usKey]}` : 'desde US$29';
+        return {
+            buttonText: `Publicar mi invitación – ${usLabel}`,
+            mobileButtonText: `Publicar – ${usLabel}`,
+            url: `/pagar-us?id=${eventId}${usKey ? `&plan=${usKey}` : ''}`,
+            hasSpecificPlan: !!usKey,
+            planKey: usKey,
+            planInfo: usKey ? PLAN_PRICES[usKey] : null
+        };
+    }
 
     if (planInfo && planKey) {
         return {

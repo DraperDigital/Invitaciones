@@ -46,7 +46,7 @@ AddType "application/json; charset=utf-8" .json
   RewriteRule ^(.+?)/?$ /_paginas/$1.html [L]
 
   # 4b. Known SPA routes -> rewrite to the neutral shell /app.html (HTTP 200)
-  RewriteRule ^(ejemplos|planes|planes/(clasica|pro|premium|concierge)|faq|checkout|login|demo|std|save-the-date|save-the-dates|posadas|cena-navidad|fin-de-ano|aviso-de-privacidad|privacy-policy|privacy|terminos-y-condiciones|terminos|terms|cookies|politica-de-cookies|nosotros|about|contacto|contact|concierge|concierge-service|confirma|invitto-confirma|one|corporativo|comparativas|blog|planeador|planeacion|carlos-y-frida|carlosyfrida|cecilia-70|boda-cinematica-motion-premium|baby-posada|baby-posada-revelacion)/?$ /app.html [L,NC]
+  RewriteRule ^(ejemplos|planes|planes/(clasica|pro|premium|concierge)|faq|checkout|pagar-us|login|demo|std|save-the-date|save-the-dates|posadas|cena-navidad|fin-de-ano|aviso-de-privacidad|privacy-policy|privacy|terminos-y-condiciones|terminos|terms|cookies|politica-de-cookies|nosotros|about|contacto|contact|concierge|concierge-service|confirma|invitto-confirma|one|corporativo|comparativas|blog|planeador|planeacion|carlos-y-frida|carlosyfrida|cecilia-70|boda-cinematica-motion-premium|baby-posada|baby-posada-revelacion)/?$ /app.html [L,NC]
   RewriteRule ^(i|std|preview|invitacion|plan|planeador)/.+ /app.html [L,NC]
   RewriteRule ^dashboard(/.*)?$ /app.html [L,NC]
 
